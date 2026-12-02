@@ -34,6 +34,10 @@
                 PreviewMouseLeftButtonDown="Island_PreviewMouseLeftButtonDown"
                 PreviewMouseMove="Island_PreviewMouseMove"
                 PreviewMouseLeftButtonUp="Island_PreviewMouseLeftButtonUp"
+                IsManipulationEnabled="True"
+                ManipulationStarting="Island_ManipulationStarting"
+                ManipulationDelta="Island_ManipulationDelta"
+                ManipulationCompleted="Island_ManipulationCompleted"
                 SizeChanged="Island_SizeChanged">
             <Border.RenderTransform>
                 <TransformGroup>
