@@ -376,16 +376,24 @@ public partial class MainWindow : Window
                 incoming.BeginAnimation(OpacityProperty, null);
                 incoming.Source = bitmap;
                 incoming.Opacity = 0;
-                incoming.BeginAnimation(OpacityProperty,
-                    new DoubleAnimation(1, TimeSpan.FromMilliseconds(130))
-                    {
-                        EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
-                    });
-                outgoing.BeginAnimation(OpacityProperty,
-                    new DoubleAnimation(0, TimeSpan.FromMilliseconds(130))
-                    {
-                        EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
-                    });
+                if (Motion.Reduced)
+                {
+                    incoming.Opacity = 1;
+                    outgoing.Opacity = 0;
+                }
+                else
+                {
+                    incoming.BeginAnimation(OpacityProperty,
+                        new DoubleAnimation(1, TimeSpan.FromMilliseconds(130))
+                        {
+                            EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
+                        });
+                    outgoing.BeginAnimation(OpacityProperty,
+                        new DoubleAnimation(0, TimeSpan.FromMilliseconds(130))
+                        {
+                            EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
+                        });
+                }
                 _backdropFrontIsPrimary = !_backdropFrontIsPrimary;
 
                 if (_glassLens != null)
@@ -400,11 +408,18 @@ public partial class MainWindow : Window
                     _glassLens.Lens = new Point4D(bend, -bend * 1.1, -0.8, 1.6);
                     _glassLens.Light = new Point4D(-0.3, -0.95, 0.1, 0);
                     BackdropLensImage.Opacity = 0;
-                    BackdropLensImage.BeginAnimation(OpacityProperty,
-                        new DoubleAnimation(1, TimeSpan.FromMilliseconds(130))
-                        {
-                            EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
-                        });
+                    if (Motion.Reduced)
+                    {
+                        BackdropLensImage.Opacity = 1;
+                    }
+                    else
+                    {
+                        BackdropLensImage.BeginAnimation(OpacityProperty,
+                            new DoubleAnimation(1, TimeSpan.FromMilliseconds(130))
+                            {
+                                EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
+                            });
+                    }
                 }
                 else
                 {
