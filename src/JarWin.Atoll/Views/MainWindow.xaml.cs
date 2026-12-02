@@ -21,6 +21,8 @@ public partial class MainWindow : Window
     private readonly SpringAnimator _widthAnimator = new(200) { Stiffness = 340, Damping = 31 };
     private readonly SpringAnimator _heightAnimator = new(36) { Stiffness = 340, Damping = 31 };
     private readonly SpringAnimator _contentOpacityAnimator = new(0) { Stiffness = 300, Damping = 28 };
+    private readonly SpringAnimator _scaleXAnimator = new(1) { Stiffness = 420, Damping = 12 };
+    private readonly SpringAnimator _scaleYAnimator = new(1) { Stiffness = 420, Damping = 12 };
 
     // Original Atoll reach model: a fast lead point and a slower body follow spring.
     private readonly SpringAnimator _leadX = new(0) { Stiffness = 240, Damping = 15 };
@@ -66,6 +68,8 @@ public partial class MainWindow : Window
         _widthAnimator.Updated += value => Island.Width = value;
         _heightAnimator.Updated += value => Island.Height = value;
         _contentOpacityAnimator.Updated += value => ExpandedContent.Opacity = value;
+        _scaleXAnimator.Updated += value => IslandScale.ScaleX = value;
+        _scaleYAnimator.Updated += value => IslandScale.ScaleY = value;
         _contentOpacityAnimator.Completed += () =>
         {
             if (_state == IslandState.Compact)
@@ -151,8 +155,10 @@ public partial class MainWindow : Window
         _widthAnimator.AnimateTo(620);
         _heightAnimator.AnimateTo(360);
         _contentOpacityAnimator.AnimateTo(1);
-        IslandScale.BeginAnimation(ScaleTransform.ScaleXProperty,
-            new DoubleAnimation(1.015, TimeSpan.FromMilliseconds(180)) { AutoReverse = true });
+        _scaleXAnimator.SnapTo(1.02);
+        _scaleYAnimator.SnapTo(0.985);
+        _scaleXAnimator.AnimateTo(1);
+        _scaleYAnimator.AnimateTo(1);
     }
 
     private void Collapse()
@@ -161,6 +167,10 @@ public partial class MainWindow : Window
         _state = IslandState.Compact;
         PlayChromatic(5);
         _contentOpacityAnimator.AnimateTo(0);
+        _scaleXAnimator.SnapTo(0.985);
+        _scaleYAnimator.SnapTo(1.015);
+        _scaleXAnimator.AnimateTo(1);
+        _scaleYAnimator.AnimateTo(1);
         _widthAnimator.AnimateTo(200);
         _heightAnimator.AnimateTo(36);
         ExpandedContent.IsHitTestVisible = false;
