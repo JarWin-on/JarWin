@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
+using System.Windows.Media.Media3D;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using Drawing = System.Drawing;
@@ -40,10 +41,19 @@ public partial class MainWindow : Window
     private readonly DispatcherTimer _glassTimer = new(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(120) };
     private bool _glassCapturePending;
     private bool _backdropFrontIsPrimary;
+    private const double FrostBandDip = 24;
+    private GlassEffect? _glassLens;
 
     public MainWindow()
     {
         InitializeComponent();
+        _glassLens = GlassEffect.TryCreate();
+        if (_glassLens != null)
+        {
+            _glassLens.Input = new VisualBrush(BackdropBlurHost) { Stretch = Stretch.Fill };
+            BackdropLensImage.Effect = _glassLens;
+            BackdropLensImage.Visibility = Visibility.Visible;
+        }
         IslandShape.Fill = new LinearGradientBrush(
             Color.FromArgb(0x70, 22, 22, 26),
             Color.FromArgb(0x50, 12, 12, 16),
@@ -225,8 +235,10 @@ public partial class MainWindow : Window
         }
         geometry.Freeze();
         IslandShape.Data = geometry;
-        BackdropImage.Clip = geometry.Clone();
-        BackdropImageNext.Clip = geometry.Clone();
+        var expandedClip = geometry.Clone();
+        expandedClip.Transform = new TranslateTransform(FrostBandDip, FrostBandDip);
+        BackdropBlurHost.Clip = expandedClip.Clone();
+        BackdropLensImage.Clip = expandedClip;
     }
 
 
@@ -241,15 +253,16 @@ public partial class MainWindow : Window
         {
             Point top = Island.PointToScreen(new Point(0, 0));
             var dpi = VisualTreeHelper.GetDpi(Island);
+            int marginX = (int)Math.Ceiling(FrostBandDip * dpi.DpiScaleX);
+            int marginY = (int)Math.Ceiling(FrostBandDip * dpi.DpiScaleY);
             var rect = new Drawing.Rectangle(
-                (int)Math.Round(top.X),
-                (int)Math.Round(top.Y),
-                Math.Max(1, (int)Math.Round(Island.ActualWidth * dpi.DpiScaleX)),
-                Math.Max(1, (int)Math.Round(Island.ActualHeight * dpi.DpiScaleY)));
-            double radius = Math.Min(18, Island.ActualHeight / 2) * dpi.DpiScaleX;
+                (int)Math.Round(top.X) - marginX,
+                (int)Math.Round(top.Y) - marginY,
+                Math.Max(1, (int)Math.Round((Island.ActualWidth + FrostBandDip * 2) * dpi.DpiScaleX)),
+                Math.Max(1, (int)Math.Round((Island.ActualHeight + FrostBandDip * 2) * dpi.DpiScaleY)));
 
             IntPtr islandHandle = new System.Windows.Interop.WindowInteropHelper(this).Handle;
-            var bitmap = await Task.Run(() => DesktopGlassCapture.Capture(islandHandle, rect, true, radius));
+            var bitmap = await Task.Run(() => DesktopGlassCapture.Capture(islandHandle, rect));
             if (IsLoaded && !Dispatcher.HasShutdownStarted)
             {
                 // Hand off between two image layers: the newest frame fades over the previous one,
@@ -272,6 +285,29 @@ public partial class MainWindow : Window
                         EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
                     });
                 _backdropFrontIsPrimary = !_backdropFrontIsPrimary;
+
+                if (_glassLens != null)
+                {
+                    BackdropLensImage.BeginAnimation(OpacityProperty, null);
+                    BackdropLensImage.Source = bitmap;
+                    _glassLens.Clear = new ImageBrush(bitmap) { Stretch = Stretch.Fill };
+                    double bandPixels = FrostBandDip * dpi.DpiScaleX / 2.0;
+                    double radiusPixels = Math.Min(18, Island.ActualHeight / 2) * dpi.DpiScaleX / 2.0;
+                    double bend = Math.Max(6, Math.Min(bitmap.PixelHeight * 0.4, 20));
+                    _glassLens.Geometry = new Point4D(bitmap.PixelWidth, bitmap.PixelHeight, bandPixels, radiusPixels);
+                    _glassLens.Lens = new Point4D(bend, -bend * 1.1, -0.8, 1.6);
+                    _glassLens.Light = new Point4D(-0.3, -0.95, 0.1, 0);
+                    BackdropLensImage.Opacity = 0;
+                    BackdropLensImage.BeginAnimation(OpacityProperty,
+                        new DoubleAnimation(1, TimeSpan.FromMilliseconds(130))
+                        {
+                            EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
+                        });
+                }
+                else
+                {
+                    BackdropLensImage.Visibility = Visibility.Collapsed;
+                }
             }
         }
         catch
