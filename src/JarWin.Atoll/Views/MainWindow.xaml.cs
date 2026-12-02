@@ -34,6 +34,10 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        IslandShape.Fill = new LinearGradientBrush(
+            Color.FromArgb(0xE6, 22, 22, 26),
+            Color.FromArgb(0xD8, 12, 12, 16),
+            new Point(0.5, 0), new Point(0.5, 1));
 
         _widthAnimator.Updated += value => Island.Width = value;
         _heightAnimator.Updated += value => Island.Height = value;
@@ -130,7 +134,7 @@ public partial class MainWindow : Window
             new Point(0, y), new Point(width, y)
         };
         Point edge = candidates.OrderBy(p => (p - pointer).LengthSquared).First();
-        Vector delta = pointer - edge;
+        Vector delta = edge - pointer;
         double distance = delta.Length;
         if (distance > 42) delta *= 42 / distance;
         delta *= 0.38;
