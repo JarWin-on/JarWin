@@ -8,20 +8,8 @@
         WindowStartupLocation="Manual"
         Left="720" Top="24">
     <Grid x:Name="Root" Margin="8">
-        <Border CornerRadius="28" BorderBrush="#553E5368" BorderThickness="1">
-            <Border.Effect>
-                <DropShadowEffect Color="#99000000" BlurRadius="34" ShadowDepth="10" Opacity="0.65"/>
-            </Border.Effect>
-            <Border.Background>
-                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                    <GradientStop Color="#F21A202B" Offset="0"/>
-                    <GradientStop Color="#E60B1018" Offset="1"/>
-                </LinearGradientBrush>
-            </Border.Background>
-            <Grid>
-                <Border Height="1" VerticalAlignment="Top" Margin="26,1,26,0"
-                        Background="#5520D9E8" Opacity="0.8"/>
-                <Grid Margin="20,14">
+        <controls:GlassSurface/>
+        <Grid Margin="20,14">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
@@ -59,8 +47,6 @@
                                    TextWrapping="Wrap"/>
                     </StackPanel>
                 </Grid>
-                </Grid>
-            </Grid>
-        </Border>
+        </Grid>
     </Grid>
 </Window>
