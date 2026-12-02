@@ -208,6 +208,7 @@ public partial class MainWindow : Window
         _bodyX.AnimateTo(0);
         _bodyY.AnimateTo(0);
         _leanX.AnimateTo(0);
+        _leanY.AnimateTo(0);
     }
 
     /// <summary>
