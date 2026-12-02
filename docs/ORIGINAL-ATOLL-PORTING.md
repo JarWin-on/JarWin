@@ -27,7 +27,7 @@ This project studies and ports selected technical components from the original A
 
 The target now uses a connected, adapted Frost/lens pipeline:
 
-- The desktop capture rectangle includes a 24-DIP margin around the island.
+- The desktop capture rectangle includes a 28-DIP margin around the island.
 - `MagCapture` is the preferred capture path. It runs its Magnification host on a dedicated STA dispatcher thread and excludes only the island HWND from the captured image, leaving the island available to normal screenshots and recordings.
 - If the Magnification API fails or is unavailable on a Windows build, the original Atoll-style reusable GDI capture service is used as a fallback.
 - `BackdropBlurHost` contains two blurred image layers; the incoming layer fades over the previous frame.
@@ -45,7 +45,7 @@ The target has not yet ported the entire original `MainWindow.Glass.cs` worker s
 - The target uses the original lead/body spring model: a fast lead vector reaches toward the nearest rounded-outline point while a slower body spring follows 42% of the movement.
 - The original smoothstep reach falloff, 170-DIP interaction range, 20-DIP maximum pull, and bell-shaped `FlowGeometry` deformation are ported into `MainWindow.xaml.cs`.
 - `SpringAnimator` now delegates integration to the original `Services/Spring.cs` implementation, retaining the target's WPF dispatcher scheduling.
-- The original chromatic transition effect is used for expand/collapse transitions.
+- The original chromatic transition effect is used for expand/collapse transitions. The WPF spring adapter delegates to the original spring integrator and snaps transitions when Windows reduced-motion is enabled; Frost frame cross-fades also respect that preference.
 - The original `RubberStack` component is present in the expanded navigation and is fed WPF `RadioButton` controls (which derive from `ToggleButton`).
 
 ## Remaining validation
