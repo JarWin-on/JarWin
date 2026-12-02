@@ -27,7 +27,10 @@ public partial class MainWindow : Window
         _contentOpacityAnimator.Completed += () =>
         {
             if (_state == IslandState.Compact)
+            {
                 ExpandedContent.Visibility = Visibility.Collapsed;
+                CompactView.Visibility = Visibility.Visible;
+            }
         };
 
         Loaded += (_, _) =>
@@ -50,7 +53,7 @@ public partial class MainWindow : Window
 
         ExpandedContent.Visibility = Visibility.Visible;
         ExpandedContent.IsHitTestVisible = true;
-        CompactView.IsHitTestVisible = false;
+        CompactView.Visibility = Visibility.Collapsed;
 
         _widthAnimator.AnimateTo(620);
         _heightAnimator.AnimateTo(360);
@@ -69,7 +72,6 @@ public partial class MainWindow : Window
         _widthAnimator.AnimateTo(200);
         _heightAnimator.AnimateTo(36);
 
-        CompactView.IsHitTestVisible = true;
         ExpandedContent.IsHitTestVisible = false;
     }
 
