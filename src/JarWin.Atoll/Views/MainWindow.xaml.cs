@@ -73,7 +73,11 @@ public partial class MainWindow : Window
         };
 
         PreviewKeyDown += MainWindow_PreviewKeyDown;
-        _glassTimer.Tick += async (_, _) => await CaptureBackdropAsync();
+        _glassTimer.Tick += async (_, _) =>
+        {
+            _glassTimer.Interval = TimeSpan.FromMilliseconds(_dragging || _state == IslandState.Expanded ? 50 : 220);
+            await CaptureBackdropAsync();
+        };
         Closed += (_, _) => _glassTimer.Stop();
     }
 
