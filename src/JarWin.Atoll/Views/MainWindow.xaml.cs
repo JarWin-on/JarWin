@@ -263,7 +263,7 @@ public partial class MainWindow : Window
 
             IntPtr islandHandle = new System.Windows.Interop.WindowInteropHelper(this).Handle;
             var bitmap = await Task.Run(() => DesktopGlassCapture.Capture(islandHandle, rect));
-            if (IsLoaded && !Dispatcher.HasShutdownStarted)
+            if (IsLoaded && !Dispatcher.HasShutdownStarted && DesktopGlassCapture.LastFrameChanged)
             {
                 // Hand off between two image layers: the newest frame fades over the previous one,
                 // matching Atoll's two-layer frost presentation instead of replacing it abruptly.
