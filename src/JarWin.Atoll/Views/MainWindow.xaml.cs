@@ -80,7 +80,12 @@ public partial class MainWindow : Window
             _glassTimer.Interval = TimeSpan.FromMilliseconds(_dragging || _state == IslandState.Expanded ? 50 : 220);
             await CaptureBackdropAsync();
         };
-        Closed += (_, _) => _glassTimer.Stop();
+        Closed += (_, _) =>
+        {
+            _glassTimer.Stop();
+            CaptureService.Dispose();
+            MagCapture.MarkClean();
+        };
     }
 
     private void ExpandButton_Click(object sender, RoutedEventArgs e) => Expand();
@@ -242,7 +247,8 @@ public partial class MainWindow : Window
                 Math.Max(1, (int)Math.Round(Island.ActualHeight * dpi.DpiScaleY)));
             double radius = Math.Min(18, Island.ActualHeight / 2) * dpi.DpiScaleX;
 
-            var bitmap = await Task.Run(() => DesktopGlassCapture.Capture(rect, true, radius));
+            IntPtr islandHandle = new System.Windows.Interop.WindowInteropHelper(this).Handle;
+            var bitmap = await Task.Run(() => DesktopGlassCapture.Capture(islandHandle, rect, true, radius));
             if (IsLoaded && !Dispatcher.HasShutdownStarted)
             {
                 // Hand off between two image layers: the newest frame fades over the previous one,
