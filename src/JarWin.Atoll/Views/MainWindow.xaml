@@ -1,6 +1,7 @@
 <Window x:Class="JarWin.Atoll.Views.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:JarWin.Atoll.Controls"
         Title="JarWin Atoll" Width="430" Height="78"
         WindowStyle="None" ResizeMode="NoResize"
         AllowsTransparency="True" Background="Transparent"
