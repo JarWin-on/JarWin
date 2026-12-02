@@ -45,6 +45,7 @@ public partial class MainWindow : Window
     private readonly DispatcherTimer _glassTimer = new(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(120) };
     private bool _glassCapturePending;
     private bool _backdropFrontIsPrimary;
+    private int _unchangedBackdropFrames;
     private const double FrostBandDip = 24;
     private GlassEffect? _glassLens;
     private ChromaticEffect? _chromatic;
@@ -97,7 +98,9 @@ public partial class MainWindow : Window
         PreviewKeyDown += MainWindow_PreviewKeyDown;
         _glassTimer.Tick += async (_, _) =>
         {
-            _glassTimer.Interval = TimeSpan.FromMilliseconds(_dragging || _state == IslandState.Expanded ? 50 : 220);
+            int cadence = _dragging || _state == IslandState.Expanded ? 50 :
+                _unchangedBackdropFrames >= 10 ? 600 : 220;
+            _glassTimer.Interval = TimeSpan.FromMilliseconds(cadence);
             await CaptureBackdropAsync();
         };
         Closed += (_, _) =>
@@ -354,7 +357,14 @@ public partial class MainWindow : Window
 
             IntPtr islandHandle = new System.Windows.Interop.WindowInteropHelper(this).Handle;
             var bitmap = await Task.Run(() => DesktopGlassCapture.Capture(islandHandle, rect));
-            if (IsLoaded && !Dispatcher.HasShutdownStarted && DesktopGlassCapture.LastFrameChanged)
+            if (!DesktopGlassCapture.LastFrameChanged)
+            {
+                _unchangedBackdropFrames++;
+                return;
+            }
+
+            _unchangedBackdropFrames = 0;
+            if (IsLoaded && !Dispatcher.HasShutdownStarted)
             {
                 // Hand off between two image layers: the newest frame fades over the previous one,
                 // matching Atoll's two-layer frost presentation instead of replacing it abruptly.
