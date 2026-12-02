@@ -119,12 +119,24 @@
                                 <RowDefinition Height="*"/>
                             </Grid.RowDefinitions>
                             <v:RubberStack Orientation="Horizontal" Margin="0,0,0,8" Rim="True" PillRadius="16">
-                                <RadioButton x:Name="TabHome" Style="{StaticResource TabButton}" GroupName="AtollTabs"
-                                             Content="Главная" IsChecked="True"/>
-                                <RadioButton x:Name="TabTools" Style="{StaticResource TabButton}" GroupName="AtollTabs"
-                                             Content="Инструменты"/>
-                                <RadioButton x:Name="TabSettings" Style="{StaticResource TabButton}" GroupName="AtollTabs"
-                                             Content="Настройки"/>
+                                <RadioButton x:Name="TabHome" Style="{StaticResource TabButton}" GroupName="AtollTabs" IsChecked="True">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="&#xE80F;" FontFamily="{StaticResource IconFont}" Margin="0,0,7,0"/>
+                                        <TextBlock Text="Главная"/>
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton x:Name="TabTools" Style="{StaticResource TabButton}" GroupName="AtollTabs">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="&#xE9D9;" FontFamily="{StaticResource IconFont}" Margin="0,0,7,0"/>
+                                        <TextBlock Text="Инструменты"/>
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton x:Name="TabSettings" Style="{StaticResource TabButton}" GroupName="AtollTabs">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="&#xE713;" FontFamily="{StaticResource IconFont}" Margin="0,0,7,0"/>
+                                        <TextBlock Text="Настройки"/>
+                                    </StackPanel>
+                                </RadioButton>
                             </v:RubberStack>
 
                             <TextBlock Grid.Row="1" Text="Рабочее пространство"
