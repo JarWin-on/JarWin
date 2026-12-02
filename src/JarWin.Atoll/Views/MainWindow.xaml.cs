@@ -22,15 +22,17 @@ public partial class MainWindow : Window
     private readonly SpringAnimator _heightAnimator = new(36) { Stiffness = 340, Damping = 31 };
     private readonly SpringAnimator _contentOpacityAnimator = new(0) { Stiffness = 300, Damping = 28 };
 
+    // Original Atoll reach model: a fast lead point and a slower body follow spring.
     private readonly SpringAnimator _leadX = new(0) { Stiffness = 240, Damping = 15 };
     private readonly SpringAnimator _leadY = new(0) { Stiffness = 240, Damping = 15 };
-    private readonly SpringAnimator _pullX = new(0) { Stiffness = 85, Damping = 13 };
-    private readonly SpringAnimator _pullY = new(0) { Stiffness = 85, Damping = 13 };
+    private readonly SpringAnimator _bodyX = new(0) { Stiffness = 85, Damping = 13 };
+    private readonly SpringAnimator _bodyY = new(0) { Stiffness = 85, Damping = 13 };
+    private Point _pullPoint;
+    private bool _pullPointSet;
     private readonly SpringAnimator _leanX = new(0) { Stiffness = 190, Damping = 16 };
     private readonly SpringAnimator _leanY = new(0) { Stiffness = 190, Damping = 16 };
 
     private IslandState _state = IslandState.Compact;
-    private bool _pointerInside;
     private bool _pressed;
     private bool _dragging;
     private Point _pressPoint;
@@ -71,8 +73,10 @@ public partial class MainWindow : Window
             }
         };
 
-        foreach (var spring in new[] { _leadX, _leadY, _pullX, _pullY })
+        foreach (var spring in new[] { _leadX, _leadY })
             spring.Updated += _ => UpdateIslandShape();
+        _bodyX.Updated += value => { IslandBodyShift.X = value; UpdateIslandShape(); };
+        _bodyY.Updated += value => { IslandBodyShift.Y = value; UpdateIslandShape(); };
         _leanX.Updated += value => IslandSkew.AngleX = value;
         _leanY.Updated += value => IslandSkew.AngleY = value;
 
@@ -108,8 +112,8 @@ public partial class MainWindow : Window
         _state = IslandState.Expanded;
         _leadX.AnimateTo(0);
         _leadY.AnimateTo(0);
-        _pullX.AnimateTo(0);
-        _pullY.AnimateTo(0);
+        _bodyX.AnimateTo(0);
+        _bodyY.AnimateTo(0);
         ExpandedContent.Visibility = Visibility.Visible;
         ExpandedContent.IsHitTestVisible = true;
         CompactView.Visibility = Visibility.Collapsed;
@@ -141,49 +145,79 @@ public partial class MainWindow : Window
 
     private void Island_SizeChanged(object sender, SizeChangedEventArgs e) => UpdateIslandShape();
 
-    private void Island_MouseEnter(object sender, MouseEventArgs e)
+    private void Root_MouseMove(object sender, MouseEventArgs e)
     {
-        _pointerInside = true;
-        UpdateReach(e.GetPosition(Island));
+        if (!_dragging)
+            UpdateReach(e.GetPosition(Island));
     }
 
-    private void Island_MouseLeave(object sender, MouseEventArgs e)
+    private void Root_MouseLeave(object sender, MouseEventArgs e)
     {
-        _pointerInside = false;
+        ResetReach();
+    }
+
+    private void ResetReach()
+    {
         _leadX.AnimateTo(0);
         _leadY.AnimateTo(0);
-        _pullX.AnimateTo(0);
-        _pullY.AnimateTo(0);
+        _bodyX.AnimateTo(0);
+        _bodyY.AnimateTo(0);
         _leanX.AnimateTo(0);
-        _leanY.AnimateTo(0);
     }
 
+    /// <summary>
+    /// Original Atoll cursor reach: the nearest point of the rounded outline leads,
+    /// while the rest of the island follows more slowly through a second spring.
+    /// </summary>
     private void UpdateReach(Point pointer)
     {
-        if (_dragging || _state != IslandState.Compact || !_pointerInside) return;
+        if (_dragging || _state != IslandState.Compact)
+        {
+            ResetReach();
+            return;
+        }
 
         double width = Island.ActualWidth;
         double height = Island.ActualHeight;
         if (width <= 0 || height <= 0) return;
 
-        // Find the closest point on the rounded pill's perimeter.
-        double x = Math.Clamp(pointer.X, 0, width);
-        double y = Math.Clamp(pointer.Y, 0, height);
-        var candidates = new[]
-        {
-            new Point(x, 0), new Point(x, height),
-            new Point(0, y), new Point(width, y)
-        };
-        Point edge = candidates.OrderBy(p => (p - pointer).LengthSquared).First();
-        Vector delta = edge - pointer;
-        double distance = delta.Length;
-        if (distance > 42) delta *= 42 / distance;
-        delta *= 0.38;
+        double radius = Math.Min(18, height / 2);
+        // Convert the pointer back into the unshifted island coordinate space.
+        double x = pointer.X - _bodyX.Value;
+        double y = pointer.Y - _bodyY.Value;
+        double dx = x < 0 ? x : x > width ? x - width : 0;
+        double dy = y > height ? y - height : y < 0 ? y : 0;
+        double distance = Math.Sqrt(dx * dx + dy * dy);
+        double vx = 0, vy = 0;
 
-        _leadX.AnimateTo(edge.X);
-        _leadY.AnimateTo(edge.Y);
-        _pullX.AnimateTo(delta.X);
-        _pullY.AnimateTo(delta.Y);
+        const double range = 170;
+        if (distance > 0 && distance < range)
+        {
+            double k = 1 - distance / range;
+            k = k * k * (3 - 2 * k);
+            double cx = Math.Clamp(x, radius, Math.Max(radius, width - radius));
+            double cy = Math.Clamp(y, radius, Math.Max(radius, height - radius));
+            double ox = x - cx, oy = y - cy;
+            double length = Math.Sqrt(ox * ox + oy * oy);
+            if (length > 0.001)
+            {
+                Point near = new(cx + ox / length * radius, cy + oy / length * radius);
+                _pullPoint = _pullPointSet
+                    ? new Point(_pullPoint.X + (near.X - _pullPoint.X) * 0.3,
+                                _pullPoint.Y + (near.Y - _pullPoint.Y) * 0.3)
+                    : near;
+                _pullPointSet = true;
+                double gap = Math.Max(0, length - radius);
+                double pull = Math.Min(20 * k, gap * 0.8);
+                vx = ox / length * pull;
+                vy = oy / length * pull;
+            }
+        }
+
+        _leadX.AnimateTo(vx);
+        _leadY.AnimateTo(vy);
+        _bodyX.AnimateTo(vx * 0.42);
+        _bodyY.AnimateTo(vy * 0.42);
     }
 
     private void UpdateIslandShape()
@@ -193,54 +227,65 @@ public partial class MainWindow : Window
         if (width <= 0 || height <= 0) return;
 
         double radius = Math.Min(18, height / 2);
-        var points = new List<Point>(100);
+        bool pulled = _pullPointSet &&
+            Math.Abs(_leadX.Value - _bodyX.Value) + Math.Abs(_leadY.Value - _bodyY.Value) > 0.2;
 
-        void Add(double x, double y)
-        {
-            double dx = x - _leadX.Value;
-            double dy = y - _leadY.Value;
-            double spread = 22 + height * 0.75;
-            double d2 = (dx * dx + dy * dy) / (spread * spread);
-            double influence = 1 / (1 + d2 * (1 + 0.6 * d2));
-            points.Add(new Point(x + _pullX.Value * influence, y + _pullY.Value * influence));
-        }
-
-        void Arc(double cx, double cy, double start, double end)
-        {
-            const int count = 10;
-            for (int i = 0; i <= count; i++)
-            {
-                double angle = (start + (end - start) * i / count) * Math.PI / 180;
-                Add(cx + radius * Math.Cos(angle), cy + radius * Math.Sin(angle));
-            }
-        }
-
-        Arc(width - radius, radius, -90, 0);
-        for (double y = radius + 3; y < height - radius; y += 3) Add(width, y);
-        Arc(width - radius, height - radius, 0, 90);
-        for (double x = width - radius - 3; x > radius; x -= 3) Add(x, height);
-        Arc(radius, height - radius, 90, 180);
-        for (double y = height - radius - 3; y > radius; y -= 3) Add(0, y);
-        Arc(radius, radius, 180, 270);
-        for (double x = radius + 3; x < width - radius; x += 3) Add(x, 0);
-
-        var geometry = new StreamGeometry();
-        using (var context = geometry.Open())
-        {
-            if (points.Count > 0)
-            {
-                context.BeginFigure(points[0], true, true);
-                context.PolyLineTo(points.Skip(1).ToArray(), true, false);
-            }
-        }
+        Geometry geometry = pulled
+            ? FlowGeometry(width, height, radius, _pullPoint,
+                new Vector(_leadX.Value - _bodyX.Value, _leadY.Value - _bodyY.Value))
+            : new RectangleGeometry(new Rect(0, 0, width, height), radius, radius);
         geometry.Freeze();
         IslandShape.Data = geometry;
+
         var expandedClip = geometry.Clone();
         expandedClip.Transform = new TranslateTransform(FrostBandDip, FrostBandDip);
         BackdropBlurHost.Clip = expandedClip.Clone();
         BackdropLensImage.Clip = expandedClip;
     }
 
+    /// <summary>Original Atoll bell-shaped outline deformation around the moving lead point.</summary>
+    private static Geometry FlowGeometry(double width, double height, double radius, Point lead, Vector pull)
+    {
+        var points = new List<Point>(220);
+        double spread = 22 + height * 0.75;
+
+        void Add(double x, double y)
+        {
+            double dx = lead.X - x, dy = lead.Y - y;
+            double d2 = (dx * dx + dy * dy) / (spread * spread);
+            double amount = 1 / (1 + d2 * (1 + 0.6 * d2));
+            points.Add(new Point(x + pull.X * amount, y + pull.Y * amount));
+        }
+
+        void Arc(double cx, double cy, double fromDegrees, double toDegrees)
+        {
+            int count = Math.Max(5, (int)(radius * Math.PI / 2 / 3));
+            for (int i = 1; i <= count; i++)
+            {
+                double angle = (fromDegrees + (toDegrees - fromDegrees) * i / count) * Math.PI / 180;
+                Add(cx + radius * Math.Cos(angle), cy + radius * Math.Sin(angle));
+            }
+        }
+
+        const double step = 4;
+        Add(radius, 0);
+        Arc(radius, radius, 270, 180);
+        for (double y = radius + step; y < height - radius; y += step) Add(0, y);
+        Arc(radius, height - radius, 180, 90);
+        for (double x = radius + step; x < width - radius; x += step) Add(x, height);
+        Arc(width - radius, height - radius, 90, 0);
+        for (double y = height - radius - step; y > radius; y -= step) Add(width, y);
+        Arc(width - radius, radius, 0, -90);
+        for (double x = width - radius - step; x > radius; x -= step) Add(x, 0);
+
+        var result = new StreamGeometry();
+        using (var context = result.Open())
+        {
+            context.BeginFigure(points[0], true, true);
+            context.PolyLineTo(points.Skip(1).ToList(), true, true);
+        }
+        return result;
+    }
 
     private async Task CaptureBackdropAsync()
     {
@@ -351,7 +396,6 @@ public partial class MainWindow : Window
 
     private void Island_PreviewMouseMove(object sender, MouseEventArgs e)
     {
-        if (_pointerInside) UpdateReach(e.GetPosition(Island));
         if (!_pressed || e.LeftButton != MouseButtonState.Pressed) return;
 
         Point current = e.GetPosition(this);
@@ -361,10 +405,7 @@ public partial class MainWindow : Window
             if (_dragDelta.Length < DragThreshold) return;
             _dragging = true;
             Island.CaptureMouse();
-            _leadX.AnimateTo(0);
-            _leadY.AnimateTo(0);
-            _pullX.AnimateTo(0);
-            _pullY.AnimateTo(0);
+            ResetReach();
         }
 
         _leanX.AnimateTo(Math.Clamp(-_dragDelta.Y * 0.035, -5, 5));
