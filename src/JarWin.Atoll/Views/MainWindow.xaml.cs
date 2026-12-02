@@ -2,6 +2,8 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Threading;
+using Drawing = System.Drawing;
 using JarWin.Atoll.Animation;
 using JarWin.Atoll.Core;
 
@@ -30,6 +32,8 @@ public partial class MainWindow : Window
     private Vector _dragDelta;
     private const double DragThreshold = 5;
     private const double SwipeThreshold = 54;
+    private readonly DispatcherTimer _glassTimer = new(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(120) };
+    private bool _glassCapturePending;
 
     public MainWindow()
     {
@@ -59,9 +63,12 @@ public partial class MainWindow : Window
             Left = (SystemParameters.PrimaryScreenWidth - Width) / 2;
             Top = 0;
             UpdateIslandShape();
+            _glassTimer.Start();
         };
 
         PreviewKeyDown += MainWindow_PreviewKeyDown;
+        _glassTimer.Tick += async (_, _) => await CaptureBackdropAsync();
+        Closed += (_, _) => _glassTimer.Stop();
     }
 
     private void ExpandButton_Click(object sender, RoutedEventArgs e) => Expand();
@@ -194,6 +201,40 @@ public partial class MainWindow : Window
         }
         geometry.Freeze();
         IslandShape.Data = geometry;
+        BackdropImage.Clip = geometry.Clone();
+    }
+
+
+    private async Task CaptureBackdropAsync()
+    {
+        if (_glassCapturePending || !IsLoaded || !IsVisible || !Island.IsVisible ||
+            Island.ActualWidth <= 0 || Island.ActualHeight <= 0)
+            return;
+
+        _glassCapturePending = true;
+        try
+        {
+            Point top = Island.PointToScreen(new Point(0, 0));
+            var dpi = VisualTreeHelper.GetDpi(Island);
+            var rect = new Drawing.Rectangle(
+                (int)Math.Round(top.X),
+                (int)Math.Round(top.Y),
+                Math.Max(1, (int)Math.Round(Island.ActualWidth * dpi.DpiScaleX)),
+                Math.Max(1, (int)Math.Round(Island.ActualHeight * dpi.DpiScaleY)));
+            double radius = Math.Min(18, Island.ActualHeight / 2) * dpi.DpiScaleX;
+
+            var bitmap = await Task.Run(() => Services.DesktopGlassCapture.Capture(rect, true, radius));
+            if (IsLoaded && !Dispatcher.HasShutdownStarted)
+                BackdropImage.Source = bitmap;
+        }
+        catch
+        {
+            // Keep the last valid frame; capture can briefly fail during display-mode changes.
+        }
+        finally
+        {
+            _glassCapturePending = false;
+        }
     }
 
     private void Island_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
