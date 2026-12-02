@@ -10,6 +10,9 @@ namespace JarWin.Atoll.Services;
 /// </summary>
 public static class DesktopGlassCapture
 {
+    private static readonly object CaptureLock = new();
+    private static byte[]? _captureBuffer;
+
     public static BitmapSource Capture(Drawing.Rectangle screenRect, bool refract, double cornerRadius)
     {
         if (screenRect.Width <= 0 || screenRect.Height <= 0)
@@ -17,16 +20,20 @@ public static class DesktopGlassCapture
 
         int width = Math.Max(1, screenRect.Width / 2);
         int height = Math.Max(1, screenRect.Height / 2);
-        byte[]? pixels = CaptureService.CaptureSmall(screenRect, width, height);
-        if (pixels == null)
-            throw new InvalidOperationException("The desktop backdrop could not be captured.");
+        lock (CaptureLock)
+        {
+            byte[]? pixels = CaptureService.CaptureSmall(screenRect, width, height, _captureBuffer);
+            if (pixels == null)
+                throw new InvalidOperationException("The desktop backdrop could not be captured.");
+            _captureBuffer = pixels;
 
-        if (refract)
-            RefractRim(pixels, width, height, cornerRadius / 2.0);
+            if (refract)
+                RefractRim(pixels, width, height, cornerRadius / 2.0);
 
-        var source = BitmapSource.Create(width, height, 96, 96, PixelFormats.Bgr32, null, pixels, width * 4);
-        source.Freeze();
-        return source;
+            var source = BitmapSource.Create(width, height, 96, 96, PixelFormats.Bgr32, null, pixels, width * 4);
+            source.Freeze();
+            return source;
+        }
     }
 
     /// <summary>
