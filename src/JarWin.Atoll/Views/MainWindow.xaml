@@ -23,11 +23,11 @@
         </Canvas>
 
         <!-- Main island surface. All named visual elements live in MainWindow's namescope. -->
-        <Border x:Name="Island" Background="#E616161A" BorderBrush="#35FFFFFF" BorderThickness="1"
-                Width="200" Height="36" CornerRadius="18"
+        <Border x:Name="Island" Background="Transparent" BorderBrush="Transparent" BorderThickness="0"
+                Width="200" Height="36"
                 HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,8,0,0"
                 RenderTransformOrigin="0.5,0"
-                MouseEnter="Island_MouseEnter" MouseLeave="Island_MouseLeave">
+                MouseEnter="Island_MouseEnter" MouseLeave="Island_MouseLeave" SizeChanged="Island_SizeChanged">
             <Border.RenderTransform>
                 <TransformGroup>
                     <ScaleTransform x:Name="IslandScale"/>
@@ -37,6 +37,7 @@
             </Border.RenderTransform>
 
             <Grid x:Name="IslandBody" ClipToBounds="True">
+                <Path x:Name="IslandShape" Fill="#E616161A" Stroke="#35FFFFFF" StrokeThickness="1" IsHitTestVisible="False"/>
                 <!-- Soft tint and top rim light, matching Atoll's glass treatment. -->
                 <Border CornerRadius="18" IsHitTestVisible="False">
                     <Border.Background>
