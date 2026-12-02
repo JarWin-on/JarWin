@@ -1,5 +1,3 @@
-using System.Drawing.Imaging;
-using System.Runtime.InteropServices;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Drawing = System.Drawing;
@@ -7,64 +5,21 @@ using Drawing = System.Drawing;
 namespace JarWin.Atoll.Services;
 
 /// <summary>
-/// Captures only the desktop rectangle behind the island. StretchBlt intentionally omits
-/// layered windows, so the transparent WPF host is not captured over itself.
-/// The reduced-resolution image is then blurred by WPF and refracted near its rim.
+/// Converts the reusable Atoll-style reduced-resolution desktop capture into a frozen WPF bitmap.
+/// The existing rim treatment is retained until the original dual-image shader pipeline is integrated.
 /// </summary>
 public static class DesktopGlassCapture
 {
-    private const int SrcCopy = 0x00CC0020;
-    private const int Halftone = 4;
-
-    [DllImport("user32.dll")] private static extern IntPtr GetDC(IntPtr hwnd);
-    [DllImport("user32.dll")] private static extern int ReleaseDC(IntPtr hwnd, IntPtr dc);
-    [DllImport("gdi32.dll")] private static extern int SetStretchBltMode(IntPtr dc, int mode);
-    [DllImport("gdi32.dll")] private static extern bool StretchBlt(
-        IntPtr dst, int x, int y, int width, int height,
-        IntPtr src, int srcX, int srcY, int srcWidth, int srcHeight, int operation);
-
     public static BitmapSource Capture(Drawing.Rectangle screenRect, bool refract, double cornerRadius)
     {
         if (screenRect.Width <= 0 || screenRect.Height <= 0)
             throw new ArgumentOutOfRangeException(nameof(screenRect));
 
-        // Half resolution is enough for a frosted surface and keeps the capture inexpensive.
         int width = Math.Max(1, screenRect.Width / 2);
         int height = Math.Max(1, screenRect.Height / 2);
-        byte[] pixels = new byte[width * height * 4];
-
-        using (var bitmap = new Drawing.Bitmap(width, height, Drawing.Imaging.PixelFormat.Format32bppRgb))
-        using (var graphics = Drawing.Graphics.FromImage(bitmap))
-        {
-            IntPtr destination = graphics.GetHdc();
-            IntPtr desktop = GetDC(IntPtr.Zero);
-            try
-            {
-                SetStretchBltMode(destination, Halftone);
-                if (!StretchBlt(destination, 0, 0, width, height,
-                        desktop, screenRect.Left, screenRect.Top, screenRect.Width, screenRect.Height, SrcCopy))
-                    throw new InvalidOperationException("The desktop backdrop could not be captured.");
-            }
-            finally
-            {
-                ReleaseDC(IntPtr.Zero, desktop);
-                graphics.ReleaseHdc(destination);
-            }
-
-            var data = bitmap.LockBits(
-                new Drawing.Rectangle(0, 0, width, height),
-                ImageLockMode.ReadOnly,
-                Drawing.Imaging.PixelFormat.Format32bppRgb);
-            try
-            {
-                for (int y = 0; y < height; y++)
-                    Marshal.Copy(data.Scan0 + y * data.Stride, pixels, y * width * 4, width * 4);
-            }
-            finally
-            {
-                bitmap.UnlockBits(data);
-            }
-        }
+        byte[]? pixels = CaptureService.CaptureSmall(screenRect, width, height);
+        if (pixels == null)
+            throw new InvalidOperationException("The desktop backdrop could not be captured.");
 
         if (refract)
             RefractRim(pixels, width, height, cornerRadius / 2.0);
@@ -74,7 +29,10 @@ public static class DesktopGlassCapture
         return source;
     }
 
-    /// <summary>A subtle curved-lens bend with a restrained RGB fringe at the glass edge.</summary>
+    /// <summary>
+    /// Transitional compatibility effect. It remains isolated here and is not considered the original
+    /// Atoll liquid-glass shader; it will be retired when the original FrostLens pipeline is wired in.
+    /// </summary>
     private static void RefractRim(byte[] pixels, int width, int height, double radius)
     {
         byte[] source = (byte[])pixels.Clone();
