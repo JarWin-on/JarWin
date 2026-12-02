@@ -6,6 +6,7 @@ using System.Windows.Threading;
 using Drawing = System.Drawing;
 using JarWin.Atoll.Animation;
 using JarWin.Atoll.Core;
+using JarWin.Atoll.Services;
 
 namespace JarWin.Atoll.Views;
 
@@ -22,6 +23,8 @@ public partial class MainWindow : Window
     private readonly SpringAnimator _leadY = new(0) { Stiffness = 240, Damping = 15 };
     private readonly SpringAnimator _pullX = new(0) { Stiffness = 85, Damping = 13 };
     private readonly SpringAnimator _pullY = new(0) { Stiffness = 85, Damping = 13 };
+    private readonly SpringAnimator _leanX = new(0) { Stiffness = 190, Damping = 16 };
+    private readonly SpringAnimator _leanY = new(0) { Stiffness = 190, Damping = 16 };
 
     private IslandState _state = IslandState.Compact;
     private bool _pointerInside;
@@ -39,8 +42,8 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         IslandShape.Fill = new LinearGradientBrush(
-            Color.FromArgb(0xE6, 22, 22, 26),
-            Color.FromArgb(0xD8, 12, 12, 16),
+            Color.FromArgb(0x70, 22, 22, 26),
+            Color.FromArgb(0x50, 12, 12, 16),
             new Point(0.5, 0), new Point(0.5, 1));
 
         _widthAnimator.Updated += value => Island.Width = value;
@@ -57,6 +60,8 @@ public partial class MainWindow : Window
 
         foreach (var spring in new[] { _leadX, _leadY, _pullX, _pullY })
             spring.Updated += _ => UpdateIslandShape();
+        _leanX.Updated += value => IslandSkew.AngleX = value;
+        _leanY.Updated += value => IslandSkew.AngleY = value;
 
         Loaded += (_, _) =>
         {
@@ -122,6 +127,8 @@ public partial class MainWindow : Window
         _leadY.AnimateTo(0);
         _pullX.AnimateTo(0);
         _pullY.AnimateTo(0);
+        _leanX.AnimateTo(0);
+        _leanY.AnimateTo(0);
     }
 
     private void UpdateReach(Point pointer)
@@ -223,7 +230,7 @@ public partial class MainWindow : Window
                 Math.Max(1, (int)Math.Round(Island.ActualHeight * dpi.DpiScaleY)));
             double radius = Math.Min(18, Island.ActualHeight / 2) * dpi.DpiScaleX;
 
-            var bitmap = await Task.Run(() => Services.DesktopGlassCapture.Capture(rect, true, radius));
+            var bitmap = await Task.Run(() => DesktopGlassCapture.Capture(rect, true, radius));
             if (IsLoaded && !Dispatcher.HasShutdownStarted)
                 BackdropImage.Source = bitmap;
         }
@@ -264,6 +271,9 @@ public partial class MainWindow : Window
             _pullY.AnimateTo(0);
         }
 
+        _leanX.AnimateTo(Math.Clamp(-_dragDelta.Y * 0.035, -5, 5));
+        _leanY.AnimateTo(Math.Clamp(_dragDelta.X * 0.025, -4, 4));
+
         // A deliberate vertical swipe changes the island state; ordinary movement repositions it.
         bool swipe = Math.Abs(_dragDelta.Y) >= SwipeThreshold && Math.Abs(_dragDelta.X) < 60;
         if (!swipe)
@@ -286,6 +296,8 @@ public partial class MainWindow : Window
         bool swipe = Math.Abs(_dragDelta.Y) >= SwipeThreshold && Math.Abs(_dragDelta.X) < 60;
         if (Island.IsMouseCaptured) Island.ReleaseMouseCapture();
         _dragging = false;
+        _leanX.AnimateTo(0);
+        _leanY.AnimateTo(0);
 
         if (swipe)
         {
