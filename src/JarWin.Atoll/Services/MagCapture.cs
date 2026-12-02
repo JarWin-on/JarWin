@@ -206,6 +206,31 @@ public static class MagCapture
         return true;
     }
 
+    /// <summary>Releases the native magnifier window and its dedicated dispatcher thread.</summary>
+    public static void Shutdown()
+    {
+        var thread = _thread;
+        if (thread == null) return;
+        try
+        {
+            thread.Invoke(() =>
+            {
+                if (_host != IntPtr.Zero) MagNative.DestroyWindow(_host);
+                _host = _mag = _excluded = IntPtr.Zero;
+                _magW = _magH = 0;
+            });
+            thread.BeginInvokeShutdown(DispatcherPriority.Send);
+        }
+        catch (Exception e)
+        {
+            System.Diagnostics.Trace.WriteLine("glass (magnifier) shutdown: " + e.Message);
+        }
+        finally
+        {
+            _thread = null;
+        }
+    }
+
     private static byte[]? CaptureHere(IntPtr exclude, System.Drawing.Rectangle r, int w, int h, byte[]? buffer)
     {
         if (_failed) return null;
