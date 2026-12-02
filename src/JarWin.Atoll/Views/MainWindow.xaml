@@ -14,9 +14,11 @@
         <Canvas x:Name="ShadowHost" IsHitTestVisible="False"
                 HorizontalAlignment="Center" VerticalAlignment="Top"
                 Width="{Binding Width, ElementName=Island}" Height="{Binding Height, ElementName=Island}" Margin="0,8,0,0"
+                RenderTransformOrigin="0.5,0"
                 Opacity="{Binding Opacity, ElementName=Island}"
                 Visibility="{Binding Visibility, ElementName=Island}">
             <Border Width="{Binding Width, ElementName=Island}" Height="{Binding Height, ElementName=Island}" CornerRadius="18" Background="Black">
+                <Border.RenderTransform><TranslateTransform x:Name="ShadowShift"/></Border.RenderTransform>
                 <Border.Effect>
                     <DropShadowEffect BlurRadius="34" ShadowDepth="6" Opacity="0.38" Color="Black" Direction="270"/>
                 </Border.Effect>
@@ -28,7 +30,11 @@
                 Width="200" Height="36"
                 HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,8,0,0"
                 RenderTransformOrigin="0.5,0"
-                MouseEnter="Island_MouseEnter" MouseLeave="Island_MouseLeave" SizeChanged="Island_SizeChanged">
+                MouseEnter="Island_MouseEnter" MouseLeave="Island_MouseLeave"
+                PreviewMouseLeftButtonDown="Island_PreviewMouseLeftButtonDown"
+                PreviewMouseMove="Island_PreviewMouseMove"
+                PreviewMouseLeftButtonUp="Island_PreviewMouseLeftButtonUp"
+                SizeChanged="Island_SizeChanged">
             <Border.RenderTransform>
                 <TransformGroup>
                     <ScaleTransform x:Name="IslandScale"/>
@@ -37,7 +43,7 @@
                 </TransformGroup>
             </Border.RenderTransform>
 
-            <Grid x:Name="IslandBody" ClipToBounds="True">
+            <Grid x:Name="IslandBody" ClipToBounds="False">
                 <Path x:Name="IslandShape" Fill="#E616161A" Stroke="#35FFFFFF" StrokeThickness="1" IsHitTestVisible="False"/>
                 <!-- Soft tint and top rim light, matching Atoll's glass treatment. -->
                 <Border CornerRadius="18" IsHitTestVisible="False">
