@@ -13,7 +13,7 @@ public static class DesktopGlassCapture
     private static readonly object CaptureLock = new();
     private static byte[]? _captureBuffer;
 
-    public static BitmapSource Capture(Drawing.Rectangle screenRect, bool refract, double cornerRadius)
+    public static BitmapSource Capture(IntPtr excludeWindow, Drawing.Rectangle screenRect, bool refract, double cornerRadius)
     {
         if (screenRect.Width <= 0 || screenRect.Height <= 0)
             throw new ArgumentOutOfRangeException(nameof(screenRect));
@@ -22,9 +22,19 @@ public static class DesktopGlassCapture
         int height = Math.Max(1, screenRect.Height / 2);
         lock (CaptureLock)
         {
-            byte[]? pixels = CaptureService.CaptureSmall(screenRect, width, height, _captureBuffer);
+            // Prefer the original Atoll Magnification API path: it excludes only the island from the
+            // captured image, so the island remains visible to normal screenshots and recordings.
+            byte[]? pixels = excludeWindow != IntPtr.Zero
+                ? MagCapture.Capture(excludeWindow, screenRect, width, height, _captureBuffer)
+                : null;
+
+            // Some Windows builds or graphics drivers do not deliver Magnification callbacks.
+            // Retain a deterministic GDI fallback rather than making the entire glass surface disappear.
             if (pixels == null)
-                throw new InvalidOperationException("The desktop backdrop could not be captured.");
+                pixels = CaptureService.CaptureSmall(screenRect, width, height, _captureBuffer);
+
+            if (pixels == null)
+                throw new InvalidOperationException("Neither Magnification API nor GDI could capture the desktop backdrop.");
             _captureBuffer = pixels;
 
             if (refract)
