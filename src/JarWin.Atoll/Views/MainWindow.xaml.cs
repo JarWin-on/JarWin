@@ -88,6 +88,10 @@ public partial class MainWindow : Window
     {
         if (_state == IslandState.Expanded) return;
         _state = IslandState.Expanded;
+        _leadX.AnimateTo(0);
+        _leadY.AnimateTo(0);
+        _pullX.AnimateTo(0);
+        _pullY.AnimateTo(0);
         ExpandedContent.Visibility = Visibility.Visible;
         ExpandedContent.IsHitTestVisible = true;
         CompactView.Visibility = Visibility.Collapsed;
