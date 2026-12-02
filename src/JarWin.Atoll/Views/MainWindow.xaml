@@ -1,6 +1,7 @@
 <Window x:Class="JarWin.Atoll.Views.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:v="clr-namespace:JarWin.Atoll.Views"
         Title="JarWin"
         Width="900" Height="720"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
@@ -99,14 +100,14 @@
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="*"/>
                             </Grid.RowDefinitions>
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <v:RubberStack Orientation="Horizontal" Margin="0,0,0,8" Rim="True" PillRadius="16">
                                 <RadioButton x:Name="TabHome" Style="{StaticResource TabButton}" GroupName="AtollTabs"
                                              Content="Главная" IsChecked="True"/>
                                 <RadioButton x:Name="TabTools" Style="{StaticResource TabButton}" GroupName="AtollTabs"
                                              Content="Инструменты"/>
                                 <RadioButton x:Name="TabSettings" Style="{StaticResource TabButton}" GroupName="AtollTabs"
                                              Content="Настройки"/>
-                            </StackPanel>
+                            </v:RubberStack>
 
                             <TextBlock Grid.Row="1" Text="Рабочее пространство"
                                        FontSize="18" FontWeight="SemiBold" Margin="2,0,0,8"/>
