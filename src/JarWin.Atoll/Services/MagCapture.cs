@@ -211,15 +211,24 @@ public static class MagCapture
     {
         var thread = _thread;
         if (thread == null) return;
+
         try
         {
-            thread.Invoke(() =>
+            // Queue native cleanup rather than synchronously waiting on the UI thread:
+            // a driver callback must never make closing the island hang.
+            thread.BeginInvoke(DispatcherPriority.Send, new Action(() =>
             {
-                if (_host != IntPtr.Zero) MagNative.DestroyWindow(_host);
-                _host = _mag = _excluded = IntPtr.Zero;
-                _magW = _magH = 0;
-            });
-            thread.BeginInvokeShutdown(DispatcherPriority.Send);
+                try
+                {
+                    if (_host != IntPtr.Zero) MagNative.DestroyWindow(_host);
+                    _host = _mag = _excluded = IntPtr.Zero;
+                    _magW = _magH = 0;
+                }
+                finally
+                {
+                    thread.BeginInvokeShutdown(DispatcherPriority.Send);
+                }
+            }));
         }
         catch (Exception e)
         {
