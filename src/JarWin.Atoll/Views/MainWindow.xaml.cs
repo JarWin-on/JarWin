@@ -8,15 +8,28 @@ using JarWin.Atoll.Core;
 namespace JarWin.Atoll.Views;
 
 /// <summary>
-/// Atoll-inspired shell: a fixed transparent host window and a spring-animated island inside it.
-/// Feature modules are intentionally kept out of this starter shell.
+/// Atoll-style shell with spring morphing, cursor-reactive geometry and direct manipulation.
 /// </summary>
 public partial class MainWindow : Window
 {
     private readonly SpringAnimator _widthAnimator = new(200) { Stiffness = 340, Damping = 31 };
     private readonly SpringAnimator _heightAnimator = new(36) { Stiffness = 340, Damping = 31 };
     private readonly SpringAnimator _contentOpacityAnimator = new(0) { Stiffness = 300, Damping = 28 };
+
+    private readonly SpringAnimator _leadX = new(0) { Stiffness = 240, Damping = 15 };
+    private readonly SpringAnimator _leadY = new(0) { Stiffness = 240, Damping = 15 };
+    private readonly SpringAnimator _pullX = new(0) { Stiffness = 85, Damping = 13 };
+    private readonly SpringAnimator _pullY = new(0) { Stiffness = 85, Damping = 13 };
+
     private IslandState _state = IslandState.Compact;
+    private bool _pointerInside;
+    private bool _pressed;
+    private bool _dragging;
+    private Point _pressPoint;
+    private Point _dragOrigin;
+    private Vector _dragDelta;
+    private const double DragThreshold = 5;
+    private const double SwipeThreshold = 54;
 
     public MainWindow()
     {
@@ -34,6 +47,9 @@ public partial class MainWindow : Window
             }
         };
 
+        foreach (var spring in new[] { _leadX, _leadY, _pullX, _pullY })
+            spring.Updated += _ => UpdateIslandShape();
+
         Loaded += (_, _) =>
         {
             Left = (SystemParameters.PrimaryScreenWidth - Width) / 2;
@@ -45,23 +61,19 @@ public partial class MainWindow : Window
     }
 
     private void ExpandButton_Click(object sender, RoutedEventArgs e) => Expand();
-
     private void CollapseButton_Click(object sender, RoutedEventArgs e) => Collapse();
 
     private void Expand()
     {
         if (_state == IslandState.Expanded) return;
         _state = IslandState.Expanded;
-
         ExpandedContent.Visibility = Visibility.Visible;
         ExpandedContent.IsHitTestVisible = true;
         CompactView.Visibility = Visibility.Collapsed;
-
         _widthAnimator.AnimateTo(620);
         _heightAnimator.AnimateTo(360);
         _contentOpacityAnimator.AnimateTo(1);
-
-        IslandScale.BeginAnimation(System.Windows.Media.ScaleTransform.ScaleXProperty,
+        IslandScale.BeginAnimation(ScaleTransform.ScaleXProperty,
             new DoubleAnimation(1.015, TimeSpan.FromMilliseconds(180)) { AutoReverse = true });
     }
 
@@ -69,11 +81,9 @@ public partial class MainWindow : Window
     {
         if (_state == IslandState.Compact) return;
         _state = IslandState.Compact;
-
         _contentOpacityAnimator.AnimateTo(0);
         _widthAnimator.AnimateTo(200);
         _heightAnimator.AnimateTo(36);
-
         ExpandedContent.IsHitTestVisible = false;
     }
 
@@ -88,6 +98,49 @@ public partial class MainWindow : Window
 
     private void Island_SizeChanged(object sender, SizeChangedEventArgs e) => UpdateIslandShape();
 
+    private void Island_MouseEnter(object sender, MouseEventArgs e)
+    {
+        _pointerInside = true;
+        UpdateReach(e.GetPosition(Island));
+    }
+
+    private void Island_MouseLeave(object sender, MouseEventArgs e)
+    {
+        _pointerInside = false;
+        _leadX.AnimateTo(0);
+        _leadY.AnimateTo(0);
+        _pullX.AnimateTo(0);
+        _pullY.AnimateTo(0);
+    }
+
+    private void UpdateReach(Point pointer)
+    {
+        if (_dragging || _state != IslandState.Compact || !_pointerInside) return;
+
+        double width = Island.ActualWidth;
+        double height = Island.ActualHeight;
+        if (width <= 0 || height <= 0) return;
+
+        // Find the closest point on the rounded pill's perimeter.
+        double x = Math.Clamp(pointer.X, 0, width);
+        double y = Math.Clamp(pointer.Y, 0, height);
+        var candidates = new[]
+        {
+            new Point(x, 0), new Point(x, height),
+            new Point(0, y), new Point(width, y)
+        };
+        Point edge = candidates.OrderBy(p => (p - pointer).LengthSquared).First();
+        Vector delta = pointer - edge;
+        double distance = delta.Length;
+        if (distance > 42) delta *= 42 / distance;
+        delta *= 0.38;
+
+        _leadX.AnimateTo(edge.X);
+        _leadY.AnimateTo(edge.Y);
+        _pullX.AnimateTo(delta.X);
+        _pullY.AnimateTo(delta.Y);
+    }
+
     private void UpdateIslandShape()
     {
         double width = Island.ActualWidth;
@@ -95,17 +148,110 @@ public partial class MainWindow : Window
         if (width <= 0 || height <= 0) return;
 
         double radius = Math.Min(18, height / 2);
-        IslandShape.Data = new RectangleGeometry(new Rect(0, 0, width, height), radius, radius);
+        var points = new List<Point>(100);
+
+        void Add(double x, double y)
+        {
+            double dx = x - _leadX.Value;
+            double dy = y - _leadY.Value;
+            double spread = 22 + height * 0.75;
+            double d2 = (dx * dx + dy * dy) / (spread * spread);
+            double influence = 1 / (1 + d2 * (1 + 0.6 * d2));
+            points.Add(new Point(x + _pullX.Value * influence, y + _pullY.Value * influence));
+        }
+
+        void Arc(double cx, double cy, double start, double end)
+        {
+            const int count = 10;
+            for (int i = 0; i <= count; i++)
+            {
+                double angle = (start + (end - start) * i / count) * Math.PI / 180;
+                Add(cx + radius * Math.Cos(angle), cy + radius * Math.Sin(angle));
+            }
+        }
+
+        Arc(width - radius, radius, -90, 0);
+        for (double y = radius + 3; y < height - radius; y += 3) Add(width, y);
+        Arc(width - radius, height - radius, 0, 90);
+        for (double x = width - radius - 3; x > radius; x -= 3) Add(x, height);
+        Arc(radius, height - radius, 90, 180);
+        for (double y = height - radius - 3; y > radius; y -= 3) Add(0, y);
+        Arc(radius, radius, 180, 270);
+        for (double x = radius + 3; x < width - radius; x += 3) Add(x, 0);
+
+        var geometry = new StreamGeometry();
+        using (var context = geometry.Open())
+        {
+            if (points.Count > 0)
+            {
+                context.BeginFigure(points[0], true, true);
+                context.PolyLineTo(points.Skip(1).ToArray(), true, false);
+            }
+        }
+        geometry.Freeze();
+        IslandShape.Data = geometry;
     }
 
-    private void Island_MouseEnter(object sender, MouseEventArgs e)
+    private void Island_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
-        // Kept as a hook for Atoll-style hover/reach interactions.
+        _pressed = true;
+        _dragging = false;
+        _pressPoint = e.GetPosition(this);
+        _dragOrigin = new Point(IslandShift.X, IslandShift.Y);
+        _dragDelta = default;
     }
 
-    private void Island_MouseLeave(object sender, MouseEventArgs e)
+    private void Island_PreviewMouseMove(object sender, MouseEventArgs e)
     {
-        // The shell does not auto-collapse on hover; Escape or the fold button controls its state.
+        if (_pointerInside) UpdateReach(e.GetPosition(Island));
+        if (!_pressed || e.LeftButton != MouseButtonState.Pressed) return;
+
+        Point current = e.GetPosition(this);
+        _dragDelta = current - _pressPoint;
+        if (!_dragging)
+        {
+            if (_dragDelta.Length < DragThreshold) return;
+            _dragging = true;
+            Island.CaptureMouse();
+            _leadX.AnimateTo(0);
+            _leadY.AnimateTo(0);
+            _pullX.AnimateTo(0);
+            _pullY.AnimateTo(0);
+        }
+
+        // A deliberate vertical swipe changes the island state; ordinary movement repositions it.
+        bool swipe = Math.Abs(_dragDelta.Y) >= SwipeThreshold && Math.Abs(_dragDelta.X) < 60;
+        if (!swipe)
+        {
+            double maxX = Math.Max(0, (Width - Island.ActualWidth) / 2 - 12);
+            double maxY = Math.Max(0, Height - Island.ActualHeight - 24);
+            IslandShift.X = Math.Clamp(_dragOrigin.X + _dragDelta.X, -maxX, maxX);
+            IslandShift.Y = Math.Clamp(_dragOrigin.Y + _dragDelta.Y, 0, maxY);
+            ShadowShift.X = IslandShift.X;
+            ShadowShift.Y = IslandShift.Y;
+        }
+    }
+
+    private void Island_PreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        if (!_pressed) return;
+        _pressed = false;
+        if (!_dragging) return;
+
+        bool swipe = Math.Abs(_dragDelta.Y) >= SwipeThreshold && Math.Abs(_dragDelta.X) < 60;
+        if (Island.IsMouseCaptured) Island.ReleaseMouseCapture();
+        _dragging = false;
+
+        if (swipe)
+        {
+            IslandShift.X = _dragOrigin.X;
+            IslandShift.Y = _dragOrigin.Y;
+            ShadowShift.X = IslandShift.X;
+            ShadowShift.Y = IslandShift.Y;
+            if (_dragDelta.Y > 0 && _state == IslandState.Compact) Expand();
+            else if (_dragDelta.Y < 0 && _state == IslandState.Expanded) Collapse();
+            e.Handled = true;
+        }
     }
 
     private void CloseButton_Click(object sender, RoutedEventArgs e) => Close();
