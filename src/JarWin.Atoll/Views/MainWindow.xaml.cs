@@ -655,6 +655,10 @@ public partial class MainWindow : Window
             byte[] presentationPixels = frame.Pixels;
             if (_glassLens == null)
             {
+                // Atoll uses a lighter blur when its shader is unavailable because CPU refraction
+                // already bends the sharp capture before it is frosted.
+                if (BackdropImage.Effect is BlurEffect primaryBlur) primaryBlur.Radius = 6;
+                if (BackdropImageNext.Effect is BlurEffect secondaryBlur) secondaryBlur.Radius = 6;
                 var dpi = VisualTreeHelper.GetDpi(Island);
                 double pixelScaleX = frame.Width / (double)frame.Rect.Width;
                 double pixelScaleY = frame.Height / (double)frame.Rect.Height;
