@@ -51,10 +51,10 @@
                     <TranslateTransform x:Name="IslandBodyShift"/>
                 </Grid.RenderTransform>
                 <!-- Original Atoll-style frost stack: two blurred frame layers beneath the liquid-glass lens. -->
-                <Grid x:Name="BackdropBlurHost" Margin="-24" ClipToBounds="False" IsHitTestVisible="False">
+                <Grid x:Name="BackdropBlurHost" Margin="-28" ClipToBounds="False" IsHitTestVisible="False">
                     <Image x:Name="BackdropImage" Stretch="Fill" Opacity="0.96">
                         <Image.Effect>
-                            <BlurEffect Radius="9" KernelType="Gaussian" RenderingBias="Performance"/>
+                            <BlurEffect Radius="22" KernelType="Gaussian" RenderingBias="Performance"/>
                         </Image.Effect>
                     </Image>
                     <Image x:Name="BackdropImageNext" Stretch="Fill" Opacity="0">
