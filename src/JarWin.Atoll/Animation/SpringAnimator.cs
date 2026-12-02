@@ -33,6 +33,13 @@ public sealed class SpringAnimator
 
     public void AnimateTo(double target)
     {
+        if (Motion.Reduced)
+        {
+            SnapTo(target);
+            Completed?.Invoke();
+            return;
+        }
+
         _spring.Target = target;
         if (!_timer.IsEnabled)
         {
