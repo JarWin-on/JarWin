@@ -62,7 +62,7 @@
                             <Ellipse Width="8" Height="8" Fill="{StaticResource Brush.Accent}" Margin="0,0,8,0"/>
                             <TextBlock Text="JARWIN" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
                         </StackPanel>
-                        <TextBlock Grid.Column="1" Text="ATOLL" FontSize="10" CharacterSpacing="180"
+                        <TextBlock Grid.Column="1" Text="ATOLL" FontSize="10"
                                    Foreground="{StaticResource Brush.TextMuted}" VerticalAlignment="Center"
                                    HorizontalAlignment="Center"/>
                         <Button x:Name="ExpandButton" Grid.Column="2" Style="{StaticResource IconButton}"
