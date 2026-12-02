@@ -47,11 +47,13 @@ public partial class MainWindow : Window
     private readonly DispatcherTimer _glassTimer = new(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(120) };
     private bool _backdropFrontIsPrimary;
     private const double FrostBandDip = 28;
+    private const double FrostMoveBandDip = 96;
+    private double _activeFrostBandDip = FrostBandDip;
     private GlassEffect? _glassLens;
 
     // Original Atoll-style capture worker: three reusable frame slots, one pending hand-off,
     // newest-frame-wins semantics, and no screen capture work on the WPF dispatcher.
-    private sealed record FrostWant(Drawing.Rectangle Rect, Point CapturedAt, int Width, int Height, int Generation, bool Fast);
+    private sealed record FrostWant(Drawing.Rectangle Rect, Point CapturedAt, int Width, int Height, int Generation, bool Fast, double MarginDip);
     private sealed class FrostFrame
     {
         public byte[] Pixels = [];
@@ -59,6 +61,7 @@ public partial class MainWindow : Window
         public ulong Signature;
         public Drawing.Rectangle Rect;
         public Point CapturedAt;
+        public double MarginDip;
     }
     private readonly AutoResetEvent _frostWake = new(false);
     private readonly System.Collections.Concurrent.ConcurrentQueue<FrostFrame> _frostFree = new();
@@ -337,8 +340,11 @@ public partial class MainWindow : Window
         geometry.Freeze();
         IslandShape.Data = geometry;
 
+        double band = _activeFrostBandDip;
+        BackdropBlurHost.Margin = new Thickness(-band);
+        BackdropLensImage.Margin = new Thickness(-band);
         var expandedClip = geometry.Clone();
-        expandedClip.Transform = new TranslateTransform(FrostBandDip, FrostBandDip);
+        expandedClip.Transform = new TranslateTransform(band, band);
         BackdropBlurHost.Clip = expandedClip.Clone();
         BackdropLensImage.Clip = expandedClip;
         UpdateBackdropPlacement();
@@ -364,8 +370,7 @@ public partial class MainWindow : Window
             bool covers = currentX >= _backdropCaptureRect.Left &&
                 currentY >= _backdropCaptureRect.Top &&
                 currentX + currentWidthPx <= _backdropCaptureRect.Right &&
-                currentY + currentHeightPx <= _backdropCaptureRect.Bottom &&
-                Math.Abs(dx) <= FrostBandDip && Math.Abs(dy) <= FrostBandDip;
+                currentY + currentHeightPx <= _backdropCaptureRect.Bottom;
 
             if (!covers)
             {
@@ -463,21 +468,22 @@ public partial class MainWindow : Window
         {
             Point top = Island.PointToScreen(new Point(0, 0));
             var dpi = VisualTreeHelper.GetDpi(Island);
-            int mx = (int)Math.Ceiling(FrostBandDip * dpi.DpiScaleX);
-            int my = (int)Math.Ceiling(FrostBandDip * dpi.DpiScaleY);
+            double marginDip = _dragging ? FrostMoveBandDip : FrostBandDip;
+            int mx = (int)Math.Ceiling(marginDip * dpi.DpiScaleX);
+            int my = (int)Math.Ceiling(marginDip * dpi.DpiScaleY);
             double bx = IslandBodyShift.X * dpi.DpiScaleX;
             double by = IslandBodyShift.Y * dpi.DpiScaleY;
             Point capturedAt = new(top.X + bx, top.Y + by);
             var rect = new Drawing.Rectangle(
                 (int)Math.Round(capturedAt.X) - mx,
                 (int)Math.Round(capturedAt.Y) - my,
-                Math.Max(1, (int)Math.Round((Island.ActualWidth + FrostBandDip * 2) * dpi.DpiScaleX)),
-                Math.Max(1, (int)Math.Round((Island.ActualHeight + FrostBandDip * 2) * dpi.DpiScaleY)));
+                Math.Max(1, (int)Math.Round((Island.ActualWidth + marginDip * 2) * dpi.DpiScaleX)),
+                Math.Max(1, (int)Math.Round((Island.ActualHeight + marginDip * 2) * dpi.DpiScaleY)));
             int div = _glassLens != null ? 2 : 4;
             int width = Math.Max(1, rect.Width / div);
             int height = Math.Max(1, rect.Height / div);
             bool fast = _dragging || _state == IslandState.Expanded;
-            var next = new FrostWant(rect, capturedAt, width, height, _glassGeneration, fast);
+            var next = new FrostWant(rect, capturedAt, width, height, _glassGeneration, fast, marginDip);
             var previous = _frostWant;
             if (previous == next) return;
             _frostWant = next;
@@ -584,6 +590,7 @@ public partial class MainWindow : Window
                 frame.Signature = signature;
                 frame.Rect = want.Rect;
                 frame.CapturedAt = want.CapturedAt;
+                frame.MarginDip = want.MarginDip;
 
                 FrostFrame? old = Interlocked.Exchange(ref _frostPending, frame);
                 handedOff = true;
@@ -625,7 +632,9 @@ public partial class MainWindow : Window
 
             _backdropCapturedAt = frame.CapturedAt;
             _backdropCaptureRect = frame.Rect;
+            _activeFrostBandDip = frame.MarginDip;
             _hasBackdropFrame = true;
+            UpdateIslandShape();
             if (!UpdateBackdropPlacement()) return;
 
             Image incoming = _backdropFrontIsPrimary ? BackdropImageNext : BackdropImage;
