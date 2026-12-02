@@ -46,7 +46,6 @@ public partial class MainWindow : Window
     private const double SwipeThreshold = 54;
     private readonly DispatcherTimer _glassTimer = new(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(120) };
     private bool _backdropFrontIsPrimary;
-    private int _unchangedBackdropFrames;
     private const double FrostBandDip = 28;
     private GlassEffect? _glassLens;
 
@@ -71,7 +70,6 @@ public partial class MainWindow : Window
     private IntPtr _windowHandle;
     private readonly WriteableBitmap?[] _backdropBitmaps = new WriteableBitmap?[2];
     private int _backdropFadeId;
-    private bool _backdropFading;
     private long _lastBackdropShownAt;
     private readonly TranslateTransform _backdropBlurShift = new();
     private readonly TranslateTransform _backdropLensShift = new();
@@ -139,7 +137,12 @@ public partial class MainWindow : Window
         };
         _frostThread.Start();
 
-        _glassTimer.Tick += (_, _) => UpdateBackdropCaptureRequest();
+        _glassTimer.Tick += (_, _) =>
+        {
+            _glassTimer.Interval = TimeSpan.FromMilliseconds(
+                _dragging || _state == IslandState.Expanded ? 50 : 220);
+            UpdateBackdropCaptureRequest();
+        };
         Closed += (_, _) =>
         {
             _glassTimer.Stop();
@@ -682,7 +685,6 @@ public partial class MainWindow : Window
                 else
                 {
                     int fadeId = ++_backdropFadeId;
-                    _backdropFading = true;
                     var fadeIn = new DoubleAnimation(1, TimeSpan.FromMilliseconds(fadeMs))
                     { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } };
                     var fadeOut = new DoubleAnimation(0, TimeSpan.FromMilliseconds(fadeMs))
@@ -690,7 +692,6 @@ public partial class MainWindow : Window
                     fadeIn.Completed += (_, _) =>
                     {
                         if (fadeId != _backdropFadeId) return;
-                        _backdropFading = false;
                         incoming.BeginAnimation(OpacityProperty, null);
                         outgoing.BeginAnimation(OpacityProperty, null);
                         incoming.Opacity = 1;
