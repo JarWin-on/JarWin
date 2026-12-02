@@ -64,9 +64,10 @@ public partial class MainWindow : Window
     private readonly AutoResetEvent _frostWake = new(false);
     private readonly System.Collections.Concurrent.ConcurrentQueue<FrostFrame> _frostFree = new();
     private FrostFrame? _frostPending;
-    private FrostWant? _frostWant;
+    private volatile FrostWant? _frostWant;
     private readonly Thread _frostThread;
-    private bool _frostStopping;
+    private volatile bool _frostStopping;
+    private Drawing.Rectangle _backdropCaptureRect;
     private readonly WriteableBitmap?[] _backdropBitmaps = new WriteableBitmap?[2];
     private int _backdropFadeId;
     private bool _backdropFading;
@@ -76,7 +77,7 @@ public partial class MainWindow : Window
     private Point _backdropCapturedAt;
     private bool _hasBackdropFrame;
     private bool _backdropCovered;
-    private int _glassGeneration;
+    private volatile int _glassGeneration;
     private ChromaticEffect? _chromatic;
     private bool _chromaticTried;
 
@@ -143,12 +144,16 @@ public partial class MainWindow : Window
             _frostStopping = true;
             _frostWant = null;
             _frostWake.Set();
-            if (!_frostThread.Join(1500))
-                System.Diagnostics.Trace.WriteLine("glass: capture worker did not stop within 1.5 seconds");
-            _frostWake.Dispose();
-            DesktopGlassCapture.Dispose();
-            MagCapture.MarkClean();
-            MagCapture.Shutdown();
+            bool workerStopped = _frostThread.Join(2000);
+            if (!workerStopped)
+                System.Diagnostics.Trace.WriteLine("glass: capture worker did not stop within 2 seconds");
+            if (workerStopped)
+            {
+                _frostWake.Dispose();
+                DesktopGlassCapture.Dispose();
+                MagCapture.MarkClean();
+                MagCapture.Shutdown();
+            }
         };
     }
 
@@ -349,7 +354,13 @@ public partial class MainWindow : Window
             double currentY = current.Y + IslandBodyShift.Y * dpi.DpiScaleY;
             double dx = (_backdropCapturedAt.X - currentX) / dpi.DpiScaleX;
             double dy = (_backdropCapturedAt.Y - currentY) / dpi.DpiScaleY;
-            bool covers = Math.Abs(dx) <= FrostBandDip && Math.Abs(dy) <= FrostBandDip;
+            double currentWidthPx = Island.ActualWidth * dpi.DpiScaleX;
+            double currentHeightPx = Island.ActualHeight * dpi.DpiScaleY;
+            bool covers = currentX >= _backdropCaptureRect.Left &&
+                currentY >= _backdropCaptureRect.Top &&
+                currentX + currentWidthPx <= _backdropCaptureRect.Right &&
+                currentY + currentHeightPx <= _backdropCaptureRect.Bottom &&
+                Math.Abs(dx) <= FrostBandDip && Math.Abs(dy) <= FrostBandDip;
 
             if (!covers)
             {
@@ -608,6 +619,7 @@ public partial class MainWindow : Window
                 return;
 
             _backdropCapturedAt = frame.CapturedAt;
+            _backdropCaptureRect = frame.Rect;
             _hasBackdropFrame = true;
             if (!UpdateBackdropPlacement()) return;
 
@@ -653,16 +665,11 @@ public partial class MainWindow : Window
                 {
                     int fadeId = ++_backdropFadeId;
                     _backdropFading = true;
-                    incoming.BeginAnimation(OpacityProperty,
-                        new DoubleAnimation(1, TimeSpan.FromMilliseconds(fadeMs))
-                        { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } });
-                    outgoing.BeginAnimation(OpacityProperty,
-                        new DoubleAnimation(0, TimeSpan.FromMilliseconds(fadeMs))
-                        { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } });
-                    incoming.BeginAnimation(OpacityProperty,
-                        new DoubleAnimation(1, TimeSpan.FromMilliseconds(fadeMs))
-                        { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } });
-                    _ = Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() =>
+                    var fadeIn = new DoubleAnimation(1, TimeSpan.FromMilliseconds(fadeMs))
+                    { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } };
+                    var fadeOut = new DoubleAnimation(0, TimeSpan.FromMilliseconds(fadeMs))
+                    { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } };
+                    fadeIn.Completed += (_, _) =>
                     {
                         if (fadeId != _backdropFadeId) return;
                         _backdropFading = false;
@@ -670,7 +677,9 @@ public partial class MainWindow : Window
                         outgoing.BeginAnimation(OpacityProperty, null);
                         incoming.Opacity = 1;
                         outgoing.Opacity = 0;
-                    }));
+                    };
+                    incoming.BeginAnimation(OpacityProperty, fadeIn);
+                    outgoing.BeginAnimation(OpacityProperty, fadeOut);
                 }
             }
 
