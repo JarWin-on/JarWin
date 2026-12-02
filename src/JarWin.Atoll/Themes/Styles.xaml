@@ -120,7 +120,7 @@
                             <Setter Property="Foreground" Value="{StaticResource Brush.Text}"/>
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Chrome" Property="Background" Value="#2630D158"/>
+                            <Setter TargetName="Chrome" Property="Background" Value="Transparent"/>
                             <Setter Property="Foreground" Value="{StaticResource Brush.Text}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
