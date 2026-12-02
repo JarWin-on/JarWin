@@ -1,58 +1,95 @@
 using System.Windows;
+using System.Windows.Input;
+using System.Windows.Media.Animation;
 using JarWin.Atoll.Animation;
 using JarWin.Atoll.Core;
 
 namespace JarWin.Atoll.Views;
 
+/// <summary>
+/// Atoll-inspired shell: a fixed transparent host window and a spring-animated island inside it.
+/// Feature modules are intentionally kept out of this starter shell.
+/// </summary>
 public partial class MainWindow : Window
 {
-    private readonly SpringAnimator _widthAnimator = new(430);
-    private readonly SpringAnimator _heightAnimator = new(78);
-    private readonly SpringAnimator _contentOpacityAnimator = new(0);
+    private readonly SpringAnimator _widthAnimator = new(200) { Stiffness = 340, Damping = 31 };
+    private readonly SpringAnimator _heightAnimator = new(36) { Stiffness = 340, Damping = 31 };
+    private readonly SpringAnimator _contentOpacityAnimator = new(0) { Stiffness = 300, Damping = 28 };
     private IslandState _state = IslandState.Compact;
 
     public MainWindow()
     {
         InitializeComponent();
 
-        _widthAnimator.Updated += value => Width = value;
-        _heightAnimator.Updated += value => Height = value;
+        _widthAnimator.Updated += value => Island.Width = value;
+        _heightAnimator.Updated += value => Island.Height = value;
         _contentOpacityAnimator.Updated += value => ExpandedContent.Opacity = value;
+        _contentOpacityAnimator.Completed += () =>
+        {
+            if (_state == IslandState.Compact)
+                ExpandedContent.Visibility = Visibility.Collapsed;
+        };
 
         Loaded += (_, _) =>
         {
-            var workArea = SystemParameters.WorkArea;
-            Left = workArea.Left + (workArea.Width - Width) / 2;
-            Top = workArea.Top + 18;
+            Left = (SystemParameters.PrimaryScreenWidth - Width) / 2;
+            Top = 0;
         };
+
+        PreviewKeyDown += MainWindow_PreviewKeyDown;
     }
 
-    private void ExpandButton_Click(object sender, RoutedEventArgs e)
-    {
-        if (_state == IslandState.Compact)
-            Expand();
-        else
-            Collapse();
-    }
+    private void ExpandButton_Click(object sender, RoutedEventArgs e) => Expand();
+
+    private void CollapseButton_Click(object sender, RoutedEventArgs e) => Collapse();
 
     private void Expand()
     {
+        if (_state == IslandState.Expanded) return;
         _state = IslandState.Expanded;
-        ExpandButton.Content = "Свернуть";
+
+        ExpandedContent.Visibility = Visibility.Visible;
         ExpandedContent.IsHitTestVisible = true;
-        _widthAnimator.AnimateTo(650);
-        _heightAnimator.AnimateTo(260);
+        CompactView.IsHitTestVisible = false;
+
+        _widthAnimator.AnimateTo(620);
+        _heightAnimator.AnimateTo(360);
         _contentOpacityAnimator.AnimateTo(1);
+
+        IslandScale.BeginAnimation(System.Windows.Media.ScaleTransform.ScaleXProperty,
+            new DoubleAnimation(1.015, TimeSpan.FromMilliseconds(180)) { AutoReverse = true });
     }
 
     private void Collapse()
     {
+        if (_state == IslandState.Compact) return;
         _state = IslandState.Compact;
-        ExpandButton.Content = "Открыть";
+
         _contentOpacityAnimator.AnimateTo(0);
-        _widthAnimator.AnimateTo(430);
-        _heightAnimator.AnimateTo(78);
+        _widthAnimator.AnimateTo(200);
+        _heightAnimator.AnimateTo(36);
+
+        CompactView.IsHitTestVisible = true;
         ExpandedContent.IsHitTestVisible = false;
+    }
+
+    private void MainWindow_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Escape && _state == IslandState.Expanded)
+        {
+            Collapse();
+            e.Handled = true;
+        }
+    }
+
+    private void Island_MouseEnter(object sender, MouseEventArgs e)
+    {
+        // Kept as a hook for Atoll-style hover/reach interactions.
+    }
+
+    private void Island_MouseLeave(object sender, MouseEventArgs e)
+    {
+        // The shell does not auto-collapse on hover; Escape or the fold button controls its state.
     }
 
     private void CloseButton_Click(object sender, RoutedEventArgs e) => Close();
