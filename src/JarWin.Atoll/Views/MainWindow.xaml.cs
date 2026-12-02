@@ -45,6 +45,8 @@ public partial class MainWindow : Window
     private bool _backdropFrontIsPrimary;
     private const double FrostBandDip = 24;
     private GlassEffect? _glassLens;
+    private ChromaticEffect? _chromatic;
+    private bool _chromaticTried;
 
     public MainWindow()
     {
@@ -103,6 +105,34 @@ public partial class MainWindow : Window
         };
     }
 
+    /// <summary>Original Atoll chromatic split used as a short transition accent.</summary>
+    private void PlayChromatic(double pixels = 7)
+    {
+        if (!_chromaticTried)
+        {
+            _chromaticTried = true;
+            _chromatic = ChromaticEffect.TryCreate();
+        }
+        if (_chromatic == null || IslandBody.ActualWidth < 10) return;
+
+        double peak = pixels / Math.Max(200, IslandBody.ActualWidth);
+        IslandBody.Effect = _chromatic;
+        var animation = new DoubleAnimationUsingKeyFrames { FillBehavior = FillBehavior.Stop };
+        animation.KeyFrames.Add(new EasingDoubleKeyFrame(peak,
+            KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(45)),
+            new CubicEase { EasingMode = EasingMode.EaseOut }));
+        animation.KeyFrames.Add(new EasingDoubleKeyFrame(-peak * 0.35,
+            KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(120)), new SineEase()));
+        animation.KeyFrames.Add(new EasingDoubleKeyFrame(0,
+            KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(230)),
+            new CubicEase { EasingMode = EasingMode.EaseOut }));
+        animation.Completed += (_, _) =>
+        {
+            if (IslandBody.Effect == _chromatic) IslandBody.Effect = null;
+        };
+        _chromatic.BeginAnimation(ChromaticEffect.AmountProperty, animation);
+    }
+
     private void ExpandButton_Click(object sender, RoutedEventArgs e) => Expand();
     private void CollapseButton_Click(object sender, RoutedEventArgs e) => Collapse();
 
@@ -110,6 +140,7 @@ public partial class MainWindow : Window
     {
         if (_state == IslandState.Expanded) return;
         _state = IslandState.Expanded;
+        PlayChromatic();
         _leadX.AnimateTo(0);
         _leadY.AnimateTo(0);
         _bodyX.AnimateTo(0);
@@ -128,6 +159,7 @@ public partial class MainWindow : Window
     {
         if (_state == IslandState.Compact) return;
         _state = IslandState.Compact;
+        PlayChromatic(5);
         _contentOpacityAnimator.AnimateTo(0);
         _widthAnimator.AnimateTo(200);
         _heightAnimator.AnimateTo(36);
