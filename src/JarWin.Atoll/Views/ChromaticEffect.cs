@@ -75,7 +75,7 @@ float4 main(float2 uv : TEXCOORD) : COLOR
             }
             catch (Exception e)
             {
-                Log.Write("chromatic shader: " + e.Message);
+                System.Diagnostics.Trace.WriteLine("chromatic shader: " + e.Message);
             }
         }
         return _shader == null ? null : new ChromaticEffect(_shader);
