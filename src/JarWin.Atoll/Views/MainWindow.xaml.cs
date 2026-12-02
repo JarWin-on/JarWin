@@ -38,6 +38,7 @@ public partial class MainWindow : Window
     private const double SwipeThreshold = 54;
     private readonly DispatcherTimer _glassTimer = new(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(120) };
     private bool _glassCapturePending;
+    private bool _backdropFrontIsPrimary;
 
     public MainWindow()
     {
@@ -218,6 +219,7 @@ public partial class MainWindow : Window
         geometry.Freeze();
         IslandShape.Data = geometry;
         BackdropImage.Clip = geometry.Clone();
+        BackdropImageNext.Clip = geometry.Clone();
     }
 
 
@@ -241,7 +243,28 @@ public partial class MainWindow : Window
 
             var bitmap = await Task.Run(() => DesktopGlassCapture.Capture(rect, true, radius));
             if (IsLoaded && !Dispatcher.HasShutdownStarted)
-                BackdropImage.Source = bitmap;
+            {
+                // Hand off between two image layers: the newest frame fades over the previous one,
+                // matching Atoll's two-layer frost presentation instead of replacing it abruptly.
+                Image incoming = _backdropFrontIsPrimary ? BackdropImageNext : BackdropImage;
+                Image outgoing = _backdropFrontIsPrimary ? BackdropImage : BackdropImageNext;
+                Panel.SetZIndex(incoming, 2);
+                Panel.SetZIndex(outgoing, 1);
+                incoming.BeginAnimation(OpacityProperty, null);
+                incoming.Source = bitmap;
+                incoming.Opacity = 0;
+                incoming.BeginAnimation(OpacityProperty,
+                    new DoubleAnimation(1, TimeSpan.FromMilliseconds(130))
+                    {
+                        EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
+                    });
+                outgoing.BeginAnimation(OpacityProperty,
+                    new DoubleAnimation(0, TimeSpan.FromMilliseconds(130))
+                    {
+                        EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
+                    });
+                _backdropFrontIsPrimary = !_backdropFrontIsPrimary;
+            }
         }
         catch
         {
