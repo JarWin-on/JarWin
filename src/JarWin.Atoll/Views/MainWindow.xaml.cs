@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
@@ -244,8 +245,28 @@ public partial class MainWindow : Window
         }
     }
 
+    private static bool IsInside<T>(DependencyObject? element) where T : DependencyObject
+    {
+        while (element is not null)
+        {
+            if (element is T) return true;
+            element = element is Visual
+                ? VisualTreeHelper.GetParent(element)
+                : LogicalTreeHelper.GetParent(element);
+        }
+        return false;
+    }
+
     private void Island_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
+        // Buttons and the RubberStack own their own pointer gestures.
+        if (IsInside<RubberStack>(e.OriginalSource as DependencyObject) ||
+            IsInside<ButtonBase>(e.OriginalSource as DependencyObject))
+        {
+            _pressed = false;
+            return;
+        }
+
         _pressed = true;
         _dragging = false;
         _pressPoint = e.GetPosition(this);
