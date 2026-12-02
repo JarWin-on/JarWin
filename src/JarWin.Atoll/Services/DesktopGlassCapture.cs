@@ -94,7 +94,7 @@ public static class DesktopGlassCapture
                 hash *= 1099511628211UL;
             }
 
-            if (_lastBitmap != null && hash == _lastHash)
+            if (_lastBitmap != null && _lastBitmap.PixelWidth == width && _lastBitmap.PixelHeight == height && hash == _lastHash)
             {
                 LastFrameChanged = false;
                 return _lastBitmap;
