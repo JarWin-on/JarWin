@@ -58,7 +58,7 @@ public partial class MainWindow : Window
         CompactView.Visibility = Visibility.Collapsed;
 
         _widthAnimator.AnimateTo(620);
-        _heightAnimator.AnimateTo(400);
+        _heightAnimator.AnimateTo(360);
         _contentOpacityAnimator.AnimateTo(1);
 
         IslandScale.BeginAnimation(System.Windows.Media.ScaleTransform.ScaleXProperty,
