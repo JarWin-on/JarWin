@@ -85,6 +85,7 @@ public partial class MainWindow : Window
             _glassTimer.Stop();
             CaptureService.Dispose();
             MagCapture.MarkClean();
+            MagCapture.Shutdown();
         };
     }
 
