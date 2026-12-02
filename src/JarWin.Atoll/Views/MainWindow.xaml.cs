@@ -311,5 +311,40 @@ public partial class MainWindow : Window
         }
     }
 
+
+    private void Island_ManipulationStarting(object sender, ManipulationStartingEventArgs e)
+    {
+        e.ManipulationContainer = Root;
+        e.Mode = ManipulationModes.Translate;
+        e.Handled = true;
+    }
+
+    private void Island_ManipulationDelta(object sender, ManipulationDeltaEventArgs e)
+    {
+        var movement = e.DeltaManipulation.Translation;
+        double maxX = Math.Max(0, (Width - Island.ActualWidth) / 2 - 12);
+        double maxY = Math.Max(0, Height - Island.ActualHeight - 24);
+        IslandShift.X = Math.Clamp(IslandShift.X + movement.X, -maxX, maxX);
+        IslandShift.Y = Math.Clamp(IslandShift.Y + movement.Y, 0, maxY);
+        ShadowShift.X = IslandShift.X;
+        ShadowShift.Y = IslandShift.Y;
+        _leanX.AnimateTo(Math.Clamp(-movement.Y * 0.8, -5, 5));
+        _leanY.AnimateTo(Math.Clamp(movement.X * 0.8, -4, 4));
+        e.Handled = true;
+    }
+
+    private void Island_ManipulationCompleted(object sender, ManipulationCompletedEventArgs e)
+    {
+        _leanX.AnimateTo(0);
+        _leanY.AnimateTo(0);
+        var velocity = e.FinalVelocities.LinearVelocity;
+        if (Math.Abs(velocity.Y) > 0.8 && Math.Abs(velocity.X) < 0.9)
+        {
+            if (velocity.Y > 0 && _state == IslandState.Compact) Expand();
+            else if (velocity.Y < 0 && _state == IslandState.Expanded) Collapse();
+        }
+        e.Handled = true;
+    }
+
     private void CloseButton_Click(object sender, RoutedEventArgs e) => Close();
 }
