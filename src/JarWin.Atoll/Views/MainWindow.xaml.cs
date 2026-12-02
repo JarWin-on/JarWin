@@ -739,7 +739,6 @@ public partial class MainWindow : Window
                 BackdropLensImage.Visibility = Visibility.Collapsed;
             }
 
-            _unchangedBackdropFrames = 0;
         }
         finally
         {
