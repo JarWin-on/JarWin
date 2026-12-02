@@ -342,9 +342,13 @@ public partial class MainWindow : Window
             var dpi = VisualTreeHelper.GetDpi(Island);
             int marginX = (int)Math.Ceiling(FrostBandDip * dpi.DpiScaleX);
             int marginY = (int)Math.Ceiling(FrostBandDip * dpi.DpiScaleY);
+            // The body spring moves the island contents inside the window; sample the matching
+            // desktop location so the picture remains stationary relative to the real wallpaper.
+            double bodyOffsetX = IslandBodyShift.X * dpi.DpiScaleX;
+            double bodyOffsetY = IslandBodyShift.Y * dpi.DpiScaleY;
             var rect = new Drawing.Rectangle(
-                (int)Math.Round(top.X) - marginX,
-                (int)Math.Round(top.Y) - marginY,
+                (int)Math.Round(top.X + bodyOffsetX) - marginX,
+                (int)Math.Round(top.Y + bodyOffsetY) - marginY,
                 Math.Max(1, (int)Math.Round((Island.ActualWidth + FrostBandDip * 2) * dpi.DpiScaleX)),
                 Math.Max(1, (int)Math.Round((Island.ActualHeight + FrostBandDip * 2) * dpi.DpiScaleY)));
 
