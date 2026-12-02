@@ -10,7 +10,7 @@
         Left="720" Top="24">
     <Grid x:Name="Root" Margin="8">
         <controls:GlassSurface>
-            <Grid x:Name="PanelContent" Margin="20,14">
+            <Grid Margin="20,14">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
