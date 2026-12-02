@@ -5,7 +5,9 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Media.Media3D;
 using System.Windows.Media.Animation;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
+using System.Threading;
 using Drawing = System.Drawing;
 using JarWin.Atoll.Animation;
 using JarWin.Atoll.Core;
@@ -43,11 +45,32 @@ public partial class MainWindow : Window
     private const double DragThreshold = 5;
     private const double SwipeThreshold = 54;
     private readonly DispatcherTimer _glassTimer = new(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(120) };
-    private bool _glassCapturePending;
     private bool _backdropFrontIsPrimary;
     private int _unchangedBackdropFrames;
     private const double FrostBandDip = 28;
     private GlassEffect? _glassLens;
+
+    // Original Atoll-style capture worker: three reusable frame slots, one pending hand-off,
+    // newest-frame-wins semantics, and no screen capture work on the WPF dispatcher.
+    private sealed record FrostWant(Drawing.Rectangle Rect, Point CapturedAt, int Width, int Height, int Generation, bool Fast);
+    private sealed class FrostFrame
+    {
+        public byte[] Pixels = [];
+        public int Width, Height, Generation;
+        public ulong Signature;
+        public Drawing.Rectangle Rect;
+        public Point CapturedAt;
+    }
+    private readonly AutoResetEvent _frostWake = new(false);
+    private readonly System.Collections.Concurrent.ConcurrentQueue<FrostFrame> _frostFree = new();
+    private FrostFrame? _frostPending;
+    private FrostWant? _frostWant;
+    private readonly Thread _frostThread;
+    private bool _frostStopping;
+    private readonly WriteableBitmap?[] _backdropBitmaps = new WriteableBitmap?[2];
+    private int _backdropFadeId;
+    private bool _backdropFading;
+    private long _lastBackdropShownAt;
     private readonly TranslateTransform _backdropBlurShift = new();
     private readonly TranslateTransform _backdropLensShift = new();
     private Point _backdropCapturedAt;
@@ -104,16 +127,25 @@ public partial class MainWindow : Window
         };
 
         PreviewKeyDown += MainWindow_PreviewKeyDown;
-        _glassTimer.Tick += async (_, _) =>
+        for (int i = 0; i < 3; i++) _frostFree.Enqueue(new FrostFrame());
+        _frostThread = new Thread(FrostCaptureLoop)
         {
-            int cadence = _dragging || _state == IslandState.Expanded ? 50 :
-                _unchangedBackdropFrames >= 10 ? 600 : 220;
-            _glassTimer.Interval = TimeSpan.FromMilliseconds(cadence);
-            await CaptureBackdropAsync();
+            IsBackground = true,
+            Name = "JarWin Atoll glass loop",
+            Priority = ThreadPriority.BelowNormal
         };
+        _frostThread.Start();
+
+        _glassTimer.Tick += (_, _) => UpdateBackdropCaptureRequest();
         Closed += (_, _) =>
         {
             _glassTimer.Stop();
+            _frostStopping = true;
+            _frostWant = null;
+            _frostWake.Set();
+            if (!_frostThread.Join(1500))
+                System.Diagnostics.Trace.WriteLine("glass: capture worker did not stop within 1.5 seconds");
+            _frostWake.Dispose();
             DesktopGlassCapture.Dispose();
             MagCapture.MarkClean();
             MagCapture.Shutdown();
@@ -399,122 +431,277 @@ public partial class MainWindow : Window
         return result;
     }
 
-    private async Task CaptureBackdropAsync()
+    /// <summary>
+    /// Publish the current capture geometry to the worker. Like Atoll, the worker reads the window's
+    /// current screen rectangle on every pass; a generation invalidates frames from obsolete geometry.
+    /// </summary>
+    private void UpdateBackdropCaptureRequest()
     {
-        if (_glassCapturePending || !IsLoaded || !IsVisible || !Island.IsVisible ||
-            Island.ActualWidth <= 0 || Island.ActualHeight <= 0)
+        if (!IsLoaded || !IsVisible || !Island.IsVisible || Island.ActualWidth <= 0 || Island.ActualHeight <= 0)
+        {
+            SetBackdropCapturePaused();
             return;
+        }
 
-        _glassCapturePending = true;
-        int captureGeneration = _glassGeneration;
         try
         {
             Point top = Island.PointToScreen(new Point(0, 0));
             var dpi = VisualTreeHelper.GetDpi(Island);
-            int marginX = (int)Math.Ceiling(FrostBandDip * dpi.DpiScaleX);
-            int marginY = (int)Math.Ceiling(FrostBandDip * dpi.DpiScaleY);
-            // The body spring moves the island contents inside the window; sample the matching
-            // desktop location so the picture remains stationary relative to the real wallpaper.
-            double bodyOffsetX = IslandBodyShift.X * dpi.DpiScaleX;
-            double bodyOffsetY = IslandBodyShift.Y * dpi.DpiScaleY;
-            Point captureAt = new(top.X + bodyOffsetX, top.Y + bodyOffsetY);
+            int mx = (int)Math.Ceiling(FrostBandDip * dpi.DpiScaleX);
+            int my = (int)Math.Ceiling(FrostBandDip * dpi.DpiScaleY);
+            double bx = IslandBodyShift.X * dpi.DpiScaleX;
+            double by = IslandBodyShift.Y * dpi.DpiScaleY;
+            Point capturedAt = new(top.X + bx, top.Y + by);
             var rect = new Drawing.Rectangle(
-                (int)Math.Round(top.X + bodyOffsetX) - marginX,
-                (int)Math.Round(top.Y + bodyOffsetY) - marginY,
+                (int)Math.Round(capturedAt.X) - mx,
+                (int)Math.Round(capturedAt.Y) - my,
                 Math.Max(1, (int)Math.Round((Island.ActualWidth + FrostBandDip * 2) * dpi.DpiScaleX)),
                 Math.Max(1, (int)Math.Round((Island.ActualHeight + FrostBandDip * 2) * dpi.DpiScaleY)));
+            int div = _glassLens != null ? 2 : 4;
+            int width = Math.Max(1, rect.Width / div);
+            int height = Math.Max(1, rect.Height / div);
+            bool fast = _dragging || _state == IslandState.Expanded;
+            var next = new FrostWant(rect, capturedAt, width, height, _glassGeneration, fast);
+            var previous = _frostWant;
+            if (previous == next) return;
+            _frostWant = next;
+            if (previous == null || previous.Generation != next.Generation ||
+                previous.Width != next.Width || previous.Height != next.Height || previous.Fast != next.Fast)
+                _frostWake.Set();
+        }
+        catch
+        {
+            SetBackdropCapturePaused();
+        }
+    }
 
-            IntPtr islandHandle = new System.Windows.Interop.WindowInteropHelper(this).Handle;
-            var bitmap = await DesktopGlassCapture.CaptureAsync(islandHandle, rect);
-            if (!IsLoaded || Dispatcher.HasShutdownStarted || captureGeneration != _glassGeneration)
+    private void SetBackdropCapturePaused()
+    {
+        if (_frostWant == null) return;
+        _frostWant = null;
+        _glassGeneration++;
+        _frostWake.Set();
+    }
+
+    private void FrostCaptureLoop()
+    {
+        int unchanged = 0;
+        ulong lastSignature = 0;
+        Drawing.Rectangle lastRect = Drawing.Rectangle.Empty;
+        FrostWant? lastWant = null;
+
+        while (!_frostStopping)
+        {
+            FrostWant? want = _frostWant;
+            if (want == null)
+            {
+                _frostWake.WaitOne();
+                continue;
+            }
+
+            long started = System.Diagnostics.Stopwatch.GetTimestamp();
+            if (!_frostFree.TryDequeue(out FrostFrame? frame))
+            {
+                _frostWake.WaitOne(10);
+                continue;
+            }
+
+            bool handedOff = false;
+            try
+            {
+                if (_frostStopping || _frostWant is not { } current || current.Generation != want.Generation)
+                    continue;
+
+                if (frame.Pixels.Length != want.Width * want.Height * 4)
+                    frame.Pixels = new byte[checked(want.Width * want.Height * 4)];
+
+                byte[]? pixels = null;
+                Task<byte[]?> magnifier = MagCapture.CaptureAsync(
+                    new System.Windows.Interop.WindowInteropHelper(this).Handle,
+                    want.Rect, want.Width, want.Height, frame.Pixels);
+
+                if (magnifier.Wait(1000))
+                {
+                    try { pixels = magnifier.GetAwaiter().GetResult(); }
+                    catch (Exception e) { System.Diagnostics.Trace.WriteLine("glass magnifier: " + e.GetBaseException().Message); }
+                }
+                else
+                {
+                    // A timed-out Magnification callback still owns its buffer. Do not recycle this slot
+                    // until that callback has finished writing into it.
+                    _ = magnifier.ContinueWith(_ => _frostFree.Enqueue(frame),
+                        TaskScheduler.Default);
+                    handedOff = true;
+                    pixels = null;
+                }
+
+                if (pixels == null && !handedOff)
+                    pixels = CaptureService.CaptureSmall(want.Rect, want.Width, want.Height, frame.Pixels);
+
+                if (pixels == null || _frostStopping || _frostWant is not { } latest ||
+                    latest.Generation != want.Generation)
+                    continue;
+
+                ulong signature = 14695981039346656037UL;
+                signature = (signature ^ (uint)want.Width) * 1099511628211UL;
+                signature = (signature ^ (uint)want.Height) * 1099511628211UL;
+                for (int i = 0; i < pixels.Length; i += 16)
+                {
+                    signature = (signature ^ pixels[i]) * 1099511628211UL;
+                    if (i + 1 < pixels.Length) signature = (signature ^ pixels[i + 1]) * 1099511628211UL;
+                    if (i + 2 < pixels.Length) signature = (signature ^ pixels[i + 2]) * 1099511628211UL;
+                }
+
+                bool same = signature == lastSignature && want.Rect == lastRect &&
+                    lastWant is not null && lastWant.Width == want.Width &&
+                    lastWant.Height == want.Height && lastWant.Generation == want.Generation;
+                unchanged = same ? unchanged + 1 : 0;
+                lastSignature = signature;
+                lastRect = want.Rect;
+                lastWant = want;
+                if (same) continue;
+
+                frame.Pixels = pixels;
+                frame.Width = want.Width;
+                frame.Height = want.Height;
+                frame.Generation = want.Generation;
+                frame.Signature = signature;
+                frame.Rect = want.Rect;
+                frame.CapturedAt = want.CapturedAt;
+
+                FrostFrame? old = Interlocked.Exchange(ref _frostPending, frame);
+                handedOff = true;
+                if (old != null)
+                    _frostFree.Enqueue(old);
+                else
+                    Dispatcher.BeginInvoke(DispatcherPriority.Render, new Action(ShowBackdropFrame));
+            }
+            catch (Exception e)
+            {
+                System.Diagnostics.Trace.WriteLine("glass capture worker: " + e.GetBaseException().Message);
+            }
+            finally
+            {
+                if (!handedOff) _frostFree.Enqueue(frame);
+                int interval = unchanged >= 10 ? 600 : want.Fast ? 50 : 220;
+                interval = Math.Max(interval, 125); // Magnification API is intentionally rate-limited.
+                int spent = (int)((System.Diagnostics.Stopwatch.GetTimestamp() - started) * 1000 /
+                    System.Diagnostics.Stopwatch.Frequency);
+                if (!_frostStopping)
+                    _frostWake.WaitOne(Math.Max(1, interval - spent));
+            }
+        }
+
+        FrostFrame? pending = Interlocked.Exchange(ref _frostPending, null);
+        if (pending != null) _frostFree.Enqueue(pending);
+    }
+
+    /// <summary>UI-thread frame hand-off. A stale generation is discarded without touching the visible frame.</summary>
+    private void ShowBackdropFrame()
+    {
+        FrostFrame? frame = Interlocked.Exchange(ref _frostPending, null);
+        if (frame == null) return;
+        try
+        {
+            if (!IsLoaded || Dispatcher.HasShutdownStarted || _frostWant == null ||
+                frame.Generation != _glassGeneration || frame.Generation != _frostWant.Generation)
                 return;
 
-            // Even an identical image may have been captured at a new screen position.
-            _backdropCapturedAt = captureAt;
+            _backdropCapturedAt = frame.CapturedAt;
             _hasBackdropFrame = true;
             if (!UpdateBackdropPlacement()) return;
 
-            if (!DesktopGlassCapture.LastFrameChanged)
+            Image incoming = _backdropFrontIsPrimary ? BackdropImageNext : BackdropImage;
+            Image outgoing = _backdropFrontIsPrimary ? BackdropImage : BackdropImageNext;
+            int incomingIndex = _backdropFrontIsPrimary ? 1 : 0;
+            WriteableBitmap? bitmap = _backdropBitmaps[incomingIndex];
+            if (bitmap == null || bitmap.PixelWidth != frame.Width || bitmap.PixelHeight != frame.Height)
             {
-                _unchangedBackdropFrames++;
-                return;
-            }
-
-            _unchangedBackdropFrames = 0;
-            {
-                // Hand off between two image layers: the newest frame fades over the previous one,
-                // matching Atoll's two-layer frost presentation instead of replacing it abruptly.
-                Image incoming = _backdropFrontIsPrimary ? BackdropImageNext : BackdropImage;
-                Image outgoing = _backdropFrontIsPrimary ? BackdropImage : BackdropImageNext;
-                Panel.SetZIndex(incoming, 2);
-                Panel.SetZIndex(outgoing, 1);
-                incoming.BeginAnimation(OpacityProperty, null);
-                outgoing.BeginAnimation(OpacityProperty, null);
+                bitmap = new WriteableBitmap(frame.Width, frame.Height, 96, 96, PixelFormats.Bgr32, null);
+                _backdropBitmaps[incomingIndex] = bitmap;
                 incoming.Source = bitmap;
+            }
+            bitmap.WritePixels(new Int32Rect(0, 0, frame.Width, frame.Height),
+                frame.Pixels, frame.Width * 4, 0);
+
+            _backdropFrontIsPrimary = !_backdropFrontIsPrimary;
+            Panel.SetZIndex(incoming, 2);
+            Panel.SetZIndex(outgoing, 1);
+            incoming.BeginAnimation(OpacityProperty, null);
+            outgoing.BeginAnimation(OpacityProperty, null);
+
+            if (Motion.Reduced)
+            {
+                incoming.Opacity = 1;
+                outgoing.Opacity = 0;
+            }
+            else
+            {
                 incoming.Opacity = 0;
-                if (Motion.Reduced)
+                outgoing.Opacity = 1;
+                long now = System.Diagnostics.Stopwatch.GetTimestamp();
+                double elapsed = _lastBackdropShownAt == 0 ? 0 :
+                    (now - _lastBackdropShownAt) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
+                _lastBackdropShownAt = now;
+                double fadeMs = Math.Min(150, elapsed * 0.8);
+                if (_state == IslandState.Compact || fadeMs < 16)
                 {
                     incoming.Opacity = 1;
                     outgoing.Opacity = 0;
                 }
                 else
                 {
+                    int fadeId = ++_backdropFadeId;
+                    _backdropFading = true;
                     incoming.BeginAnimation(OpacityProperty,
-                        new DoubleAnimation(1, TimeSpan.FromMilliseconds(130))
-                        {
-                            EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
-                        });
+                        new DoubleAnimation(1, TimeSpan.FromMilliseconds(fadeMs))
+                        { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } });
                     outgoing.BeginAnimation(OpacityProperty,
-                        new DoubleAnimation(0, TimeSpan.FromMilliseconds(130))
-                        {
-                            EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
-                        });
-                }
-                _backdropFrontIsPrimary = !_backdropFrontIsPrimary;
-
-                if (_glassLens != null)
-                {
-                    BackdropLensImage.BeginAnimation(OpacityProperty, null);
-                    BackdropLensImage.Source = bitmap;
-                    _glassLens.Clear = new ImageBrush(bitmap) { Stretch = Stretch.Fill };
-                    // The original Atoll shader geometry is expressed in WPF DIPs, not capture pixels.
-                    double band = FrostBandDip;
-                    double radius = Math.Min(18, Island.ActualHeight / 2);
-                    double bend = Math.Max(6, Math.Min(Island.ActualHeight * 0.4, 20));
-                    _glassLens.Geometry = new Point4D(
-                        Island.ActualWidth + 2 * band,
-                        Island.ActualHeight + 2 * band,
-                        band,
-                        radius);
-                    _glassLens.Lens = new Point4D(bend, -bend * 1.1, -0.8, 1.6);
-                    _glassLens.Light = new Point4D(-0.3, -0.95, 0.1, 0);
-                    BackdropLensImage.Opacity = 0;
-                    if (Motion.Reduced)
+                        new DoubleAnimation(0, TimeSpan.FromMilliseconds(fadeMs))
+                        { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } });
+                    incoming.BeginAnimation(OpacityProperty,
+                        new DoubleAnimation(1, TimeSpan.FromMilliseconds(fadeMs))
+                        { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } });
+                    _ = Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() =>
                     {
-                        BackdropLensImage.Opacity = 1;
-                    }
-                    else
-                    {
-                        BackdropLensImage.BeginAnimation(OpacityProperty,
-                            new DoubleAnimation(1, TimeSpan.FromMilliseconds(130))
-                            {
-                                EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
-                            });
-                    }
-                }
-                else
-                {
-                    BackdropLensImage.Visibility = Visibility.Collapsed;
+                        if (fadeId != _backdropFadeId) return;
+                        _backdropFading = false;
+                        incoming.BeginAnimation(OpacityProperty, null);
+                        outgoing.BeginAnimation(OpacityProperty, null);
+                        incoming.Opacity = 1;
+                        outgoing.Opacity = 0;
+                    }));
                 }
             }
-        }
-        catch
-        {
-            // Keep the last valid frame; capture can briefly fail during display-mode changes.
+
+            if (_glassLens != null)
+            {
+                BackdropLensImage.BeginAnimation(OpacityProperty, null);
+                BackdropLensImage.Source = bitmap;
+                _glassLens.Clear = new ImageBrush(bitmap) { Stretch = Stretch.Fill };
+                double band = FrostBandDip;
+                double radius = Math.Min(18, Island.ActualHeight / 2);
+                double bend = Math.Max(6, Math.Min(Island.ActualHeight * 0.4, 20));
+                _glassLens.Geometry = new Point4D(Island.ActualWidth + 2 * band,
+                    Island.ActualHeight + 2 * band, band, radius);
+                _glassLens.Lens = new Point4D(bend, -bend * 1.1, -0.8, 1.6);
+                _glassLens.Light = new Point4D(-0.3, -0.95, 0.1, 0);
+                BackdropLensImage.Opacity = Motion.Reduced ? 1 : 0;
+                if (!Motion.Reduced)
+                    BackdropLensImage.BeginAnimation(OpacityProperty,
+                        new DoubleAnimation(1, TimeSpan.FromMilliseconds(130))
+                        { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } });
+            }
+            else
+            {
+                BackdropLensImage.Visibility = Visibility.Collapsed;
+            }
+
+            _unchangedBackdropFrames = 0;
         }
         finally
         {
-            _glassCapturePending = false;
+            _frostFree.Enqueue(frame);
         }
     }
 
