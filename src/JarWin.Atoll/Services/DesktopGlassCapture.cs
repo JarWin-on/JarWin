@@ -71,6 +71,7 @@ public static class DesktopGlassCapture
             _lastHash = 0;
             _lastBitmap = null;
             LastFrameChanged = false;
+            CaptureService.Dispose();
         }
     }
 }
