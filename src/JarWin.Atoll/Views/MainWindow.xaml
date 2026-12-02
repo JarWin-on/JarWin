@@ -48,7 +48,13 @@
             </Border.RenderTransform>
 
             <Grid x:Name="IslandBody" ClipToBounds="False">
+                <!-- Two reusable visual layers allow the latest desktop frame to cross-fade over the previous one. -->
                 <Image x:Name="BackdropImage" Stretch="Fill" Opacity="0.96" IsHitTestVisible="False">
+                    <Image.Effect>
+                        <BlurEffect Radius="9" KernelType="Gaussian" RenderingBias="Performance"/>
+                    </Image.Effect>
+                </Image>
+                <Image x:Name="BackdropImageNext" Stretch="Fill" Opacity="0" IsHitTestVisible="False">
                     <Image.Effect>
                         <BlurEffect Radius="9" KernelType="Gaussian" RenderingBias="Performance"/>
                     </Image.Effect>
