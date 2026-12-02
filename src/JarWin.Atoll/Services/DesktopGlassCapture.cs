@@ -12,6 +12,9 @@ public static class DesktopGlassCapture
 {
     private static readonly object CaptureLock = new();
     private static byte[]? _captureBuffer;
+    private static ulong _lastHash;
+    private static BitmapSource? _lastBitmap;
+    public static bool LastFrameChanged { get; private set; }
 
     public static BitmapSource Capture(IntPtr excludeWindow, Drawing.Rectangle screenRect)
     {
@@ -38,8 +41,24 @@ public static class DesktopGlassCapture
                 throw new InvalidOperationException("Neither Magnification API nor GDI could capture the desktop backdrop.");
 
             _captureBuffer = pixels;
+            ulong hash = 14695981039346656037UL;
+            foreach (byte value in pixels)
+            {
+                hash ^= value;
+                hash *= 1099511628211UL;
+            }
+
+            if (_lastBitmap != null && hash == _lastHash)
+            {
+                LastFrameChanged = false;
+                return _lastBitmap;
+            }
+
             var source = BitmapSource.Create(width, height, 96, 96, PixelFormats.Bgr32, null, pixels, width * 4);
             source.Freeze();
+            _lastHash = hash;
+            _lastBitmap = source;
+            LastFrameChanged = true;
             return source;
         }
     }
@@ -49,6 +68,9 @@ public static class DesktopGlassCapture
         lock (CaptureLock)
         {
             _captureBuffer = null;
+            _lastHash = 0;
+            _lastBitmap = null;
+            LastFrameChanged = false;
         }
     }
 }
