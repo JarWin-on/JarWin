@@ -68,4 +68,4 @@ The following must still be verified on Windows before calling the port complete
 5. Check reduced-motion behavior, touch manipulation, tab selection and tab dragging.
 6. Compare the rendered result and interaction timing directly against the original Atoll application.
 
-**Build verification:** the Windows GitHub Actions workflow completed successfully with .NET 10 on commit `28eaa1f76844d9a02096e543d018908ffe5e1063`. This confirms compilation, not runtime behavior. The Magnification API, rendered shader, DPI/multi-monitor behavior, touch input and visual parity still require testing on an actual Windows desktop.
+**Build verification:** the last recorded successful Windows GitHub Actions build is commit `28eaa1f76844d9a02096e543d018908ffe5e1063` (run 11). The Frost worker, CPU fallback, moving capture band and subsequent integration changes were committed after that run and have not yet been compiled by CI. A local `dotnet` SDK is not available in this editing environment, so current compilation is not confirmed. Magnification API, rendered shader, DPI/multi-monitor behavior, touch input and visual parity also require testing on an actual Windows desktop.
