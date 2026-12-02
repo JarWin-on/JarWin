@@ -59,12 +59,12 @@
                     </Image>
                     <Image x:Name="BackdropImageNext" Stretch="Fill" Opacity="0">
                         <Image.Effect>
-                            <BlurEffect Radius="9" KernelType="Gaussian" RenderingBias="Performance"/>
+                            <BlurEffect Radius="22" KernelType="Gaussian" RenderingBias="Performance"/>
                         </Image.Effect>
                     </Image>
                 </Grid>
                 <!-- The shader samples the blurred stack plus the sharp captured frame for rim refraction. -->
-                <Image x:Name="BackdropLensImage" Margin="-24" Stretch="Fill"
+                <Image x:Name="BackdropLensImage" Margin="-28" Stretch="Fill"
                        IsHitTestVisible="False" Visibility="Collapsed"/>
                 <Path x:Name="IslandShape" Fill="#E616161A" Stroke="#35FFFFFF" StrokeThickness="1" IsHitTestVisible="False"/>
                 <Border Height="1" VerticalAlignment="Top" Margin="24,1,24,0"
