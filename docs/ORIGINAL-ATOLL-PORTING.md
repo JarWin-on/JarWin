@@ -25,21 +25,30 @@ This project studies and ports selected technical components from the original A
 
 ## Current glass integration
 
-The target now uses a connected, adapted Frost/lens pipeline:
+The target now has an Atoll-derived Frost pipeline integrated into the WPF shell:
 
-- The desktop capture rectangle includes a 28-DIP margin around the island.
-- `MagCapture` is the preferred capture path. It runs its Magnification host on a dedicated STA dispatcher thread and excludes only the island HWND from the captured image, leaving the island available to normal screenshots and recordings.
-- If the Magnification API fails or is unavailable on a Windows build, the original Atoll-style reusable GDI capture service is used as a fallback.
-- `BackdropBlurHost` contains two blurred image layers; the incoming layer fades over the previous frame.
-- `BackdropLensImage` uses the original `GlassEffect` HLSL shader. Its input is a live visual brush of the blurred layers, and its clear sampler is the sharp captured frame.
-- The lens uses the original rounded-rectangle SDF, edge refraction, chromatic fringe, tint and directional rim-light shader.
-- Captures are hashed; unchanged frames are not re-presented, and the cadence slows to 600 ms after ten unchanged frames. Expanded or dragged states capture at 50 ms; the folded state normally captures at 220 ms.
-- The capture origin is retained and a shared translation offset compensates for island movement. Frames are hidden when the 28-DIP captured margin no longer covers the island. A size-generation check discards captures made against an obsolete island size.
-- The CPU rim-refraction imitation has been removed. If the shader cannot compile, the UI retains the blurred frost layer without pretending that the fallback is the original lens.
+- `MagCapture` is the preferred capture path. Its Magnification host runs on a dedicated STA dispatcher thread and excludes the island HWND from the sampled image.
+- `CaptureService.CaptureSmall` is the GDI fallback, using a reusable 32-bit bitmap and HALFTONE stretching.
+- A dedicated below-normal-priority worker owns the capture loop; screen capture does not run on the WPF dispatcher.
+- Three reusable frame slots are used with a free queue and a single pending slot. Newer frames replace stale pending frames, and the UI receives only the newest available frame.
+- The worker uses size/generation checks, sampled frame signatures, unchanged-frame suppression, and adaptive intervals (50 ms while expanded/dragged, 220 ms folded, 600 ms after ten unchanged grabs; Magnification is rate-limited to at least 125 ms).
+- Two reusable `WriteableBitmap` layers receive frames and cross-fade in the expanded state. Reduced-motion mode skips the fade.
+- The original `GlassEffect` HLSL shader is used when D3D shader compilation succeeds. It samples the blurred visual and the sharp frame for rounded-rectangle SDF refraction, chromatic fringe, tint and directional rim light.
+- `LiquidGlassRefraction` ports Atoll's CPU refraction fallback for systems where the shader cannot be compiled.
+- The captured screen rectangle is retained with each frame. The image is translated to compensate for island movement and hidden when the current island bounds are no longer covered by that frame.
+- The worker is stopped before Magnification shutdown; timed-out Magnification buffers are not recycled until the callback has completed.
 
-### Glass behavior not yet identical to original Atoll
+### Remaining differences from original Atoll
 
-The target has not yet ported the entire original `MainWindow.Glass.cs` worker state machine verbatim. In particular, it does not yet have the original three-slot free/pending frame queue, worker-generation cancellation, variable-size move-margin capture, per-layer stationary-frame metadata, or the original reusable `WriteableBitmap` presentation buffers. The target uses a single-flight asynchronous capture task, a size-generation guard, one shared stationary-offset transform, reusable capture buffers, hash-based frame suppression, and two WPF image layers. These are deliberate compatibility adaptations, not a claim of byte-for-byte subsystem parity.
+The target is not yet a byte-for-byte port of the original 906-line `MainWindow.Glass.cs` and 246-line `MainWindow.LiquidGlass.cs`. The following original behaviors remain to be adapted:
+
+1. Variable 96-DIP move margin and dynamically sized capture windows while the island is moving.
+2. The original pre-capture path before an expand/resize animation, so the new glass area is covered before the island grows.
+3. Per-layer screen-position/size metadata and the original Canvas placement model; the target currently uses a shared placement transform and a fixed 28-DIP capture band.
+4. The full adaptive glass-fill/tint system, including backdrop brightness measurement, light/dark theme response, and the original Liquid/Matte/Clear scene settings. JarWin.Atoll currently has one product-defined glass appearance, not Atoll's settings UI.
+5. The original NVIDIA recorder detection and user-configurable `WDA_EXCLUDEFROMCAPTURE` behavior. The target does not silently hide itself from screenshots/recordings.
+
+The target keeps JarWin's own shell composition and does not import Atoll-only product features such as its music player, weather, AI chat, settings pages, aura, or audio-reactive drips.
 
 ## Cursor reach and animation integration
 
