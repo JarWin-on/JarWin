@@ -538,13 +538,18 @@ public partial class MainWindow : Window
                     frame.Pixels = new byte[checked(want.Width * want.Height * 4)];
 
                 byte[]? pixels = null;
+                bool magnificationUsed = false;
                 Task<byte[]?> magnifier = MagCapture.CaptureAsync(
                     _windowHandle,
                     want.Rect, want.Width, want.Height, frame.Pixels);
 
                 if (magnifier.Wait(1000))
                 {
-                    try { pixels = magnifier.GetAwaiter().GetResult(); }
+                    try
+                    {
+                        pixels = magnifier.GetAwaiter().GetResult();
+                        magnificationUsed = pixels != null;
+                    }
                     catch (Exception e) { System.Diagnostics.Trace.WriteLine("glass magnifier: " + e.GetBaseException().Message); }
                 }
                 else
@@ -607,7 +612,7 @@ public partial class MainWindow : Window
             {
                 if (!handedOff) _frostFree.Enqueue(frame);
                 int interval = unchanged >= 10 ? 600 : want.Fast ? 50 : 220;
-                interval = Math.Max(interval, 125); // Magnification API is intentionally rate-limited.
+                if (magnificationUsed) interval = Math.Max(interval, 125); // Atoll caps Magnification at 8 grabs/second.
                 int spent = (int)((System.Diagnostics.Stopwatch.GetTimestamp() - started) * 1000 /
                     System.Diagnostics.Stopwatch.Frequency);
                 if (!_frostStopping)
