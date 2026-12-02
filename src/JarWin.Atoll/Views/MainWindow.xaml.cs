@@ -52,6 +52,7 @@ public partial class MainWindow : Window
     private readonly TranslateTransform _backdropLensShift = new();
     private Point _backdropCapturedAt;
     private bool _hasBackdropFrame;
+    private bool _backdropCovered;
     private int _glassGeneration;
     private ChromaticEffect? _chromatic;
     private bool _chromaticTried;
@@ -320,15 +321,27 @@ public partial class MainWindow : Window
 
             if (!covers)
             {
-                BackdropBlurHost.Opacity = 0;
-                BackdropLensImage.Opacity = 0;
+                if (_backdropCovered)
+                {
+                    BackdropBlurHost.BeginAnimation(OpacityProperty, null);
+                    BackdropLensImage.BeginAnimation(OpacityProperty, null);
+                    BackdropBlurHost.Opacity = 0;
+                    BackdropLensImage.Opacity = 0;
+                    _backdropCovered = false;
+                }
                 return false;
             }
 
             _backdropBlurShift.X = _backdropLensShift.X = dx;
             _backdropBlurShift.Y = _backdropLensShift.Y = dy;
-            BackdropBlurHost.Opacity = 1;
-            if (_glassLens != null) BackdropLensImage.Opacity = 1;
+            if (!_backdropCovered)
+            {
+                BackdropBlurHost.BeginAnimation(OpacityProperty, null);
+                BackdropLensImage.BeginAnimation(OpacityProperty, null);
+                BackdropBlurHost.Opacity = 1;
+                if (_glassLens != null) BackdropLensImage.Opacity = 1;
+                _backdropCovered = true;
+            }
             return true;
         }
         catch
@@ -558,6 +571,7 @@ public partial class MainWindow : Window
             IslandShift.Y = Math.Clamp(_dragOrigin.Y + _dragDelta.Y, 0, maxY);
             ShadowShift.X = IslandShift.X;
             ShadowShift.Y = IslandShift.Y;
+            UpdateBackdropPlacement();
         }
     }
 
@@ -579,6 +593,7 @@ public partial class MainWindow : Window
             IslandShift.Y = _dragOrigin.Y;
             ShadowShift.X = IslandShift.X;
             ShadowShift.Y = IslandShift.Y;
+            UpdateBackdropPlacement();
             if (_dragDelta.Y > 0 && _state == IslandState.Compact) Expand();
             else if (_dragDelta.Y < 0 && _state == IslandState.Expanded) Collapse();
             e.Handled = true;
@@ -602,6 +617,7 @@ public partial class MainWindow : Window
         IslandShift.Y = Math.Clamp(IslandShift.Y + movement.Y, 0, maxY);
         ShadowShift.X = IslandShift.X;
         ShadowShift.Y = IslandShift.Y;
+        UpdateBackdropPlacement();
         _leanX.AnimateTo(Math.Clamp(-movement.Y * 0.8, -5, 5));
         _leanY.AnimateTo(Math.Clamp(movement.X * 0.8, -4, 4));
         e.Handled = true;
