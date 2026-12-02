@@ -35,18 +35,17 @@ The target now has an Atoll-derived Frost pipeline integrated into the WPF shell
 - Two reusable `WriteableBitmap` layers receive frames and cross-fade in the expanded state. Reduced-motion mode skips the fade.
 - The original `GlassEffect` HLSL shader is used when D3D shader compilation succeeds. It samples the blurred visual and the sharp frame for rounded-rectangle SDF refraction, chromatic fringe, tint and directional rim light.
 - `LiquidGlassRefraction` ports Atoll's CPU refraction fallback for systems where the shader cannot be compiled.
-- The captured screen rectangle is retained with each frame. The image is translated to compensate for island movement and hidden when the current island bounds are no longer covered by that frame.
+- The captured screen rectangle is retained with each frame. The image is translated to compensate for island movement and hidden when the current island bounds are no longer covered by that frame. The capture band grows symmetrically from 28 DIP to 96 DIP while directly dragging the island.
 - The worker is stopped before Magnification shutdown; timed-out Magnification buffers are not recycled until the callback has completed.
 
 ### Remaining differences from original Atoll
 
 The target is not yet a byte-for-byte port of the original 906-line `MainWindow.Glass.cs` and 246-line `MainWindow.LiquidGlass.cs`. The following original behaviors remain to be adapted:
 
-1. Variable 96-DIP move margin and dynamically sized capture windows while the island is moving.
-2. The original pre-capture path before an expand/resize animation, so the new glass area is covered before the island grows.
-3. Per-layer screen-position/size metadata and the original Canvas placement model; the target currently uses a shared placement transform and a fixed 28-DIP capture band.
-4. The full adaptive glass-fill/tint system, including backdrop brightness measurement, light/dark theme response, and the original Liquid/Matte/Clear scene settings. JarWin.Atoll currently has one product-defined glass appearance, not Atoll's settings UI.
-5. The original NVIDIA recorder detection and user-configurable `WDA_EXCLUDEFROMCAPTURE` behavior. The target does not silently hide itself from screenshots/recordings.
+1. The original pre-capture path before an expand/resize animation, so the new glass area is covered before the island grows. The target waits for the new size generation to settle before presenting a matching frame.
+2. The original asymmetric move capture geometry (including the dynamically chosen area above the island), per-layer screen-position/size metadata, and Canvas placement model. The target uses a symmetric 96-DIP drag band and a shared placement transform.
+3. The full adaptive glass-fill/tint system, including backdrop brightness measurement, light/dark theme response, and the original Liquid/Matte/Clear scene settings. JarWin.Atoll currently has one product-defined glass appearance, not Atoll's settings UI.
+4. The original NVIDIA recorder detection and user-configurable `WDA_EXCLUDEFROMCAPTURE` behavior. The target does not silently hide itself from screenshots/recordings.
 
 The target keeps JarWin's own shell composition and does not import Atoll-only product features such as its music player, weather, AI chat, settings pages, aura, or audio-reactive drips.
 
