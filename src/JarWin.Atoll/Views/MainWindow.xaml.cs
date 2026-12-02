@@ -401,10 +401,15 @@ public partial class MainWindow : Window
                     BackdropLensImage.BeginAnimation(OpacityProperty, null);
                     BackdropLensImage.Source = bitmap;
                     _glassLens.Clear = new ImageBrush(bitmap) { Stretch = Stretch.Fill };
-                    double bandPixels = FrostBandDip * dpi.DpiScaleX / 2.0;
-                    double radiusPixels = Math.Min(18, Island.ActualHeight / 2) * dpi.DpiScaleX / 2.0;
-                    double bend = Math.Max(6, Math.Min(bitmap.PixelHeight * 0.4, 20));
-                    _glassLens.Geometry = new Point4D(bitmap.PixelWidth, bitmap.PixelHeight, bandPixels, radiusPixels);
+                    // The original Atoll shader geometry is expressed in WPF DIPs, not capture pixels.
+                    double band = FrostBandDip;
+                    double radius = Math.Min(18, Island.ActualHeight / 2);
+                    double bend = Math.Max(6, Math.Min(Island.ActualHeight * 0.4, 20));
+                    _glassLens.Geometry = new Point4D(
+                        Island.ActualWidth + 2 * band,
+                        Island.ActualHeight + 2 * band,
+                        band,
+                        radius);
                     _glassLens.Lens = new Point4D(bend, -bend * 1.1, -0.8, 1.6);
                     _glassLens.Light = new Point4D(-0.3, -0.95, 0.1, 0);
                     BackdropLensImage.Opacity = 0;
