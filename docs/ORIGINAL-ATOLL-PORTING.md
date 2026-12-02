@@ -28,7 +28,7 @@ This project studies and ports selected technical components from the original A
 The target now has an Atoll-derived Frost pipeline integrated into the WPF shell:
 
 - `MagCapture` is the preferred capture path. Its Magnification host runs on a dedicated STA dispatcher thread and excludes the island HWND from the sampled image.
-- `CaptureService.CaptureSmall` is the GDI fallback, using a reusable 32-bit bitmap and HALFTONE stretching.
+- `CaptureService.CaptureSmall` is the GDI fallback, using a reusable 32-bit bitmap and HALFTONE stretching. If Magnification is unavailable, the target applies `WDA_EXCLUDEFROMCAPTURE` so GDI does not photograph the island itself; in that fallback case the island is also omitted from external screenshots/recordings, as in Atoll's capture-exclusion mode.
 - A dedicated below-normal-priority worker owns the capture loop; screen capture does not run on the WPF dispatcher.
 - Three reusable frame slots are used with a free queue and a single pending slot. Newer frames replace stale pending frames, and the UI receives only the newest available frame.
 - The worker uses size/generation checks, sampled frame signatures, unchanged-frame suppression, and adaptive intervals (50 ms while expanded/dragged, 220 ms folded, 600 ms after ten unchanged grabs; Magnification is rate-limited to at least 125 ms).
@@ -45,7 +45,7 @@ The target is not yet a byte-for-byte port of the original 906-line `MainWindow.
 1. The original pre-capture path before an expand/resize animation, so the new glass area is covered before the island grows. The target waits for the new size generation to settle before presenting a matching frame.
 2. The original asymmetric move capture geometry (including the dynamically chosen area above the island), per-layer screen-position/size metadata, and Canvas placement model. The target uses a symmetric 96-DIP drag band and a shared placement transform.
 3. The full adaptive glass-fill/tint system, including backdrop brightness measurement, light/dark theme response, and the original Liquid/Matte/Clear scene settings. JarWin.Atoll currently has one product-defined glass appearance, not Atoll's settings UI.
-4. The original NVIDIA recorder detection and user-configurable `WDA_EXCLUDEFROMCAPTURE` behavior. The target does not silently hide itself from screenshots/recordings.
+4. The original NVIDIA recorder detection and user-configurable `WDA_EXCLUDEFROMCAPTURE` behavior. The target currently enables exclusion only when Magnification fails and GDI fallback is required; it has no user-facing capture-visibility setting.
 
 The target keeps JarWin's own shell composition and does not import Atoll-only product features such as its music player, weather, AI chat, settings pages, aura, or audio-reactive drips.
 
