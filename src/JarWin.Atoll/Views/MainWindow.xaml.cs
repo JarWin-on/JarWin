@@ -72,6 +72,7 @@ public partial class MainWindow : Window
     private volatile bool _frostStopping;
     private Drawing.Rectangle _backdropCaptureRect;
     private IntPtr _windowHandle;
+    private int _gdiCaptureExclusionApplied;
     private readonly WriteableBitmap?[] _backdropBitmaps = new WriteableBitmap?[2];
     private int _backdropFadeId;
     private long _lastBackdropShownAt;
@@ -564,7 +565,15 @@ public partial class MainWindow : Window
                 }
 
                 if (pixels == null && !handedOff)
+                {
+                    // If Magnification is unavailable, Atoll's GDI path relies on the island being
+                    // excluded from desktop capture. Apply that only for this fallback case.
+                    if (MagCapture.Works == false && _windowHandle != IntPtr.Zero &&
+                        Interlocked.Exchange(ref _gdiCaptureExclusionApplied, 1) == 0 &&
+                        !MagNative.SetWindowDisplayAffinity(_windowHandle, MagNative.WDA_EXCLUDEFROMCAPTURE))
+                        System.Diagnostics.Trace.WriteLine("glass: WDA_EXCLUDEFROMCAPTURE is not supported; GDI fallback may include the island");
                     pixels = CaptureService.CaptureSmall(want.Rect, want.Width, want.Height, frame.Pixels);
+                }
 
                 if (pixels == null || _frostStopping || _frostWant is not { } latest ||
                     latest.Generation != want.Generation)
