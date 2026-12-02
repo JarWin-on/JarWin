@@ -36,7 +36,7 @@ The original Atoll glass system is a coordinated subsystem, not a single blur ef
 
 The reusable reduced-resolution capture implementation has now been ported into `Services/CaptureService.cs`. The existing `DesktopGlassCapture` adapter uses it instead of allocating a new GDI bitmap for every frame.
 
-The adapter still retains the previous CPU rim-distortion step for compatibility. That distortion is **not** the original Atoll shader. The original dual-image Frost pipeline, capture loop, frame handoff, moving-window compensation, and Magnification API exclusion are not yet integrated. Do not describe the current glass as equivalent to original Atoll.
+The adapter still retains the previous CPU rim-distortion step for compatibility. That distortion is **not** the original Atoll shader. The target XAML and window code now have two backdrop image layers with a short cross-fade handoff, following one part of Atoll's presentation strategy. However, the current capture still covers only the island rectangle; the full Frost margin/lens composition is not connected. The original worker capture loop, triple-buffer frame handoff, frame hashing/cadence, moving-window compensation, and Magnification API exclusion are not yet integrated. Do not describe the current glass as equivalent to original Atoll.
 
 ## Cursor reach and shape deformation findings
 
@@ -51,7 +51,7 @@ The adapter still retains the previous CPU rim-distortion step for compatibility
 
 ## Remaining implementation order
 
-1. Port and integrate the original dual-image glass pipeline as one subsystem, including `MagCapture`, native declarations, frame loop, positioning compensation, and XAML layers.
+1. Port and integrate the original dual-image glass pipeline as one subsystem, including `MagCapture`, native declarations, frame loop, Frost margin/lens composition, positioning compensation, and XAML layers. The two target image layers currently provide only the basic cross-fade handoff.
 2. Replace the target cursor-reach approximation with the original lead/body spring model and outline geometry, adapting only window-specific coordinate plumbing.
 3. Reconcile drag/touch handling with the original interaction state machine without changing the approved visual composition.
 4. Integrate and validate original `RubberStack` behavior with the target navigation controls.
