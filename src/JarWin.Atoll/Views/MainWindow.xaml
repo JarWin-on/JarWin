@@ -12,10 +12,10 @@
         <!-- Shadow is separate from the island, as in the original Atoll shell. -->
         <Canvas x:Name="ShadowHost" IsHitTestVisible="False"
                 HorizontalAlignment="Center" VerticalAlignment="Top"
-                Width="200" Height="36" Margin="0,8,0,0"
+                Width="{Binding Width, ElementName=Island}" Height="{Binding Height, ElementName=Island}" Margin="0,8,0,0"
                 Opacity="{Binding Opacity, ElementName=Island}"
                 Visibility="{Binding Visibility, ElementName=Island}">
-            <Border Width="200" Height="36" CornerRadius="18" Background="Black">
+            <Border Width="{Binding Width, ElementName=Island}" Height="{Binding Height, ElementName=Island}" CornerRadius="18" Background="Black">
                 <Border.Effect>
                     <DropShadowEffect BlurRadius="34" ShadowDepth="6" Opacity="0.38" Color="Black" Direction="270"/>
                 </Border.Effect>
