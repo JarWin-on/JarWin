@@ -5,42 +5,88 @@ using Drawing = System.Drawing;
 namespace JarWin.Atoll.Services;
 
 /// <summary>
-/// Captures a desktop rectangle with the original Atoll Magnification API path and a GDI fallback,
-/// then creates a frozen, reduced-resolution WPF bitmap for the Frost pipeline.
+/// Async desktop capture for the adapted Atoll Frost pipeline.
+/// Magnification runs on its dedicated dispatcher; GDI is the bounded-time fallback.
 /// </summary>
 public static class DesktopGlassCapture
 {
     private static readonly object CaptureLock = new();
-    private static byte[]? _captureBuffer;
+    private static byte[]? _magnifierBuffer;
+    private static byte[]? _gdiBuffer;
     private static ulong _lastHash;
     private static BitmapSource? _lastBitmap;
+
     public static bool LastFrameChanged { get; private set; }
 
-    public static BitmapSource Capture(IntPtr excludeWindow, Drawing.Rectangle screenRect)
+    public static async Task<BitmapSource> CaptureAsync(IntPtr excludeWindow, Drawing.Rectangle screenRect)
     {
         if (screenRect.Width <= 0 || screenRect.Height <= 0)
             throw new ArgumentOutOfRangeException(nameof(screenRect));
 
         int width = Math.Max(1, screenRect.Width / 2);
         int height = Math.Max(1, screenRect.Height / 2);
+        int required = checked(width * height * 4);
 
+        byte[]? pixels = null;
+        byte[] magnifierBuffer;
         lock (CaptureLock)
         {
-            // Prefer Magnification: unlike display-affinity exclusion, this removes only the island
-            // from the picture used by the lens while keeping it available to screenshots/recordings.
-            byte[]? pixels = excludeWindow != IntPtr.Zero
-                ? MagCapture.Capture(excludeWindow, screenRect, width, height, _captureBuffer)
-                : null;
+            if (_magnifierBuffer == null || _magnifierBuffer.Length != required)
+                _magnifierBuffer = new byte[required];
+            magnifierBuffer = _magnifierBuffer;
+        }
 
-            // Some Windows builds do not deliver a Magnification callback. Keep a working backdrop
-            // through the original Atoll reusable GDI capture service in that case.
-            if (pixels == null)
-                pixels = CaptureService.CaptureSmall(screenRect, width, height, _captureBuffer);
+        if (excludeWindow != IntPtr.Zero)
+        {
+            Task<byte[]?> magnifierTask = MagCapture.CaptureAsync(
+                excludeWindow, screenRect, width, height, magnifierBuffer);
+            try
+            {
+                pixels = await magnifierTask.WaitAsync(TimeSpan.FromSeconds(2)).ConfigureAwait(false);
+            }
+            catch (TimeoutException)
+            {
+                // A late Magnification callback must not race the GDI fallback's reusable buffer.
+                lock (CaptureLock)
+                {
+                    if (ReferenceEquals(_magnifierBuffer, magnifierBuffer))
+                        _magnifierBuffer = null;
+                }
+                _ = magnifierTask.ContinueWith(t => _ = t.Exception,
+                    TaskContinuationOptions.OnlyOnFaulted);
+            }
+            catch
+            {
+                _ = magnifierTask.ContinueWith(t => _ = t.Exception,
+                    TaskContinuationOptions.OnlyOnFaulted);
+            }
+        }
+
+        if (pixels == null)
+        {
+            byte[]? gdiBuffer;
+            lock (CaptureLock)
+            {
+                if (_gdiBuffer == null || _gdiBuffer.Length != required)
+                    _gdiBuffer = new byte[required];
+                gdiBuffer = _gdiBuffer;
+            }
+
+            pixels = await Task.Run(() =>
+                CaptureService.CaptureSmall(screenRect, width, height, gdiBuffer)).ConfigureAwait(false);
 
             if (pixels == null)
                 throw new InvalidOperationException("Neither Magnification API nor GDI could capture the desktop backdrop.");
 
-            _captureBuffer = pixels;
+            lock (CaptureLock) _gdiBuffer = pixels;
+        }
+        else
+        {
+            lock (CaptureLock) _magnifierBuffer = pixels;
+        }
+
+        lock (CaptureLock)
+        {
             ulong hash = 14695981039346656037UL;
             foreach (byte value in pixels)
             {
@@ -54,7 +100,8 @@ public static class DesktopGlassCapture
                 return _lastBitmap;
             }
 
-            var source = BitmapSource.Create(width, height, 96, 96, PixelFormats.Bgr32, null, pixels, width * 4);
+            var source = BitmapSource.Create(
+                width, height, 96, 96, PixelFormats.Bgr32, null, pixels, width * 4);
             source.Freeze();
             _lastHash = hash;
             _lastBitmap = source;
@@ -67,7 +114,8 @@ public static class DesktopGlassCapture
     {
         lock (CaptureLock)
         {
-            _captureBuffer = null;
+            _magnifierBuffer = null;
+            _gdiBuffer = null;
             _lastHash = 0;
             _lastBitmap = null;
             LastFrameChanged = false;
