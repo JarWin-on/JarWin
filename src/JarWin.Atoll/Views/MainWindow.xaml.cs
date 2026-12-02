@@ -529,6 +529,7 @@ public partial class MainWindow : Window
             }
 
             bool handedOff = false;
+            bool magnificationUsed = false;
             try
             {
                 if (_frostStopping || _frostWant is not { } current || current.Generation != want.Generation)
@@ -538,7 +539,6 @@ public partial class MainWindow : Window
                     frame.Pixels = new byte[checked(want.Width * want.Height * 4)];
 
                 byte[]? pixels = null;
-                bool magnificationUsed = false;
                 Task<byte[]?> magnifier = MagCapture.CaptureAsync(
                     _windowHandle,
                     want.Rect, want.Width, want.Height, frame.Pixels);
