@@ -34,11 +34,12 @@ The target now uses a connected, adapted Frost/lens pipeline:
 - `BackdropLensImage` uses the original `GlassEffect` HLSL shader. Its input is a live visual brush of the blurred layers, and its clear sampler is the sharp captured frame.
 - The lens uses the original rounded-rectangle SDF, edge refraction, chromatic fringe, tint and directional rim-light shader.
 - Captures are hashed; unchanged frames are not re-presented, and the cadence slows to 600 ms after ten unchanged frames. Expanded or dragged states capture at 50 ms; the folded state normally captures at 220 ms.
+- The capture origin is retained and a shared translation offset compensates for island movement. Frames are hidden when the 28-DIP captured margin no longer covers the island. A size-generation check discards captures made against an obsolete island size.
 - The CPU rim-refraction imitation has been removed. If the shader cannot compile, the UI retains the blurred frost layer without pretending that the fallback is the original lens.
 
 ### Glass behavior not yet identical to original Atoll
 
-The target has not yet ported the entire original `MainWindow.Glass.cs` worker state machine verbatim. In particular, it does not yet have the original three-slot free/pending frame queue, generation-based cancellation, variable-size move-margin capture, full stationary-frame compensation metadata, or the original reusable `WriteableBitmap` presentation buffers. The target uses a single-flight asynchronous capture task, reusable capture buffers, hash-based frame suppression, and two WPF image layers. These are deliberate compatibility adaptations, not a claim of byte-for-byte subsystem parity.
+The target has not yet ported the entire original `MainWindow.Glass.cs` worker state machine verbatim. In particular, it does not yet have the original three-slot free/pending frame queue, worker-generation cancellation, variable-size move-margin capture, per-layer stationary-frame metadata, or the original reusable `WriteableBitmap` presentation buffers. The target uses a single-flight asynchronous capture task, a size-generation guard, one shared stationary-offset transform, reusable capture buffers, hash-based frame suppression, and two WPF image layers. These are deliberate compatibility adaptations, not a claim of byte-for-byte subsystem parity.
 
 ## Cursor reach and animation integration
 
@@ -59,4 +60,4 @@ The following must still be verified on Windows before calling the port complete
 5. Check reduced-motion behavior, touch manipulation, tab selection and tab dragging.
 6. Compare the rendered result and interaction timing directly against the original Atoll application.
 
-**Build verification:** the Windows GitHub Actions workflow completed successfully with .NET 10 on commit `5959c971b3408566262f16133a73dbec39b35176` (the same application source currently in `master`; the later commit only adjusted workflow concurrency). This confirms compilation, not runtime behavior. The Magnification API, rendered shader, DPI/multi-monitor behavior, touch input and visual parity still require testing on an actual Windows desktop.
+**Build verification:** the Windows GitHub Actions workflow completed successfully with .NET 10 on commit `28eaa1f76844d9a02096e543d018908ffe5e1063`. This confirms compilation, not runtime behavior. The Magnification API, rendered shader, DPI/multi-monitor behavior, touch input and visual parity still require testing on an actual Windows desktop.
