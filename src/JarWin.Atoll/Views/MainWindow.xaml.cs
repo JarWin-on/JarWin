@@ -46,7 +46,7 @@ public partial class MainWindow : Window
     private bool _glassCapturePending;
     private bool _backdropFrontIsPrimary;
     private int _unchangedBackdropFrames;
-    private const double FrostBandDip = 24;
+    private const double FrostBandDip = 28;
     private GlassEffect? _glassLens;
     private ChromaticEffect? _chromatic;
     private bool _chromaticTried;
