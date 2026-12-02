@@ -158,7 +158,7 @@ public partial class MainWindow : Window
             if (workerStopped)
             {
                 _frostWake.Dispose();
-                DesktopGlassCapture.Dispose();
+                CaptureService.Dispose();
                 MagCapture.MarkClean();
                 MagCapture.Shutdown();
             }
