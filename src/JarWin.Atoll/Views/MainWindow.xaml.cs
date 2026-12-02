@@ -346,8 +346,11 @@ public partial class MainWindow : Window
         }
         catch
         {
+            BackdropBlurHost.BeginAnimation(OpacityProperty, null);
+            BackdropLensImage.BeginAnimation(OpacityProperty, null);
             BackdropBlurHost.Opacity = 0;
             BackdropLensImage.Opacity = 0;
+            _backdropCovered = false;
             return false;
         }
     }
