@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Media.Animation;
 using JarWin.Atoll.Animation;
 using JarWin.Atoll.Core;
@@ -37,6 +38,7 @@ public partial class MainWindow : Window
         {
             Left = (SystemParameters.PrimaryScreenWidth - Width) / 2;
             Top = 0;
+            UpdateIslandShape();
         };
 
         PreviewKeyDown += MainWindow_PreviewKeyDown;
@@ -82,6 +84,18 @@ public partial class MainWindow : Window
             Collapse();
             e.Handled = true;
         }
+    }
+
+    private void Island_SizeChanged(object sender, SizeChangedEventArgs e) => UpdateIslandShape();
+
+    private void UpdateIslandShape()
+    {
+        double width = Island.ActualWidth;
+        double height = Island.ActualHeight;
+        if (width <= 0 || height <= 0) return;
+
+        double radius = Math.Min(18, height / 2);
+        IslandShape.Data = new RectangleGeometry(new Rect(0, 0, width, height), radius, radius);
     }
 
     private void Island_MouseEnter(object sender, MouseEventArgs e)
