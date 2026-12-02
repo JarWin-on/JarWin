@@ -68,6 +68,7 @@ public partial class MainWindow : Window
     private readonly Thread _frostThread;
     private volatile bool _frostStopping;
     private Drawing.Rectangle _backdropCaptureRect;
+    private IntPtr _windowHandle;
     private readonly WriteableBitmap?[] _backdropBitmaps = new WriteableBitmap?[2];
     private int _backdropFadeId;
     private bool _backdropFading;
@@ -121,6 +122,7 @@ public partial class MainWindow : Window
 
         Loaded += (_, _) =>
         {
+            _windowHandle = new System.Windows.Interop.WindowInteropHelper(this).Handle;
             Left = (SystemParameters.PrimaryScreenWidth - Width) / 2;
             Top = 0;
             UpdateIslandShape();
@@ -528,7 +530,7 @@ public partial class MainWindow : Window
 
                 byte[]? pixels = null;
                 Task<byte[]?> magnifier = MagCapture.CaptureAsync(
-                    new System.Windows.Interop.WindowInteropHelper(this).Handle,
+                    _windowHandle,
                     want.Rect, want.Width, want.Height, frame.Pixels);
 
                 if (magnifier.Wait(1000))
@@ -633,8 +635,24 @@ public partial class MainWindow : Window
                 _backdropBitmaps[incomingIndex] = bitmap;
                 incoming.Source = bitmap;
             }
+            byte[] presentationPixels = frame.Pixels;
+            if (_glassLens == null)
+            {
+                var dpi = VisualTreeHelper.GetDpi(Island);
+                double pixelScaleX = frame.Width / (double)frame.Rect.Width;
+                double pixelScaleY = frame.Height / (double)frame.Rect.Height;
+                double x0 = (frame.CapturedAt.X - frame.Rect.Left) * pixelScaleX;
+                double y0 = (frame.CapturedAt.Y - frame.Rect.Top) * pixelScaleY;
+                double islandWidth = Island.ActualWidth * dpi.DpiScaleX * pixelScaleX;
+                double islandHeight = Island.ActualHeight * dpi.DpiScaleY * pixelScaleY;
+                double radius = Math.Min(18, Island.ActualHeight / 2) *
+                    Math.Min(dpi.DpiScaleX * pixelScaleX, dpi.DpiScaleY * pixelScaleY);
+                presentationPixels = LiquidGlassRefraction.Refract(frame.Pixels,
+                    frame.Width, frame.Height, x0, y0, islandWidth, islandHeight, radius);
+            }
+
             bitmap.WritePixels(new Int32Rect(0, 0, frame.Width, frame.Height),
-                frame.Pixels, frame.Width * 4, 0);
+                presentationPixels, frame.Width * 4, 0);
 
             _backdropFrontIsPrimary = !_backdropFrontIsPrimary;
             Panel.SetZIndex(incoming, 2);
