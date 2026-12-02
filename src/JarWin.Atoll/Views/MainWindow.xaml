@@ -44,6 +44,11 @@
             </Border.RenderTransform>
 
             <Grid x:Name="IslandBody" ClipToBounds="False">
+                <Image x:Name="BackdropImage" Stretch="Fill" Opacity="0.96" IsHitTestVisible="False">
+                    <Image.Effect>
+                        <BlurEffect Radius="9" KernelType="Gaussian" RenderingBias="Performance"/>
+                    </Image.Effect>
+                </Image>
                 <Path x:Name="IslandShape" Fill="#E616161A" Stroke="#35FFFFFF" StrokeThickness="1" IsHitTestVisible="False"/>
                 <Border Height="1" VerticalAlignment="Top" Margin="24,1,24,0"
                         Background="#66FFFFFF" Opacity="0.42" IsHitTestVisible="False"/>
