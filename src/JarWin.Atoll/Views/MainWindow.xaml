@@ -9,7 +9,7 @@
         FontFamily="Segoe UI Variable Text, Segoe UI" Foreground="{StaticResource Brush.Text}"
         TextOptions.TextFormattingMode="Display" UseLayoutRounding="True">
 
-    <Grid x:Name="Root">
+    <Grid x:Name="Root" MouseMove="Root_MouseMove" MouseLeave="Root_MouseLeave">
         <!-- Shadow is separate from the island, as in the original Atoll shell. -->
         <Canvas x:Name="ShadowHost" IsHitTestVisible="False"
                 HorizontalAlignment="Center" VerticalAlignment="Top"
@@ -30,7 +30,6 @@
                 Width="200" Height="36"
                 HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,8,0,0"
                 RenderTransformOrigin="0.5,0"
-                MouseEnter="Island_MouseEnter" MouseLeave="Island_MouseLeave"
                 PreviewMouseLeftButtonDown="Island_PreviewMouseLeftButtonDown"
                 PreviewMouseMove="Island_PreviewMouseMove"
                 PreviewMouseLeftButtonUp="Island_PreviewMouseLeftButtonUp"
@@ -48,6 +47,9 @@
             </Border.RenderTransform>
 
             <Grid x:Name="IslandBody" ClipToBounds="False">
+                <Grid.RenderTransform>
+                    <TranslateTransform x:Name="IslandBodyShift"/>
+                </Grid.RenderTransform>
                 <!-- Original Atoll-style frost stack: two blurred frame layers beneath the liquid-glass lens. -->
                 <Grid x:Name="BackdropBlurHost" Margin="-24" ClipToBounds="False" IsHitTestVisible="False">
                     <Image x:Name="BackdropImage" Stretch="Fill" Opacity="0.96">
