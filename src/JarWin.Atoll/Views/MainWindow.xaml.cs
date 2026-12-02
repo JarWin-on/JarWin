@@ -357,7 +357,7 @@ public partial class MainWindow : Window
                 Math.Max(1, (int)Math.Round((Island.ActualHeight + FrostBandDip * 2) * dpi.DpiScaleY)));
 
             IntPtr islandHandle = new System.Windows.Interop.WindowInteropHelper(this).Handle;
-            var bitmap = await Task.Run(() => DesktopGlassCapture.Capture(islandHandle, rect));
+            var bitmap = await DesktopGlassCapture.CaptureAsync(islandHandle, rect);
             if (!DesktopGlassCapture.LastFrameChanged)
             {
                 _unchangedBackdropFrames++;
