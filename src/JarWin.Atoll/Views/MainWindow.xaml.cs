@@ -48,12 +48,19 @@ public partial class MainWindow : Window
     private int _unchangedBackdropFrames;
     private const double FrostBandDip = 28;
     private GlassEffect? _glassLens;
+    private readonly TranslateTransform _backdropBlurShift = new();
+    private readonly TranslateTransform _backdropLensShift = new();
+    private Point _backdropCapturedAt;
+    private bool _hasBackdropFrame;
+    private int _glassGeneration;
     private ChromaticEffect? _chromatic;
     private bool _chromaticTried;
 
     public MainWindow()
     {
         InitializeComponent();
+        BackdropBlurHost.RenderTransform = _backdropBlurShift;
+        BackdropLensImage.RenderTransform = _backdropLensShift;
         _glassLens = GlassEffect.TryCreate();
         if (_glassLens != null)
         {
@@ -84,8 +91,8 @@ public partial class MainWindow : Window
             spring.Updated += _ => UpdateIslandShape();
         _bodyX.Updated += value => { IslandBodyShift.X = value; UpdateIslandShape(); };
         _bodyY.Updated += value => { IslandBodyShift.Y = value; UpdateIslandShape(); };
-        _leanX.Updated += value => IslandSkew.AngleX = value;
-        _leanY.Updated += value => IslandSkew.AngleY = value;
+        _leanX.Updated += value => { IslandSkew.AngleX = value; UpdateBackdropPlacement(); };
+        _leanY.Updated += value => { IslandSkew.AngleY = value; UpdateBackdropPlacement(); };
 
         Loaded += (_, _) =>
         {
@@ -188,7 +195,11 @@ public partial class MainWindow : Window
         }
     }
 
-    private void Island_SizeChanged(object sender, SizeChangedEventArgs e) => UpdateIslandShape();
+    private void Island_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        _glassGeneration++;
+        UpdateIslandShape();
+    }
 
     private void Root_MouseMove(object sender, MouseEventArgs e)
     {
@@ -287,6 +298,45 @@ public partial class MainWindow : Window
         expandedClip.Transform = new TranslateTransform(FrostBandDip, FrostBandDip);
         BackdropBlurHost.Clip = expandedClip.Clone();
         BackdropLensImage.Clip = expandedClip;
+        UpdateBackdropPlacement();
+    }
+
+    /// <summary>
+    /// Compensate for island movement since the screenshot was taken. The wallpaper remains fixed
+    /// behind the moving glass, and stale frames are hidden once their captured margin no longer covers it.
+    /// </summary>
+    private bool UpdateBackdropPlacement()
+    {
+        if (!_hasBackdropFrame || !IsLoaded) return false;
+        try
+        {
+            Point current = Island.PointToScreen(new Point(0, 0));
+            var dpi = VisualTreeHelper.GetDpi(Island);
+            double currentX = current.X + IslandBodyShift.X * dpi.DpiScaleX;
+            double currentY = current.Y + IslandBodyShift.Y * dpi.DpiScaleY;
+            double dx = (_backdropCapturedAt.X - currentX) / dpi.DpiScaleX;
+            double dy = (_backdropCapturedAt.Y - currentY) / dpi.DpiScaleY;
+            bool covers = Math.Abs(dx) <= FrostBandDip && Math.Abs(dy) <= FrostBandDip;
+
+            if (!covers)
+            {
+                BackdropBlurHost.Opacity = 0;
+                BackdropLensImage.Opacity = 0;
+                return false;
+            }
+
+            _backdropBlurShift.X = _backdropLensShift.X = dx;
+            _backdropBlurShift.Y = _backdropLensShift.Y = dy;
+            BackdropBlurHost.Opacity = 1;
+            if (_glassLens != null) BackdropLensImage.Opacity = 1;
+            return true;
+        }
+        catch
+        {
+            BackdropBlurHost.Opacity = 0;
+            BackdropLensImage.Opacity = 0;
+            return false;
+        }
     }
 
     /// <summary>Original Atoll bell-shaped outline deformation around the moving lead point.</summary>
@@ -340,6 +390,7 @@ public partial class MainWindow : Window
             return;
 
         _glassCapturePending = true;
+        int captureGeneration = _glassGeneration;
         try
         {
             Point top = Island.PointToScreen(new Point(0, 0));
@@ -350,6 +401,7 @@ public partial class MainWindow : Window
             // desktop location so the picture remains stationary relative to the real wallpaper.
             double bodyOffsetX = IslandBodyShift.X * dpi.DpiScaleX;
             double bodyOffsetY = IslandBodyShift.Y * dpi.DpiScaleY;
+            Point captureAt = new(top.X + bodyOffsetX, top.Y + bodyOffsetY);
             var rect = new Drawing.Rectangle(
                 (int)Math.Round(top.X + bodyOffsetX) - marginX,
                 (int)Math.Round(top.Y + bodyOffsetY) - marginY,
@@ -358,6 +410,14 @@ public partial class MainWindow : Window
 
             IntPtr islandHandle = new System.Windows.Interop.WindowInteropHelper(this).Handle;
             var bitmap = await DesktopGlassCapture.CaptureAsync(islandHandle, rect);
+            if (!IsLoaded || Dispatcher.HasShutdownStarted || captureGeneration != _glassGeneration)
+                return;
+
+            // Even an identical image may have been captured at a new screen position.
+            _backdropCapturedAt = captureAt;
+            _hasBackdropFrame = true;
+            if (!UpdateBackdropPlacement()) return;
+
             if (!DesktopGlassCapture.LastFrameChanged)
             {
                 _unchangedBackdropFrames++;
@@ -365,7 +425,6 @@ public partial class MainWindow : Window
             }
 
             _unchangedBackdropFrames = 0;
-            if (IsLoaded && !Dispatcher.HasShutdownStarted)
             {
                 // Hand off between two image layers: the newest frame fades over the previous one,
                 // matching Atoll's two-layer frost presentation instead of replacing it abruptly.
