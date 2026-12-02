@@ -106,7 +106,7 @@ public partial class MainWindow : Window
         Closed += (_, _) =>
         {
             _glassTimer.Stop();
-            CaptureService.Dispose();
+            DesktopGlassCapture.Dispose();
             MagCapture.MarkClean();
             MagCapture.Shutdown();
         };
@@ -374,6 +374,7 @@ public partial class MainWindow : Window
                 Panel.SetZIndex(incoming, 2);
                 Panel.SetZIndex(outgoing, 1);
                 incoming.BeginAnimation(OpacityProperty, null);
+                outgoing.BeginAnimation(OpacityProperty, null);
                 incoming.Source = bitmap;
                 incoming.Opacity = 0;
                 if (Motion.Reduced)
