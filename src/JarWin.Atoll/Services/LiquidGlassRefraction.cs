@@ -9,7 +9,7 @@ public static class LiquidGlassRefraction
     private static byte[]? _pixels;
 
     public static byte[] Refract(byte[] source, int width, int height,
-        double x0, double islandWidth, double islandHeight, double radius)
+        double x0, double y0, double islandWidth, double islandHeight, double radius)
     {
         if (width < 1 || height < 1 || source.Length != checked(width * height * 4))
             throw new ArgumentException("The source must be a tightly packed 32-bit image.", nameof(source));
@@ -21,18 +21,19 @@ public static class LiquidGlassRefraction
         Buffer.BlockCopy(source, 0, destination, 0, source.Length);
 
         double centerX = x0 + islandWidth / 2;
-        double centerY = islandHeight / 2;
+        double centerY = y0 + islandHeight / 2;
         double halfWidth = islandWidth / 2;
         double halfHeight = islandHeight / 2;
         radius = Math.Min(radius, Math.Min(halfWidth, halfHeight));
         double band = Math.Max(3, Math.Min(islandHeight * 0.42, radius * 1.2 + 3));
         double push = band * 0.9;
 
-        int yEnd = Math.Min(height, (int)Math.Ceiling(islandHeight));
+        int yStart = Math.Max(0, (int)Math.Floor(y0));
+        int yEnd = Math.Min(height, (int)Math.Ceiling(y0 + islandHeight));
         int xStart = Math.Max(0, (int)x0);
         int xEnd = Math.Min(width, (int)Math.Ceiling(x0 + islandWidth));
 
-        for (int y = 0; y < yEnd; y++)
+        for (int y = yStart; y < yEnd; y++)
         {
             double py = y + 0.5;
             double dy = py - centerY;
