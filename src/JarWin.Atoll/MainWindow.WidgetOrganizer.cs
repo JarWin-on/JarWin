@@ -180,7 +180,8 @@ public partial class MainWindow
         minutes.Text = "5";
         seconds.Text = "0";
 
-        var start = Pill(L.T("Старт"), Toggle, accent, 82, 32);
+        Button start = null!;
+        start = Pill(L.T("Старт"), Toggle, accent, 82, 32);
         var reset = Pill(L.T("Сбросить"), () => _timer.Reset(), null, 92, 32);
         var quick = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 8, 0, 0) };
         foreach (var m in new[] { 5, 10, 25 })
