@@ -364,7 +364,7 @@ public partial class MainWindow
         var win = new Window
         {
             WindowStyle = WindowStyle.None, AllowsTransparency = true, Background = Brushes.Transparent, ShowInTaskbar = false, Topmost = true,
-            ResizeMode = ResizeMode.NoResize, Content = GlassPanel(sheet, 30), Title = "Atoll widgets",
+            ResizeMode = ResizeMode.NoResize, Content = GlassPanel(sheet, 30), Title = "JarWin widgets",
             Width = panelW, Height = _widgetBarRect.Height, Top = _widgetBarRect.Top,
             Left = slideIn ? _widgetBarRect.Left + (onLeft ? -90 : 90) : _widgetBarRect.Left,
         };
