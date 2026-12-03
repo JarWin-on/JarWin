@@ -1479,7 +1479,7 @@ public partial class MainWindow : Window
                     ResetCosts();
                     await Record("open", () => { TabHome.IsChecked = true; _pinnedOpen = true; Expand(); }, shots: true);
                     await Record("close", () => { _pinnedOpen = false; SetMode(Mode.Compact); }, shots: true);
-                    await Record("toast", () => ShowToast("\uE73E", "Atoll", L.T("Готово")), shots: false);
+                    await Record("toast", () => ShowToast("\uE73E", "JarWin", L.T("Готово")), shots: false);
                     Log.Write("morphtest: " + TopCostsReport().Replace(Environment.NewLine, " | "));
                     Application.Current.Shutdown();
                     return;
