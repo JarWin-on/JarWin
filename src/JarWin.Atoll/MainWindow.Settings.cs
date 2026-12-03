@@ -221,7 +221,6 @@ public partial class MainWindow
         RefreshNotifyHint();
         NotifyAllSwitch.IsChecked = _settings.MirrorAllApps;
         ColorBox.Text = _settings.IslandColor;
-        YieldSwitch.IsChecked = _settings.YieldToCursor;
         PlacePerAppSwitch.IsChecked = _settings.PlacePerApp;
         AutostartSwitch.IsChecked = Autostart.IsEnabled;
         if (AppPackage.IsPackaged) UninstallButton.Visibility = Visibility.Collapsed;   // Store apps are removed in Windows Settings
@@ -287,7 +286,6 @@ public partial class MainWindow
 
     private void Behavior_Click(object sender, RoutedEventArgs e)
     {
-        _settings.YieldToCursor = YieldSwitch.IsChecked == true;
         if (_settings.PlacePerApp != (PlacePerAppSwitch.IsChecked == true))
         {
             _settings.PlacePerApp = PlacePerAppSwitch.IsChecked == true;
