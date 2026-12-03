@@ -547,7 +547,7 @@ public partial class MainWindow
     private Action VolumeWidget(Grid body, Border wash)
     {
         body.Background = Brushes.Transparent;
-        var title = Caption("\\uE767", L.T("Громкость приложений"), Acc(0x64, 0xD2, 0xFF));
+        var title = Caption("\uE767", L.T("Громкость приложений"), Acc(0x64, 0xD2, 0xFF));
         var list = new StackPanel();
         var scroll = new ScrollViewer { Content = list, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
         body.Children.Add(new StackPanel { Children = { title, scroll } });
