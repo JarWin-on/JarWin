@@ -380,6 +380,8 @@ public partial class MainWindow
 
     private Action TodoWidget(Grid body, bool compact)
     {
+        // Discard legacy completed entries: completed tasks are removed immediately in the current UI.
+        if (!Settings.ReadOnly && _settings.WidgetTodos.RemoveAll(t => t.Done) > 0) _settings.Save();
         var accent = Acc(0x30, 0xD1, 0x58);
         var head = new DockPanel();
         var count = W("0", 28, FontWeights.Light, accent, big: true);
@@ -463,7 +465,8 @@ public partial class MainWindow
                     int to = _settings.WidgetTodos.IndexOf(item);
                     if (from < 0 || to < 0) return;
                     _settings.WidgetTodos.RemoveAt(from);
-                    _settings.WidgetTodos.Insert(Math.Clamp(to, 0, _settings.WidgetTodos.Count), moving);
+                    int target = to > from ? to - 1 : to;
+                    _settings.WidgetTodos.Insert(Math.Clamp(target, 0, _settings.WidgetTodos.Count), moving);
                     _settings.Save();
                     lastKey = "";
                     Refresh();
