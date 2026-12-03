@@ -23,7 +23,7 @@ public partial class MainWindow
     /// <summary>Opening the island always returns to the original Home page.</summary>
     private void OpenSmart()
     {
-        if (TabHome.IsChecked != true) TabHome.IsChecked = true;
+        // Reopen the last page instead of resetting the user to Home.
         Expand();
     }
     // ------------------------------------------------------------------ learning the habits
