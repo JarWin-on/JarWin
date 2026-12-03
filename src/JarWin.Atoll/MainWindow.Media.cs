@@ -7,7 +7,7 @@ using DynamicIsland.Services;
 
 namespace DynamicIsland;
 
-/// <summary>Music: now playing, lyrics, app volume, equalizer and the liquid wave.</summary>
+/// <summary>Music: now playing, app volume, equalizer and the liquid wave.</summary>
 public partial class MainWindow
 {
     private readonly MediaService _media = new();

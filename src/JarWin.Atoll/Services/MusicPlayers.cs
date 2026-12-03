@@ -10,7 +10,7 @@ using global::Windows.Storage.Streams;
 
 namespace DynamicIsland.Services;
 
-/// <summary>What Atoll itself can play: the services' own sites, internet radio and the user's files.</summary>
+/// <summary>What JarWin can play directly: the user's local music files.</summary>
 public static class MusicPlayers
 {
     /// <summary>A source in the Music tab; a site has an address and a search address ({0} = the escaped query) and the page of the user's playlists.</summary>
@@ -133,7 +133,7 @@ public sealed class AtollPlayer
 
     public event Action? Failed;
 
-    /// <summary>A radio station is on (its name is not a song: no lyrics).</summary>
+    /// <summary>Legacy radio state retained for old settings migration.</summary>
     public bool Radio { get; private set; }
     public bool Open => _player != null;
     public bool Playing => _player?.PlaybackSession.PlaybackState is MediaPlaybackState.Playing or MediaPlaybackState.Buffering or MediaPlaybackState.Opening;

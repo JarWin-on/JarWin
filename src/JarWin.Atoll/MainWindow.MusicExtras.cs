@@ -166,7 +166,7 @@ public partial class MainWindow
             b.Click += (_, _) =>
             {
                 if (source != null && MusicSources.Open(source, text)) { ShowToast("\uE8D6", L.F("Открываю в {0}", source.Name), text); return; }
-                try { Clipboard.SetText(text); ShowToast("", L.T("Скопировано"), text); } catch (Exception ex) { Log.Write("lyrics: copy: " + ex.GetType().Name + ": " + ex.Message); }
+                try { Clipboard.SetText(text); ShowToast("", L.T("Скопировано"), text); } catch (Exception ex) { Log.Write("music: copy:  + ex.GetType().Name + ": " + ex.Message); }
             };
             LikedList.Children.Add(b);
         }

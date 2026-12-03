@@ -36,6 +36,7 @@ public partial class MainWindow
         _media.OwnSeek = _player.Seek;
         _musicIdleTimer.Tick += (_, _) => ReleaseIdleMusic();
         _musicSource = MusicPlayers.ById(_settings.MusicSource);
+        if (_settings.MusicSource != _musicSource.Id) { _settings.MusicSource = _musicSource.Id; _settings.Save(); }
         foreach (var p in MusicPlayers.All)
         {
             var chip = new RadioButton { Style = (Style)FindResource("Segment"), GroupName = "MusicSource", Tag = p.Id, Content = p.ToString() };
@@ -47,7 +48,7 @@ public partial class MainWindow
         ShowMusicPart();
     }
 
-    private void MusicFailed() => ShowToast("\uE783", L.T("Не удалось включить"), L.T("Попробуйте другую станцию или файл"));
+    private void MusicFailed() => ShowToast("\uE783", L.T("Не удалось включить"), L.T("Проверьте выбранный аудиофайл"));
 
     /// <summary>A chip: opens that source right away (a site that is already open just comes back).</summary>
     private void PickMusicSource(string id)
@@ -228,7 +229,7 @@ public partial class MainWindow
         MusicResultsScroll.Visibility = Visibility.Visible;
     }
 
-    /// <summary>Radio or a file; a site that plays is paused first (one sound at a time).</summary>
+    /// <summary>Local files are played by JarWin; an external browser player is paused first.</summary>
     private void PlayOwn(Action play)
     {
         if (_musicWeb?.CoreWebView2?.IsDocumentPlayingAudio == true) _ = _media.Pause("msedgewebview2.exe");
