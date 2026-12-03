@@ -87,29 +87,13 @@ public partial class MainWindow
         bool actions = _settings.HomeActions && ActionsGrid.Children.Count > 0;
         ActionsGrid.Visibility = actions ? Visibility.Visible : Visibility.Collapsed;
         HomeMusic.Visibility = _settings.HomeMusic ? Visibility.Visible : Visibility.Collapsed;
-        bool showHomeWeather = _settings.HomeWeather && !string.IsNullOrWhiteSpace(_settings.City);
-        HomeWeather.Visibility = showHomeWeather ? Visibility.Visible : Visibility.Collapsed;
-        HomeStrips.Visibility = _settings.HomeMusic || showHomeWeather ? Visibility.Visible : Visibility.Collapsed;
+        const bool showHomeWeather = false;
+        HomeWeather.Visibility = Visibility.Collapsed;
+        HomeStrips.Visibility = _settings.HomeMusic ? Visibility.Visible : Visibility.Collapsed;
         HomeStrips.Margin = new Thickness(4, actions ? 6 : 0, 4, 0);
         HomeApps.Visibility = _settings.HomeApps ? Visibility.Visible : Visibility.Collapsed;
 
-        // weather alone stretches over the whole row
-        if (!_settings.HomeMusic)
-        {
-            Grid.SetColumn(HomeWeather, 0);
-            Grid.SetColumnSpan(HomeWeather, 2);
-            HomeWeather.Width = double.NaN;
-            HomeWeather.Margin = new Thickness(0);
-        }
-        else
-        {
-            Grid.SetColumn(HomeWeather, 1);
-            Grid.SetColumnSpan(HomeWeather, 1);
-            HomeWeather.Width = 176;
-            HomeWeather.Margin = new Thickness(8, 0, 0, 0);
-        }
-
-        if (!actions && !_settings.HomeMusic && !showHomeWeather)
+        if (!actions && !_settings.HomeMusic)
         {
             // never leave Home empty
             HomeStrips.Visibility = Visibility.Visible;

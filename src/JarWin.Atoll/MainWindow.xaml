@@ -344,7 +344,7 @@
                                Foreground="{DynamicResource Warm}" VerticalAlignment="Center"/>
                     <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
                       <TextBlock x:Name="HomeWTemp" Text="—" FontSize="18" FontFamily="{StaticResource DisplayFont}"/>
-                      <TextBlock x:Name="HomeWDesc" Style="{StaticResource Muted}" TextTrimming="CharacterEllipsis" Text="Укажите город"/>
+                      <TextBlock x:Name="HomeWDesc" Style="{StaticResource Muted}" TextTrimming="CharacterEllipsis" Text=""/>
                     </StackPanel>
                   </Grid>
                 </Border>
