@@ -23,14 +23,14 @@ public partial class App : Application
         int fh = Array.IndexOf(e.Args, "--fps-helper");
         if (fh >= 0)
         {
-            // the elevated FPS helper: no window, no single-instance lock, ends with Atoll
+            // the elevated FPS helper: no window, no single-instance lock, ends with JarWin
             int.TryParse(e.Args.ElementAtOrDefault(fh + 1), out int parent);
             ShutdownMode = ShutdownMode.OnExplicitShutdown;
             new Thread(() => { FpsMeter.RunHelper(parent); Dispatcher.Invoke(Shutdown); }) { IsBackground = true }.Start();
             return;
         }
 
-        _mutex = new Mutex(true, "DynamicIsland.SingleInstance", out bool created);
+        _mutex = new Mutex(true, "JarWin.SingleInstance", out bool created);
         if (!created && e.Args.Contains("--restart"))
         {
             // relaunched after a language change: wait for the old instance to let go
