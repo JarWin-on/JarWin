@@ -475,13 +475,21 @@ public partial class MainWindow
     {
         void Update()
         {
-            if (!PanelGlass || win.Content is not Grid g || g.Children[0] is not Border back) return;
-            var m = PresentationSource.FromVisual(win)?.CompositionTarget?.TransformToDevice ?? Matrix.Identity;
-            var px = new Rect(m.Transform(new Point(win.Left, win.Top)), m.Transform(new Point(win.Left + win.Width, win.Top + win.Height)));
-            var mon = _wallpaper.Monitors[WallpaperLayout.MonitorAt(_wallpaper.Monitors.Select(x => x.BoundsPx).ToList(), px)];
-            var crop = WallpaperLayout.Crop(px, mon.BoundsPx, mon.Scale);
-            if (back.Background is ImageBrush b && ReferenceEquals(b.ImageSource, mon.Blurred)) b.Viewbox = crop;
-            else back.Background = new ImageBrush(mon.Blurred) { ViewboxUnits = BrushMappingMode.Absolute, Viewbox = crop, Stretch = Stretch.Fill };
+            try
+            {
+                if (!PanelGlass || win.Content is not Grid g || g.Children[0] is not Border back) return;
+                if (_wallpaper.Monitors.Count == 0) return;
+                var m = PresentationSource.FromVisual(win)?.CompositionTarget?.TransformToDevice ?? Matrix.Identity;
+                var px = new Rect(m.Transform(new Point(win.Left, win.Top)), m.Transform(new Point(win.Left + win.Width, win.Top + win.Height)));
+                var monitors = _wallpaper.Monitors;
+                var index = WallpaperLayout.MonitorAt(monitors.Select(x => x.BoundsPx).ToList(), px);
+                if (index < 0 || index >= monitors.Count) return;
+                var mon = monitors[index];
+                var crop = WallpaperLayout.Crop(px, mon.BoundsPx, mon.Scale);
+                if (back.Background is ImageBrush b && ReferenceEquals(b.ImageSource, mon.Blurred)) b.Viewbox = crop;
+                else back.Background = new ImageBrush(mon.Blurred) { ViewboxUnits = BrushMappingMode.Absolute, Viewbox = crop, Stretch = Stretch.Fill };
+            }
+            catch (Exception ex) { Log.Write("widget gallery glass update: " + ex.GetType().Name + ": " + ex.Message); }
         }
         win.LocationChanged += (_, _) => Update();
         win.SizeChanged += (_, _) => Update();
