@@ -39,7 +39,7 @@ public partial class MainWindow
         _ => (SmallSide * 2 + Gap, SmallSide * 2 + Gap),
     };
 
-    private static readonly string GMain = L.T("Главное"), GDo = L.T("Дела"), GTools = L.T("Инструменты"), GPc = L.T("Компьютер"), GCalm = L.T("Для души");
+    private static readonly string GMain = L.T("Главное"), GDo = L.T("Организация"), GTools = L.T("Инструменты"), GPc = L.T("Компьютер"), GCalm = L.T("Для души");
 
     private static readonly WidgetKind[] WidgetKinds =
     [
