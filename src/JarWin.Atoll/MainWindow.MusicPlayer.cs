@@ -40,12 +40,6 @@ public partial class MainWindow
         _musicIdleTimer.Tick += (_, _) => ReleaseIdleMusic();
         _musicSource = MusicPlayers.ById(_settings.MusicSource);
         if (_settings.MusicSource != _musicSource.Id) { _settings.MusicSource = _musicSource.Id; _settings.Save(); }
-        foreach (var p in MusicPlayers.All)
-        {
-            var chip = new RadioButton { Style = (Style)FindResource("Segment"), GroupName = "MusicSource", Tag = p.Id, Content = p.ToString() };
-            chip.Click += (_, _) => PickMusicSource(p.Id);
-            MusicChips.Children.Add(chip);
-        }
         MusicWebHost.SizeChanged += (_, _) =>
             MusicWebHost.Clip = new RectangleGeometry(new Rect(0, 0, MusicWebHost.ActualWidth, MusicWebHost.ActualHeight), 17, 17);
         RefreshMusicPlaylists();
@@ -54,27 +48,9 @@ public partial class MainWindow
 
     private void MusicFailed() => ShowToast("\uE783", L.T("Не удалось включить"), L.T("Проверьте выбранный аудиофайл"));
 
-    /// <summary>A chip: opens that source right away (a site that is already open just comes back).</summary>
-    private void PickMusicSource(string id)
-    {
-        _musicSource = MusicPlayers.ById(id);
-        _settings.MusicSource = id;
-        _settings.Save();
-        _musicFullView = false;
-        _musicSubfolder = "";
-        ClearMusicResults();
-        if (_musicSource.IsSite)
-        {
-            if (_musicSite == _musicSource) ShowMusicPart();
-            else _ = OpenMusicSiteAsync(_musicSource, _musicSource.Home);
-        }
-        else _ = SearchMusicAsync();
-    }
-
     /// <summary>The site with a one-line player, or the full player with what was found under it.</summary>
     private void ShowMusicPart()
     {
-        foreach (RadioButton chip in MusicChips.Children) chip.IsChecked = (string)chip.Tag == _musicSource.Id;
         bool site = MusicSiteShown;
         MusicPlaylistsPanel.Visibility = !site && _musicSource.Id == "files" ? Visibility.Visible : Visibility.Collapsed;
         MusicFull.Visibility = site ? Visibility.Collapsed : Visibility.Visible;
@@ -89,6 +65,7 @@ public partial class MainWindow
         static Visibility On(bool on) => on ? Visibility.Visible : Visibility.Collapsed;
         bool open = _musicWeb != null && _musicSource == _musicSite;
         MusicBackButton.Visibility = On(MusicSiteShown);
+        MusicFolderButton.Visibility = On(_musicSource.Id == "files");
         MusicViewButton.Visibility = On(open);
         MusicViewButton.Content = MusicSiteShown ? "\uE70D" : "\uE70E";
         MusicStopButton.Visibility = On(_musicWeb != null || _player.Open);
@@ -398,6 +375,16 @@ public partial class MainWindow
         _musicPlayedAt = DateTime.Now;
         _musicIdleTimer.Start();
         RefreshMusicButtons();
+    }
+
+    private void MusicFolder_Click(object sender, RoutedEventArgs e)
+    {
+        var d = new Microsoft.Win32.OpenFolderDialog { Title = L.T("Выберите папку с музыкой") };
+        if (d.ShowDialog() != true) return;
+        _settings.MusicFolder = d.FolderName;
+        _settings.Save();
+        _musicSubfolder = "";
+        _ = SearchMusicAsync();
     }
 
     private void MusicStop_Click(object sender, RoutedEventArgs e)
