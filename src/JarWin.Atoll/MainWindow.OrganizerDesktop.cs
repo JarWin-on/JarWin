@@ -56,7 +56,7 @@ public partial class MainWindow
         return id switch
         {
             OrganizerTimerWidgetId => new WidgetKind(id, L.T("Таймер"), L.T("Отдельное окно таймера"), WidgetSize.Medium, GDo, "", Expands: false),
-            OrganizerStopwatchWidgetId => new WidgetKind(id, L.T("Секундомер"), L.T("Отдельное окно секундомера"), WidgetSize.Medium, GDo, "", Expands: false),
+            OrganizerStopwatchWidgetId => new WidgetKind(id, L.T("Секундомер"), L.T("Отдельное окно секундомера"), WidgetSize.Large, GDo, "", Expands: false),
             _ => null
         };
     }
@@ -126,10 +126,18 @@ public partial class MainWindow
             box.TextChanged += (_, _) => { save.Stop(); save.Start(); };
             box.PreviewMouseLeftButtonDown += (_, _) =>
             {
-                if (_widgets.TryGetValue(id, out var host))
+                if (Window.GetWindow(body) is DesktopWidgetWindow host)
                 {
                     host.Raised = true;
                     Dispatcher.BeginInvoke(() => { box.Focus(); Keyboard.Focus(box); }, DispatcherPriority.Input);
+                }
+            };
+            body.Loaded += (_, _) =>
+            {
+                if (Window.GetWindow(body) is DesktopWidgetWindow host)
+                {
+                    host.Deactivated += (_, _) => host.Raised = false;
+                    host.Closed += (_, _) => { if (save.IsEnabled) Commit(); };
                 }
             };
             root.Children.Add(box);
@@ -141,7 +149,11 @@ public partial class MainWindow
                 RemoveWidget(id, undo: false);
                 TickWidgets();
             }, null, 130, 30));
-            return () => { if (save.IsEnabled) Commit(); };
+            return () =>
+            {
+                if (!NotesStore.Notes.Contains(note)) { RemoveWidget(id, undo: false); return; }
+                if (save.IsEnabled) Commit();
+            };
         }
 
         if (id == OrganizerTimerWidgetId)
