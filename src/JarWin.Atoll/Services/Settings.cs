@@ -9,6 +9,7 @@ namespace DynamicIsland.Services;
 
 public sealed class WidgetTodo
 {
+    public Guid Id { get; set; } = Guid.NewGuid();
     public string Text { get; set; } = "";
     public bool Done { get; set; }
 }
