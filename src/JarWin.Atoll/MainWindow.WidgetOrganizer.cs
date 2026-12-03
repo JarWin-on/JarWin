@@ -8,36 +8,42 @@ namespace DynamicIsland;
 
 public partial class MainWindow
 {
-    /// <summary>One home for personal organization: tasks, reminders, notes, a timer and a stopwatch.</summary>
+    /// <summary>One continuous organizer surface: tasks, reminders, notes, timer and stopwatch.</summary>
     private Action OrganizerWidget(Grid body)
     {
-        var root = new Grid();
-        root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        root.RowDefinitions.Add(new RowDefinition());
-        var heading = W(L.T("Организатор"), 15, FontWeights.SemiBold);
-        heading.Margin = new Thickness(0, 0, 0, 8);
-        root.Children.Add(heading);
-
-        var tabs = new TabControl { Margin = new Thickness(0, 2, 0, 0), Background = Brushes.Transparent };
-        Grid.SetRow(tabs, 1);
-        root.Children.Add(tabs);
-        body.Children.Add(root);
+        var stack = new StackPanel();
+        var scroll = new ScrollViewer
+        {
+            Content = stack,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+            CanContentScroll = false
+        };
+        body.Children.Add(scroll);
 
         var updates = new List<Action>();
-        void Add(string title, Func<Grid, Action> build)
+        void Section(Func<Grid, Action> build, double minHeight = 0)
         {
-            var page = new Grid { Margin = new Thickness(8, 8, 8, 4) };
-            updates.Add(build(page));
-            tabs.Items.Add(new TabItem { Header = L.T(title), Content = page });
+            var panel = new Border
+            {
+                CornerRadius = new CornerRadius(16),
+                Padding = new Thickness(12),
+                Margin = new Thickness(0, 0, 0, 10)
+            };
+            panel.SetResourceReference(Border.BackgroundProperty, "WFill");
+            var content = new Grid { MinHeight = minHeight };
+            panel.Child = content;
+            stack.Children.Add(panel);
+            updates.Add(build(content));
         }
 
-        Add("Задачи", page => TodoWidget(page, compact: false));
-        Add("Напоминания", OrganizerRemindersWidget);
-        Add("Заметки", NotesWidget);
-        Add("Таймер", TimerTab);
-        Add("Секундомер", page => StopwatchWidget(page, big: true));
+        // All organizer tools are visible in one scrollable surface; there is no tab navigation.
+        Section(page => TodoWidget(page, compact: false), 120);
+        Section(OrganizerRemindersWidget, 120);
+        Section(NotesWidget, 150);
+        Section(OrganizerTimerWidget, 110);
+        Section(page => StopwatchWidget(page, big: true), 120);
 
-        // Keep every section's live view current, including running timers when another tab is open.
         return () =>
         {
             foreach (var update in updates)
@@ -62,6 +68,7 @@ public partial class MainWindow
         var scroll = new ScrollViewer
         {
             Content = list,
+            MaxHeight = 190,
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
             HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled
         };
@@ -86,6 +93,7 @@ public partial class MainWindow
             whenInput.Clear();
             hint.Text = L.T("Напоминание добавлено") + " · " + when.Value.ToString("dd.MM HH:mm", Loc.Culture);
             hint.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "Fg2");
+            lastKey = "";
             Refresh();
         }
 
@@ -150,6 +158,87 @@ public partial class MainWindow
                 row.Children.Add(label);
                 list.Children.Add(row);
             }
+        }
+
+        Refresh();
+        return Refresh;
+    }
+
+    /// <summary>A configurable duration timer; the date-based countdown feature is intentionally removed.</summary>
+    private Action OrganizerTimerWidget(Grid body)
+    {
+        var accent = Acc(0xFF, 0x9F, 0x0A);
+        var heading = Caption("\uE916", L.T("Таймер"), accent);
+        var display = W("05:00", 30, FontWeights.Light, null, big: true);
+        display.Margin = new Thickness(0, 6, 0, 8);
+        var (minutesBox, minutes) = Field(L.T("Минуты"));
+        var (secondsBox, seconds) = Field(L.T("Секунды"));
+        minutesBox.Width = 105;
+        secondsBox.Width = 105;
+        minutesBox.Margin = new Thickness(0, 0, 8, 8);
+        secondsBox.Margin = new Thickness(0, 0, 8, 8);
+        minutes.Text = "5";
+        seconds.Text = "0";
+
+        var start = Pill(L.T("Старт"), Toggle, accent, 82, 32);
+        var reset = Pill(L.T("Сбросить"), () => _timer.Reset(), null, 92, 32);
+        var quick = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 8, 0, 0) };
+        foreach (var m in new[] { 5, 10, 25 })
+            quick.Children.Add(Pill($"{m} мин", () => SetDuration(TimeSpan.FromMinutes(m)), null, double.NaN, 27));
+
+        var controls = new StackPanel();
+        controls.Children.Add(heading);
+        controls.Children.Add(display);
+        var fields = new StackPanel { Orientation = Orientation.Horizontal };
+        fields.Children.Add(minutesBox);
+        fields.Children.Add(secondsBox);
+        controls.Children.Add(fields);
+        var buttons = new StackPanel { Orientation = Orientation.Horizontal };
+        buttons.Children.Add(start);
+        reset.Margin = new Thickness(8, 0, 0, 0);
+        buttons.Children.Add(reset);
+        controls.Children.Add(buttons);
+        controls.Children.Add(quick);
+        body.Children.Add(controls);
+
+        void SetDuration(TimeSpan duration)
+        {
+            if (Settings.ReadOnly) return;
+            if (_timer.Running) _timer.Pause();
+            if (_timer.Kind != TimerKind.Timer) _timer.SetKind(TimerKind.Timer);
+            _timer.SetDuration(duration);
+            minutes.Text = ((int)duration.TotalMinutes).ToString(Loc.Culture);
+            seconds.Text = duration.Seconds.ToString(Loc.Culture);
+            Refresh();
+        }
+
+        void Toggle()
+        {
+            if (Settings.ReadOnly) return;
+            if (_timer.Running) _timer.Pause();
+            else if (_timer.Active) _timer.Start();
+            else
+            {
+                if (!int.TryParse(minutes.Text, out var mm) || !int.TryParse(seconds.Text, out var ss) ||
+                    mm < 0 || ss < 0 || ss > 59 || mm > 999 || mm == 0 && ss == 0)
+                {
+                    display.Text = L.T("Проверьте время");
+                    return;
+                }
+                SetDuration(TimeSpan.FromMinutes(mm) + TimeSpan.FromSeconds(ss));
+                _timer.Start();
+            }
+            Refresh();
+        }
+
+        void Refresh()
+        {
+            display.Text = _timer.Kind == TimerKind.Timer && _timer.Active ? _timer.Display
+                : _timer.Running ? _timer.Display
+                : L.T("Готов к запуску");
+            start.Content = _timer.Running ? L.T("Пауза") : _timer.Active ? L.T("Продолжить") : L.T("Старт");
+            minutes.IsEnabled = !Settings.ReadOnly && !_timer.Running;
+            seconds.IsEnabled = !Settings.ReadOnly && !_timer.Running;
         }
 
         Refresh();
