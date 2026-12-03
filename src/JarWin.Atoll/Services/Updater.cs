@@ -45,11 +45,13 @@ public static class Updater
     public static bool CanSelfUpdate => Uninstaller.InstalledUninstaller != null && !Uninstaller.IsDevBuild;
 
     /// <summary>Whether the JarWin repository has a published latest release.</summary>
-    public static bool ReleaseFeedAvailable { get; private set; }
+    public static bool? ReleaseFeedAvailable { get; private set; }
+    public static bool LastCheckFailed { get; private set; }
 
     /// <summary>The newer release, or null when this is the latest or no JarWin release exists yet.</summary>
     public static async Task<UpdateInfo?> CheckAsync(CancellationToken ct = default)
     {
+        LastCheckFailed = false;
         try
         {
             var json = await Http.GetStringAsync($"https://api.github.com/repos/{Repo}/releases/latest", ct);
@@ -61,6 +63,11 @@ public static class Updater
             // A repository without a published release returns 404 from GitHub's /releases/latest endpoint.
             ReleaseFeedAvailable = false;
             return null;
+        }
+        catch
+        {
+            LastCheckFailed = true;
+            throw;
         }
     }
 
