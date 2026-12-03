@@ -33,9 +33,9 @@ public partial class MainWindow
         var tools = new WrapPanel { Margin = new Thickness(-4, -2, -4, -4) };
         foreach (var (id, label, glyph, tint) in new[]
         {
-            ("region", L.T("Вырезать область"), "\uE7A7", Acc(0xFF, 0x9F, 0x0A)),
-            ("ocr", L.T("Текст с картинки"), "\uE8A5", Acc(0xFF, 0x9F, 0x0A)),
-            ("qr", L.T("QR-код"), "\uE8A9", Acc(0xFF, 0x9F, 0x0A))
+            ("region", L.T("Вырезать область"), "\uE7A8", Acc(0xFF, 0x9F, 0x0A)),
+            ("ocr", L.T("Текст с картинки"), "\uE8D2", Acc(0xFF, 0x9F, 0x0A)),
+            ("qr", L.T("QR-код"), "\uED14", Acc(0xFF, 0x9F, 0x0A))
         })
         {
             var button = new Button
