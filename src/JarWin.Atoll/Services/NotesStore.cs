@@ -5,6 +5,7 @@ namespace DynamicIsland.Services;
 
 public sealed class Note
 {
+    public Guid Id { get; set; } = Guid.NewGuid();
     public string Text { get; set; } = "";
     public DateTime Created { get; set; } = DateTime.Now;
 }
