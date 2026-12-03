@@ -53,8 +53,6 @@
     <PackageReference Include="NAudio.Wasapi" Version="3.3.0" />
     <PackageReference Include="NAudio.WinMM" Version="3.3.0" />
     <PackageReference Include="ZXing.Net" Version="0.16.11" />
-    <!-- Internal promotional-video renderer only; no user-facing screen-recording feature. -->
-    <PackageReference Include="ScreenRecorderLib" Version="7.0.1" />
   </ItemGroup>
 
   <ItemGroup>
