@@ -1,14 +1,23 @@
-# Changelog
+# JarWin — changelog
 
-All notable changes to Atoll (formerly "Dynamic Island for Windows"). Русская версия каждого пункта — ниже английской.
+All notable changes to JarWin. Русская версия каждого пункта — ниже английской.
 
-## 2.1.1 — 2026-11-24
+## 1.0.0 — 2026-12-03
+
+- **Initial JarWin baseline.** The application identity and update source now belong to JarWin. The original Atoll implementation is retained as the technical foundation for the planned step-by-step redesign; no claim is made that every inherited feature has already been adapted.
+- **Первый базовый выпуск JarWin.** Название приложения и источник обновлений теперь принадлежат JarWin. Исходная реализация Atoll сохранена как техническая основа для дальнейшей поэтапной переработки; это не означает, что все унаследованные функции уже адаптированы.
+
+### История исходного Atoll (справочно; это не версии JarWin)
+
+Ниже сохранена история версий проекта-источника. Эти записи не являются релизами JarWin.
+
+### Original Atoll 2.1.1 — 2026-11-24
 
 - **Less load in full-screen games.** In 2.1.0 the glass kept taking pictures of the screen 4–5 times a second over a game, and the island kept redrawing with the music and re-raising itself; this could show up as small freezes. With a full-screen game in front the island now takes no pictures (it turns solid), stops its waves, equaliser and pull to the cursor, re-raises itself only when the game has really covered it, and the FPS pill changes once a second and doesn't resize for every digit. Measured on a test window: pictures 4.6 → 0 a second, island redraws 84 → 0 a second, music playing. Everything comes back when you leave the game. Games in an ordinary window are not recognised.
 
 - **Меньше нагрузки в полноэкранных играх.** В 2.1.0 стекло и поверх игры снимало экран 4–5 раз в секунду, а остров перерисовывался под музыку и постоянно поднимал себя наверх; это могло давать микрофризы. Теперь, когда впереди полноэкранная игра, остров не делает снимков (становится сплошным), не рисует волны, эквалайзер и притяжение к курсору, поднимает себя, только если игра его действительно закрыла, а пилюля с FPS меняется раз в секунду и не меняет ширину из-за каждой цифры. Замер на тестовом окне с музыкой: снимки 4,6 → 0 в секунду, перерисовки 84 → 0 в секунду. После выхода из игры всё возвращается. Игры в обычном окне не распознаются.
 
-## 2.1.0 — 2026-11-24
+### Original Atoll 2.1.0 — 2026-11-24
 
 - **Smooth glass.** The glass's picture of what's behind the island used to change about once a second (and every six seconds folded), and dropped out while you dragged the island. Now it is taken on a thread of its own up to 20 times a second while the island is open, 4–5 times folded, and under twice a second when nothing behind moves; a new picture fades in over the old one instead of jumping. Measured (liquid glass, Ryzen 7 2700): open over a moving picture 2–3 % CPU, folded about 1 %, the UI thread spends 0.2 ms per picture instead of 1.7 ms.
 - **Liquid glass bends on the graphics card**: the lens at the rim was worked out pixel by pixel on the processor for every picture; now a shader does it, with the same look.
@@ -27,7 +36,7 @@ All notable changes to Atoll (formerly "Dynamic Island for Windows"). Русск
 - Жидкое стекло теперь стекло, а не тёмная панель: прозрачный тон (почти чёрный 0,32 в тёмной теме, белый 0,14 в светлой), мягкое размытие, цвета насыщеннее, кольцо в 1 px с более яркой линией сверху и прозрачная полоса у края, которая преломляет фон. Плитки, чипы, кнопки и карточки уведомлений — такое же стекло поверх одной картинки. Тон следит за фоном: над светлой страницей тёмное стекло становится плотнее ровно настолько, чтобы текст читался. «Плотность стекла» в Настройках → Внешний вид — от прозрачного до почти сплошного; у других тем тон свой, прежний.
 - Яндекс Музыка: у приложения своё название на острове и своя громкость; слова исполнителя, записанного кириллицей, находятся и под латинским написанием.
 
-## 2.0.1 — 2026-11-23
+### Original Atoll 2.0.1 — 2026-11-23
 
 - **Fixed: memory kept growing past 1 GB.** Every second the island asked Windows for the sound devices anew (for the wave and for "is Discord in a call") and never let them go; each one kept a piece of memory Windows couldn't take back. Measured: in one minute 2.0.0 left 302 of them behind, 2.0.1 keeps one.
 - **Fixed: karaoke in Chinese, Japanese and Korean lit up in random places**, and in any language the part before a dash lit up on its own. Now one edge of light runs across the whole line in every script, Chinese and Japanese commas and full stops are pauses, and a line sung twice in a row starts its light over instead of standing lit.
@@ -60,7 +69,7 @@ All notable changes to Atoll (formerly "Dynamic Island for Windows"). Русск
 - Своё место для каждой программы (Настройки → Поведение, по умолчанию выключено): передвиньте остров, пока программа впереди, — он запомнит это место и, когда она снова впереди, сам уедет туда, а для остальных вернётся на обычное место. «Выровнять по центру» в меню острова возвращает этой программе обычное место.
 - Мелочи: ползунки сохраняют значение, когда их отпустили, а не на каждом шаге; ключ Gemini хранится зашифрованным для вашего пользователя Windows и никогда не попадает в журнал; папка меню «Пуск», которую Windows никому не даёт читать, больше не обрывает поиск программ; политика конфиденциальности перечисляет все сервисы, теперь и по-русски.
 
-## 2.0.0 — 2026-11-20
+### Original Atoll 2.0.0 — 2026-11-20
 
 - **Desktop widgets — more than 30 of them**: music (with a live visualizer, synced lyrics and an equalizer through Equalizer APO), weather, clocks, world time, calendar and month, photos, notes you type right on the glass, to-do, reminders, countdown, timer, stopwatch, Do not disturb, calculator, volume, apps, clipboard, quick actions, system (2-minute graphs, the graphics card's temperature, a warning only on real overheating), processes, CPU, GPU, memory, disk, network, battery, water, breathing and the moon. Each comes in S, M or L, snaps to a grid and opens up when clicked; recolour it, pick its accent and how much glass it has — the glass blurs the wallpaper under it and bends it a little at the rim, live wallpapers included. Save a set and bring it back in one click. The "Widgets" tab of the island lists them all. Full-screen games and videos pause them, and a widget under windows does no work.
 - **Settings numbers are scrubbers**: island size, corner roundness, idle transparency, wave strength, the AI assistant's volume, and the widgets' glass (refraction, blur, a widget's glass) are now one bar each with the name on the left and the value on the right — grab it anywhere and drag, or use the arrow keys; a thin capsule at the fill's edge wakes up while you hover or drag. Music and volume keep the jelly sliders. After SmoothUI's Scrubber, same timings.
@@ -95,7 +104,7 @@ All notable changes to Atoll (formerly "Dynamic Island for Windows"). Русск
 - FPS только в выбранных играх: Настройки → Поведение, под «FPS и нагрузка в играх» — включите «Только в выбранных программах» и добавьте свои игры: из списка запущенных программ или любой .exe либо целую папку с диска кнопками «Программа…» / «Папка…» (любая игра, даже без ярлыка; папка — всё, что запускается из неё). Те же кнопки есть у «Прятать остров поверх программ». Остальные полноэкранные программы тогда прячут остров, а не показывают пилюлю FPS.
 - Нет пилюли FPS поверх браузеров и Проводника: Chrome, Edge, Firefox, Opera, Brave, Vivaldi, Яндекс Браузер и Проводник во весь экран никогда не считаются играми; при включённых «FPS и нагрузка в играх» остров над ними просто прячется.
 
-## 1.8.1 — 2026-11-19
+### Original Atoll 1.8.1 — 2026-11-19
 
 - **Fixed: heavy CPU load with the glass while the island stays visible to screen recording** (it does so on its own whenever NVIDIA's recorder runs). Every refresh of the glass copied the whole desktop — all monitors — on the interface thread; now it takes only the area behind the island, on a thread of its own. On several large monitors the glass also switched itself off quietly; it no longer does.
 - **Fixed: on some PCs Atoll did not open unless light graphics were on.** The screen picture for the glass (Windows' Magnification API) can crash inside Windows itself, where no error handler reaches. Atoll now notices when a run died there and stops using it (the glass is solid while the island is visible to recording; Settings → Check → Try again). And if a start does not finish for any reason, the next one turns light graphics on by itself and says so.
@@ -120,7 +129,7 @@ All notable changes to Atoll (formerly "Dynamic Island for Windows"). Русск
 - Любая программа или папка в списках: «Приложения» на Главной (+) теперь добавляют любой файл или папку с диска, а не только то, что есть в меню «Пуск»; «Прятать остров поверх программ» (Настройки → Поведение) принимает любой .exe, даже не запущенный, или целую папку — всё, что из неё запускается (папка с игрой, портативная программа).
 - Версия из Microsoft Store: Claude Code и Codex снова достучатся до острова (хук и его ключ теперь лежат в %USERPROFILE%\.atoll). Ранее настроенные хуки переносятся туда сами.
 
-## 1.8.0 — 2026-11-16
+### Original Atoll 1.8.0 — 2026-11-16
 
 - **Resize the island by hand**: right-click the island → Resize… (or Settings → Layout). Pull the folded pill's right edge to make it wider, its bottom edge to make it bigger; Reset puts it back.
 - **Your layout**: Settings → Layout — drag the tabs and the Home buttons into your own order, click one to hide it or bring it back; choose what the idle pill shows in the middle (time, time and date, date) and on the right (weather, battery, nothing).
@@ -175,7 +184,7 @@ All notable changes to Atoll (formerly "Dynamic Island for Windows"). Русск
 - Переход на монитор, где курсор (по умолчанию выключено): Настройки → Поведение. На экранах с разным масштабом пока не проверено.
 - Что нового: после обновления уведомление открывает список изменений этой версии, рядом кнопка Telegram-канала. Кнопка есть и возле «Обновлений».
 
-## 1.7.1 — 2026-11-15
+### Original Atoll 1.7.1 — 2026-11-15
 
 - **Liquid glass theme** (Settings → Appearance → Themes, first in the list): the island is clear frosted glass over what's really behind it, and near its edge the glass works like a lens — the picture under it curls over the rounded rim, with a thin colour fringe (red bends a little more than blue) and a light rim on top. Glass tiles inside. Choosing the theme turns frosted glass on.
 - **No grey flash when the island opens** with frosted glass: the backdrop for the open size is taken before the island moves (when the cursor reaches it), so the glass stays see-through from the first frame instead of turning solid for a moment.
@@ -184,7 +193,7 @@ All notable changes to Atoll (formerly "Dynamic Island for Windows"). Русск
 - Тема «Жидкое стекло»: прозрачное матовое стекло над тем, что за островом, у краёв подворачивает картинку как линза, с тонкой радужной каймой.
 - При открытии острова со стеклом больше нет серой вспышки.
 
-## 1.7.0 — 2026-11-14
+### Original Atoll 1.7.0 — 2026-11-14
 
 ### Seasons
 - **Four animated season themes** (Settings → Appearance → Themes): spring flowers along the bottom and drifting petals; a summer beach with waves, a low sun and an umbrella the wind blows away now and then; autumn leaves falling and settling, warm light and a steaming cup; a cosy winter window with snow outside and a flickering candle. Kept to the edges so the text stays readable, quieter in the folded pill, about 0.3 % CPU, a still picture with light graphics.
@@ -204,7 +213,7 @@ All notable changes to Atoll (formerly "Dynamic Island for Windows"). Русск
 - Звонок Discord — отдельным островком справа.
 - Перетаскивание без отставания от курсора.
 
-## 1.6.1 — 2026-11-14
+### Original Atoll 1.6.1 — 2026-11-14
 
 - **FPS in games without signing out**: one "Yes" in the Windows prompt and FPS shows at once. Until the next sign-in a small helper (running as administrator, ending with Atoll) measures it; after that Atoll reads it by itself.
 - **Weather without a VPN**: when Open-Meteo can't be reached (some providers in Russia), the weather comes from MET Norway; towns Open-Meteo doesn't know are found in OpenStreetMap.
@@ -221,7 +230,7 @@ All notable changes to Atoll (formerly "Dynamic Island for Windows"). Русск
 - Настройки подсказывают, почему не приходят уведомления (часто центр уведомлений отключён «твикером»).
 - Atoll не попадает под энергосбережение Windows 11; кнопка «Скопировать отчёт о плавности».
 
-## 1.6.0 — 2026-11-14
+### Original Atoll 1.6.0 — 2026-11-14
 
 ### Island
 - **Island size** (Settings → Appearance): 80–130 %. The whole island, its shadow and window scale together.
@@ -244,7 +253,7 @@ All notable changes to Atoll (formerly "Dynamic Island for Windows"). Русск
 - Кнопка «Больше места» в чате — капча Qwen и других больше не обрезается.
 - Плитка VPN открывает ваше VPN-приложение (Happ, Hiddify, v2rayN, Amnezia…), если VPN-профиля Windows нет.
 
-## 1.5.1 — 2026-11-14
+### Original Atoll 1.5.1 — 2026-11-14
 
 - Opening the island no longer shows the window behind it through the island for half a second. With frosted glass on, the island is see-through over a blurred picture of the screen. That picture was still small while the island opened, so a web page or chat text showed through sharply. Now the island stays solid until a fresh picture covers it; the same applies while dragging.
 - "See-through bottom" now only applies over the frosted glass or your photo. Before, with glass off or with light graphics, the bottom of the island showed the windows behind it sharply.
@@ -252,7 +261,7 @@ All notable changes to Atoll (formerly "Dynamic Island for Windows"). Русск
 ### По-русски
 - При открытии острова на полсекунды больше не просвечивает текст окна позади (страница, чат): остров непрозрачный, пока не готов свежий размытый снимок под стеклом. То же при перетаскивании.
 
-## 1.5.0 — 2026-11-14
+### Original Atoll 1.5.0 — 2026-11-14
 
 ### Smoother
 - Opening and closing run at a steady 60 fps: the window grows before the island moves (when the cursor reaches it) instead of mid-animation, the frosted glass never grabs the screen during an animation, and the sound level is read once per frame instead of many times.
@@ -295,7 +304,7 @@ All notable changes to Atoll (formerly "Dynamic Island for Windows"). Русск
 - **Живые волны**: кнопки снова нажимаются, появился ползунок силы волн.
 - Кнопка Telegram-канала в настройках.
 
-## 1.4.1 — 2026-11-13
+### Original Atoll 1.4.1 — 2026-11-13
 
 - **Much lighter**: the idle island now uses about a quarter of the CPU it did (measured: ~28 % of one core → ~7 %).
   - The window is only as tall as the folded pill, so Windows copies far fewer pixels on each frame.
@@ -312,7 +321,7 @@ All notable changes to Atoll (formerly "Dynamic Island for Windows"). Русск
 - **Заметно легче**: в простое остров нагружает процессор примерно в 4 раза меньше (было ~28 % одного ядра, стало ~7 %). Свечение не работает поверх игр, стекло и тень больше не перерисовываются без нужды, чат освобождает память, если им не пользоваться.
 - **Версия для Microsoft Store** (скоро): ставится без синего предупреждения Windows.
 
-## 1.4.0 — 2026-11-13
+### Original Atoll 1.4.0 — 2026-11-13
 
 - **Apps on Home**: a row of your favourite apps at the bottom of the open island. Press **+** and type a name to find any program, including Microsoft Store apps (Calculator, Spotify…). One click opens it; a dot shows what is running; right-click to open its folder or remove it.
 - **Control center** (System page): Wi‑Fi, Bluetooth, airplane mode and VPN toggles, battery, and Lock / Sleep / Restart / Shut down (restart and shut down ask first).
@@ -327,7 +336,7 @@ All notable changes to Atoll (formerly "Dynamic Island for Windows"). Русск
 - **FPS в играх**: в игровом режиме пилюля показывает FPS и нагрузку CPU/GPU, и эта строка теперь важнее других событий.
 - **Остров закрывается**, если кликнуть в любом месте вне его.
 
-## 1.3.0 — 2026-11-12
+### Original Atoll 1.3.0 — 2026-11-12
 
 - **Automatic updates**: Atoll checks GitHub shortly after start and every 6 hours. When a new version is out, the island tells you; one click downloads the installer (verified against GitHub's SHA-256 digest), updates in place and starts again. Settings → Behavior → Updates has "Check now" and an on/off switch. Portable copies open the release page instead.
 - **New name: Atoll** (an atoll is a ring-shaped island). "Dynamic Island" is Apple's name; the app now has its own.
@@ -339,7 +348,7 @@ All notable changes to Atoll (formerly "Dynamic Island for Windows"). Русск
 - **Новое имя — Atoll** (атолл — кольцевой остров) и **новый минималистичный логотип**: белое кольцо-пилюля с тёплой точкой.
 - Установщик теперь `Atoll-…-setup.exe`; обновление поверх 1.2.x сохраняет все настройки.
 
-## 1.2.1 — 2026-11-12
+### Original Atoll 1.2.1 — 2026-11-12
 
 - **Installer**: `DynamicIsland-1.2.1-setup.exe` installs per user (no admin rights) with a Start-menu entry, optional desktop icon and autostart, in 6 languages, and shows up in Windows "Installed apps".
 - **Quick uninstall**: Settings → Behavior → *Uninstall Dynamic Island* (or Windows Settings → Apps). Removes the app, autostart and Claude Code hooks, and asks about deleting settings, notes and chat logins. Works for the portable zip too.
@@ -351,7 +360,7 @@ All notable changes to Atoll (formerly "Dynamic Island for Windows"). Русск
 - **Быстрое удаление**: «Настройки → Поведение → Удалить Dynamic Island» — убирает программу, автозапуск и хуки, спрашивает про личные данные.
 - Новый выпадающий список языков и кнопка «Выровнять по центру».
 
-## 1.2.0 — 2026-11-12
+### Original Atoll 1.2.0 — 2026-11-12
 
 ### Languages
 - The whole interface is translated into **English, Russian, Ukrainian, Spanish, German, Portuguese (Brazil) and Chinese (Simplified)**: pages, settings, notifications, tray menu, weather, timers, the screenshot editor.
@@ -375,7 +384,7 @@ All notable changes to Atoll (formerly "Dynamic Island for Windows"). Русск
 - Новая иконка приложения.
 - Инструменты для съёмки промо-роликов и скриншотов.
 
-## 1.1.0 — 2026-11-12
+### Original Atoll 1.1.0 — 2026-11-12
 
 ### Characters
 - **15 characters** to choose from: Eyes, Cat, Ghost, Robot, Fish, Planet, Slime, Pulse, Bunny, Owl, Dino, Star, Cloud, **Claude** and **Claude Code**.
@@ -421,6 +430,6 @@ All notable changes to Atoll (formerly "Dynamic Island for Windows"). Русск
 - Исправлено: сброс города и входа в нейросети после перезагрузки, ложный «в канале» Discord, перевод русского на русский, пропадающее стекло.
 - **Безопасность:** мост Claude Code с секретным ключом и защитой от веб-страниц, ссылки только http/https, чат не может запускать программы.
 
-## 1.0.0
+### Original Atoll 1.0.0
 
 First public release: compact and expanded island, music with lyrics, weather, chat, timer, clipboard, notes, calendar, system page, screenshots with OCR / translation / QR, screen recording, file drop actions, Claude Code permission requests.
