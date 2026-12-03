@@ -318,8 +318,8 @@ public partial class MainWindow
         };
 
         var list = new StackPanel();
-        var scroll = new ScrollViewer { Content = list, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
-        body.Children.Add(new StackPanel { Children = { head, box, scroll } });
+        // The Organizer page grows downward with its task list; do not trap it in a nested scroll area.
+        body.Children.Add(new StackPanel { Children = { head, box, list } });
 
         void Refresh()
         {
