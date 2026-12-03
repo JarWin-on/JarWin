@@ -36,7 +36,7 @@ public partial class MainWindow
         {
             var order = _settings.OrganizerSectionOrder.Where(sections.ContainsKey).Distinct().ToList();
             order.AddRange(sections.Keys.Where(id => !order.Contains(id)));
-            return order;
+            return order.OrderBy(id => _settings.OrganizerPinnedSections.Contains(id) ? 0 : 1).ToList();
         }
 
         void MoveSection(string moving, string target)
