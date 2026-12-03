@@ -225,15 +225,24 @@ public partial class MainWindow
     private void MigrateRemovedWidgets()
     {
         string[] merged = ["todo", "reminders", "notes", "timer", "stopwatch"];
-        string[] removed = ["focus", "calc", "launcher", "clipboard", "actions"];
+        string[] removed = ["focus", "calc", "launcher", "clipboard", "actions", "countdown"];
+        string[] retired = merged.Concat(removed).ToArray();
         bool hadOrganizerContent = _settings.DesktopWidgets.Any(id => merged.Contains(id, StringComparer.OrdinalIgnoreCase));
         bool changed = false;
-        foreach (var id in merged.Concat(removed))
+        foreach (var id in retired)
             if (_settings.DesktopWidgets.Remove(id)) changed = true;
         if (hadOrganizerContent && !_settings.DesktopWidgets.Contains("organizer"))
         { _settings.DesktopWidgets.Add("organizer"); changed = true; }
-        foreach (var id in merged.Concat(removed))
-        { if (_settings.WidgetPlaces.Remove(id)) changed = true; if (_settings.WidgetThemeOf.Remove(id)) changed = true; }
+        foreach (var id in retired)
+        {
+            if (_settings.WidgetPlaces.Remove(id)) changed = true;
+            if (_settings.WidgetThemeOf.Remove(id)) changed = true;
+            if (_settings.WidgetSizeOf.Remove(id)) changed = true;
+            if (_settings.WidgetAccentOf.Remove(id)) changed = true;
+            if (_settings.WidgetGlassOf.Remove(id)) changed = true;
+            foreach (var layout in _settings.WidgetLayouts.Values)
+                if (layout.Remove(id)) changed = true;
+        }
         if (changed && !Settings.ReadOnly) _settings.Save();
     }
 
