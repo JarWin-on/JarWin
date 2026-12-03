@@ -143,6 +143,7 @@ public partial class MainWindow : Window
         Safely("shape", () => UpdateShape(false));
         Safely("home", InitHome);
         Safely("settings page", InitSettingsPage);
+        Safely("organizer page", () => Tab_Checked(TabOrganizer, new RoutedEventArgs()));
         Safely("buddy", InitBuddyReactions);
         Safely("updates", InitUpdates);
         Safely("control center", InitControlCenter);
@@ -179,9 +180,7 @@ public partial class MainWindow : Window
             {
                 var tab = args[i + 1] switch
                 {
-                    "music" => TabMusic, "weather" => TabWeather, "chat" => TabChat,
-                    "timer" => TabTimer, "clip" => TabClip, "notes" => TabNotes,
-                    "calendar" => TabCalendar, "system" => TabSystem, "widgets" => TabWidgets,
+                    "music" => TabMusic, "weather" => TabWeather, "clip" => TabClip, "system" => TabSystem,
                     "settings" => TabSettings, _ => TabOrganizer,
                 };
                 tab.IsChecked = true;
