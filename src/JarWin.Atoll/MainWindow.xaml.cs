@@ -99,7 +99,8 @@ public partial class MainWindow : Window
         SourceInitialized += (_, _) => OnSourceInitialized();
         Deactivated += (_, _) =>
         {
-            if (_mode == Mode.Expanded && !Island.IsMouseOver) _collapseDelay.Start();
+            // Another application became active: fold the island, but leave the selected page untouched.
+            if (_mode == Mode.Expanded) _collapseDelay.Start();
             if (_mode == Mode.Command) CloseCommandBar();
         };
         Loaded += async (_, _) => await OnLoadedAsync(args);
