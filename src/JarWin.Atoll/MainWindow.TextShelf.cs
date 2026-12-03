@@ -158,7 +158,6 @@ public partial class MainWindow
             Add(L.T("нижний"), TextTools.Lower);
             Add(L.T("Как в предложении"), TextTools.Sentence);
             Add(L.T("Транслит"), TextTools.Transliterate, L.T("Привет → Privet"));
-            Add(L.T("Чистый текст"), CaptureService.CleanText, L.T("Убрать лишние пробелы, невидимые символы и «умные» кавычки"));
             Add("JSON", TextTools.JsonPretty, L.T("Красиво отформатировать JSON"));
             Add("→ Base64", TextTools.Base64Encode);
             Add("Base64 →", TextTools.Base64Decode);

@@ -81,7 +81,6 @@ public partial class MainWindow
             case "music":   // start the demo song again just before the chorus, so the lyrics roll on cue
                 _demoMedia = _demoMedia! with { Position = TimeSpan.FromSeconds(58), PositionUpdatedAt = DateTimeOffset.Now, IsPlaying = true };
                 _demoIdle = false;
-                _settings.Karaoke = true;   // the lyrics roll right in the pill
                 UpdateMediaUi();
                 break;
             case "timer":

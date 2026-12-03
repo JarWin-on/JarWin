@@ -96,48 +96,44 @@ public partial class MainWindow
         // everything that wants the pill right now, most important first; the mouse wheel over the
         // pill switches between them (a Discord call and the music, a timer and a download…)
         var lives = new List<(string Id, string? Icon, string? Text, double Ring, Brush Brush)>();
-        if (!_recording.IsRecording)   // recording owns the pill (red dot + elapsed, see OnTick)
+        if (_gameMode && _stats.Last is { } gs)
         {
-            if (_gameMode && _stats.Last is { } gs)
-            {
-                if (_gameText == null || _tickCount % 4 == 0) _gameText = GameStatsText(gs);   // once a second: every change redraws the window over the game
-                lives.Add(("game", "\uE7FC", _gameText, -1, ringBrush));
-            }
-            if (_timer.Active)
-            {
-                var b = _timer.Kind == TimerKind.Pomodoro && !_timer.PomodoroWork ? (Brush)FindResource("AccentBlue") : ringBrush;
-                lives.Add(("timer", _timer.Kind == TimerKind.Stopwatch ? "\uE916" : _timer.Kind == TimerKind.Pomodoro ? "\uE7C1" : "\uE823",
-                           _timer.Display + (_timer.Running ? "" : L.T(" · пауза")), _timer.Progress, b));
-            }
-            if (FocusMode.IsOn)
-            {
-                var left = FocusMode.Until!.Value - DateTime.Now;
-                lives.Add(("focus", "\uE708", L.F("Не беспокоить · {0}:{1:00}", (int)left.TotalMinutes, left.Seconds), -1,
-                           new SolidColorBrush(Color.FromRgb(0x5E, 0x5C, 0xE6))));
-            }
-            if (_discordInCall && _settings.ShowDiscordCall && !DiscordBeside)
-                lives.Add(("discord", "\uE7F6",
-                           _audio.MicMuted == true ? L.T("Discord · микрофон выкл") : _discordSpeaking ? L.T("Discord · говорят") : L.T("Discord · в канале"),
-                           _discordSpeaking ? 1 : 0, new SolidColorBrush(Color.FromRgb(0x58, 0x65, 0xF2))));
-            if (_downloads.Current is { } d)
-                lives.Add(("download", "\uE896",
-                           L.F("{0} · {1}/с", Shorten(d.Name, 22), DownloadWatcher.FormatBytes(d.BytesPerSecond)) + (d.Count > 1 ? L.F(" · ещё {0}", d.Count - 1) : ""),
-                           (_tickCount % 8) / 8.0, (Brush)FindResource("AccentBlue")));
-            if (_settings.ShowProgress && _progress.Current is { } job)
-                lives.Add(("progress", job.App.Equals("explorer", StringComparison.OrdinalIgnoreCase) ? "\uE8C8" : "\uE895",
-                           $"{ProgressWatcher.Friendly(job.App)} · {job.Percent}%", Math.Max(0.02, job.Percent / 100.0), (Brush)FindResource("AccentBlue")));
-            if (_soonEvent is { } ev)
-            {
-                var mins = (int)Math.Ceiling((ev.Start - DateTime.Now).TotalMinutes);
-                lives.Add(("event", "\uE787", mins <= 0 ? L.F("Сейчас: {0}", Shorten(ev.Title, 26)) : L.F("{0} · через {1} мин", Shorten(ev.Title, 22), mins), -1, ringBrush));
-            }
-            if (_lastMedia?.IsPlaying == true)
-            {
-                string? karaoke = _settings.Karaoke && _currentLyrics?.Synced == true && LyricCur.Text is { Length: > 0 } line && line != "♪" ? line : null;   // the whole line: the island grows to fit it
-                lives.Add(("music", null, karaoke, -1, ringBrush));   // the cover, the equaliser and the eyes
-            }
+            if (_gameText == null || _tickCount % 4 == 0) _gameText = GameStatsText(gs);   // once a second: every change redraws the window over the game
+            lives.Add(("game", "\uE7FC", _gameText, -1, ringBrush));
         }
-        var pick = lives.FirstOrDefault(l => l.Id == _liveChoice);
+        if (_timer.Active)
+        {
+            var b = _timer.Kind == TimerKind.Pomodoro && !_timer.PomodoroWork ? (Brush)FindResource("AccentBlue") : ringBrush;
+            lives.Add(("timer", _timer.Kind == TimerKind.Stopwatch ? "\uE916" : _timer.Kind == TimerKind.Pomodoro ? "\uE7C1" : "\uE823",
+                       _timer.Display + (_timer.Running ? "" : L.T(" · пауза")), _timer.Progress, b));
+        }
+        if (FocusMode.IsOn)
+        {
+            var left = FocusMode.Until!.Value - DateTime.Now;
+            lives.Add(("focus", "\uE708", L.F("Не беспокоить · {0}:{1:00}", (int)left.TotalMinutes, left.Seconds), -1,
+                       new SolidColorBrush(Color.FromRgb(0x5E, 0x5C, 0xE6))));
+        }
+        if (_discordInCall && _settings.ShowDiscordCall && !DiscordBeside)
+            lives.Add(("discord", "\uE7F6",
+                       _audio.MicMuted == true ? L.T("Discord · микрофон выкл") : _discordSpeaking ? L.T("Discord · говорят") : L.T("Discord · в канале"),
+                       _discordSpeaking ? 1 : 0, new SolidColorBrush(Color.FromRgb(0x58, 0x65, 0xF2))));
+        if (_downloads.Current is { } d)
+            lives.Add(("download", "\uE896",
+                       L.F("{0} · {1}/с", Shorten(d.Name, 22), DownloadWatcher.FormatBytes(d.BytesPerSecond)) + (d.Count > 1 ? L.F(" · ещё {0}", d.Count - 1) : ""),
+                       (_tickCount % 8) / 8.0, (Brush)FindResource("AccentBlue")));
+        if (_settings.ShowProgress && _progress.Current is { } job)
+            lives.Add(("progress", job.App.Equals("explorer", StringComparison.OrdinalIgnoreCase) ? "\uE8C8" : "\uE895",
+                       $"{ProgressWatcher.Friendly(job.App)} · {job.Percent}%", Math.Max(0.02, job.Percent / 100.0), (Brush)FindResource("AccentBlue")));
+        if (_soonEvent is { } ev)
+        {
+            var mins = (int)Math.Ceiling((ev.Start - DateTime.Now).TotalMinutes);
+            lives.Add(("event", "\uE787", mins <= 0 ? L.F("Сейчас: {0}", Shorten(ev.Title, 26)) : L.F("{0} · через {1} мин", Shorten(ev.Title, 22), mins), -1, ringBrush));
+        }
+        if (_lastMedia?.IsPlaying == true)
+        {
+            lives.Add(("music", null, null, -1, ringBrush));   // the cover, the equaliser and the eyes
+        }
+
         if (pick.Id == null) { pick = lives.FirstOrDefault(); if (_liveChoice != null && lives.All(l => l.Id != _liveChoice)) _liveChoice = null; }
         _liveIds = lives.Select(l => l.Id).ToList();
         if (pick.Id != null) { icon = pick.Icon; text = pick.Text; ring = pick.Ring; ringBrush = pick.Brush; }
@@ -152,16 +148,7 @@ public partial class MainWindow
             LiveRing.Data = ring > 0 ? RingGeometry(22, 2.5, ring) : null;
             Eyes.Visibility = MiniArt.Visibility = Visibility.Collapsed;
         }
-        // karaoke has its own view (light running over the words, lines springing in); anything else is plain text
-        bool kara = pick.Id == "music" && text != null && _mode == Mode.Compact;
-        if (kara != (Karaoke.Visibility == Visibility.Visible))
-        {
-            Karaoke.Visibility = kara ? Visibility.Visible : Visibility.Collapsed;
-            CompactTime.Visibility = kara ? Visibility.Collapsed : Visibility.Visible;
-            if (!kara) MorphSprings(grow: true);   // back to the island's usual width spring
-        }
-        if (kara) Karaoke.Tint = _albumColor;
-        else if (text != null)
+        if (text != null)
         {
             CompactTime.Text = text;
             CompactTime.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "Fg");
