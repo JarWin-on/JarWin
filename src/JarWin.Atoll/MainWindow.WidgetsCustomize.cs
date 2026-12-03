@@ -27,8 +27,8 @@ public partial class MainWindow
         ? (k.Id.StartsWith("organizer-task:", StringComparison.Ordinal) ? "SM" : "ML")
         : k.Id switch
     {
-        "music" => "SML", "weather" => "SML", "clock" => "SL", "calendar" => "SM", "month" => "ML", "worldclock" => "ML",
-        "sun" => "SM", "photos" => "SML", "notes" => "SML", "todo" or "reminders" or "clipboard" or "launcher" or "top" => "ML",
+        "music" => "SML", "clock" => "SL", "calendar" => "SM", "month" => "ML", "worldclock" => "ML",
+        "photos" => "SML", "notes" => "SML", "todo" or "reminders" or "clipboard" or "launcher" or "top" => "ML",
         "calc" => "L", "system" => "SML", "breathe" => "SML",
         _ => "SM",
     };
@@ -554,18 +554,6 @@ public partial class MainWindow
                 }
                 return new StackPanel { Children = { new TextBlock { Text = L.T("Первые три видны на среднем виджете, до шести — на большом"), FontSize = 11.5, Foreground = new SolidColorBrush(Color.FromArgb(0xA8, 0xFF, 0xFF, 0xFF)), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8) }, wrap } };
             }
-            case "weather":
-            {
-                var chip = new Border
-                {
-                    CornerRadius = new CornerRadius(13), Padding = new Thickness(10, 4, 10, 5), Cursor = Cursors.Hand, HorizontalAlignment = HorizontalAlignment.Left,
-                    Background = _settings.WeatherAtmosphere ? Solid(0x0A, 0x84, 0xFF) : Solid(0xFF, 0xFF, 0xFF, 0x1E),
-                    Child = new TextBlock { Text = L.T("Живой фон по погоде"), FontSize = 12, Foreground = white },
-                    ToolTip = L.T("Едва заметная дымка, капли, снег или тёплый блик — по погоде за окном"),
-                };
-                chip.MouseLeftButtonUp += (_, e) => { e.Handled = true; _settings.WeatherAtmosphere = !_settings.WeatherAtmosphere; _settings.Save(); RebuildWidget("weather"); ShowWidgetEditor("weather"); };
-                return chip;
-            }
             case "photos":
             {
                 var dimText = new SolidColorBrush(Color.FromArgb(0xA8, 0xFF, 0xFF, 0xFF));
@@ -736,10 +724,10 @@ public partial class MainWindow
 
     private static readonly (string Name, string About, string[] Ids)[] WidgetSets =
     [
-        (L.T("Мой день"), L.T("Время, погода, месяц, организатор и музыка"), ["clock", "weather", "month", "organizer", "music"]),
+        (L.T("Мой день"), L.T("Время, месяц, организатор и музыка"), ["clock", "month", "organizer", "music"]),
         (L.T("Работа"), L.T("Календарь, организатор и громкость приложений"), ["calendar", "organizer", "volume"]),
         (L.T("Компьютер"), L.T("Нагрузка, память, сеть и процессы"), ["system", "cpu", "gpu", "ram", "net", "top"]),
-        (L.T("Спокойствие"), L.T("Фото, вода, дыхание, луна и солнце"), ["photos", "water", "breathe", "moon", "sun"]),
+        (L.T("Спокойствие"), L.T("Фото, вода, дыхание и луна"), ["photos", "water", "breathe", "moon"]),
     ];
 
     /// <summary>Puts a whole set on the desktop, neatly on the grid, one after another (nothing already there moves).</summary>

@@ -44,7 +44,6 @@ public partial class MainWindow
     ];
 
     private const string ThemeStoreUrl = "https://raw.githubusercontent.com/JarWin-on/JarWin.Atoll/master/src/JarWin.Atoll/themes/themes.json";
-    private static string PhotoPath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "DynamicIsland", "island-photo.jpg");
 
     // ---------------------------------------------------------------- gallery
 
@@ -53,7 +52,6 @@ public partial class MainWindow
         ThemeGallery.Children.Clear();
         foreach (var t in BuiltInThemes) ThemeGallery.Children.Add(ThemeCard(t, L.T(t.Name)));
         AddOwnThemeCards();
-        PhotoRemoveButton.Visibility = _settings.IslandPhoto ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private FrameworkElement ThemeCard(ThemePreset t, string name)
@@ -166,72 +164,4 @@ public partial class MainWindow
     private static bool IsHex(string s) =>
         System.Text.RegularExpressions.Regex.IsMatch(s, "^#[0-9A-Fa-f]{6}$");
 
-    // ---------------------------------------------------------------- your own photo
-
-    private void Photo_Click(object sender, RoutedEventArgs e)
-    {
-        var dlg = new Microsoft.Win32.OpenFileDialog
-        {
-            Title = L.T("Фото для острова"),
-            Filter = L.T("Изображения") + "|*.jpg;*.jpeg;*.png;*.bmp;*.webp;*.gif",
-        };
-        if (dlg.ShowDialog(this) != true) return;
-        try
-        {
-            // keep our own small copy: the original can move or be deleted
-            var src = new BitmapImage();
-            src.BeginInit();
-            src.CacheOption = BitmapCacheOption.OnLoad;
-            src.UriSource = new Uri(dlg.FileName);
-            src.DecodePixelWidth = 1400;
-            src.EndInit();
-            src.Freeze();
-            Directory.CreateDirectory(Path.GetDirectoryName(PhotoPath)!);
-            var enc = new JpegBitmapEncoder { QualityLevel = 90 };
-            enc.Frames.Add(BitmapFrame.Create(src));
-            using (var fs = File.Create(PhotoPath)) enc.Save(fs);
-            _settings.IslandPhoto = true;
-            _settings.Save();
-            ApplyPhoto();
-            BuildThemeGallery();
-            Kick(4);
-        }
-        catch (Exception ex)
-        {
-            ShowToast("", L.T("Не получилось открыть фото"), ex.Message);
-        }
-    }
-
-    private void PhotoRemove_Click(object sender, RoutedEventArgs e)
-    {
-        _settings.IslandPhoto = false;
-        _settings.Save();
-        try { File.Delete(PhotoPath); } catch { /* no photo file */ }
-        ApplyPhoto();
-        BuildThemeGallery();
-    }
-
-    /// <summary>Shows (or hides) the photo inside the island, under a tint that keeps the text readable.</summary>
-    private void ApplyPhoto()
-    {
-        BitmapImage? img = null;
-        if (_settings.IslandPhoto && File.Exists(PhotoPath))
-        {
-            try
-            {
-                img = new BitmapImage();
-                img.BeginInit();
-                img.CacheOption = BitmapCacheOption.OnLoad;
-                img.UriSource = new Uri(PhotoPath);
-                img.EndInit();
-                img.Freeze();
-            }
-            catch { img = null; }
-        }
-        PhotoImage.Source = img;
-        PhotoHost.Visibility = img != null ? Visibility.Visible : Visibility.Collapsed;
-        ApplyGlass();
-    }
-
-    private bool HasPhoto => PhotoHost.Visibility == Visibility.Visible;
 }

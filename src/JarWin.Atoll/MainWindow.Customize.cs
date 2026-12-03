@@ -332,7 +332,7 @@ public partial class MainWindow
         reset.Click += (_, _) => ResetPillSize();
         var buttons = new WrapPanel { Margin = new Thickness(0, 0, 0, 12) };
         buttons.Children.Add(size); buttons.Children.Add(reset);
-        var right = new List<(string, string)> { ("weather", L.T("Погода")) };
+        var right = new List<(string, string)>();
         if (BatteryPercent() >= 0) right.Add(("battery", L.T("Батарея")));
         right.Add(("none", L.T("Ничего")));
         host.Children.Add(Tile(L.T("ПИЛЮЛЯ"),
@@ -472,13 +472,12 @@ public partial class MainWindow
     {
         bool playing = _lastMedia?.IsPlaying == true;
         int battery = _settings.PillRight == "battery" ? (_demoMedia != null ? 87 : BatteryPercent()) : -1;
-        CompactWeather.Visibility = !playing && _settings.PillRight == "weather" ? Visibility.Visible : Visibility.Collapsed;
         if (battery < 0) { if (_pillBattery != null) _pillBattery.Visibility = Visibility.Collapsed; return; }
         if (_pillBattery == null)
         {
             _pillBattery = new TextBlock { FontSize = 13, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center };
             _pillBattery.SetResourceReference(TextBlock.ForegroundProperty, "Fg");
-            ((Panel)CompactWeather.Parent).Children.Add(_pillBattery);
+            ((Panel)EqBars.Parent).Children.Add(_pillBattery);
         }
         _pillBattery.Text = battery + "%";
         _pillBattery.Visibility = playing ? Visibility.Collapsed : Visibility.Visible;

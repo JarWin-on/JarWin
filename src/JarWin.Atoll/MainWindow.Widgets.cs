@@ -44,12 +44,10 @@ public partial class MainWindow
     private static readonly WidgetKind[] WidgetKinds =
     [
         new("music", L.T("Музыка"), L.T("Что играет, обложка и кнопки"), WidgetSize.Medium, GMain, ""),
-        new("weather", L.T("Погода"), L.T("Сейчас и на ближайшие часы"), WidgetSize.Medium, GMain, ""),
         new("clock", L.T("Часы"), L.T("Циферблат со стрелками"), WidgetSize.Small, GMain, ""),
         new("calendar", L.T("Календарь"), L.T("Сегодня и ближайшее событие"), WidgetSize.Small, GMain, ""),
         new("month", L.T("Месяц"), L.T("Весь месяц, дни с событиями отмечены"), WidgetSize.Medium, GMain, ""),
         new("worldclock", L.T("Мировое время"), L.T("Время в трёх городах"), WidgetSize.Medium, GMain, ""),
-        new("sun", L.T("Солнце"), L.T("Восход, закат и долгота дня"), WidgetSize.Small, GMain, ""),
         new("photos", L.T("Фото"), L.T("Ваши снимки из папки «Изображения», по очереди"), WidgetSize.Medium, GMain, ""),
 
         new("organizer", L.T("Организатор"), L.T("Заметки, таймер и секундомер в одном окне"), WidgetSize.Large, GDo, ""),
@@ -535,7 +533,6 @@ public partial class MainWindow
         {
             "clock" => DateTime.Now.ToString("HH:mm", Loc.Culture),
             "calendar" => DateTime.Now.Day.ToString(Loc.Culture),
-            "weather" => "18°",
             "music" => L.T("Сейчас играет"),
             "organizer" => L.T("Заметки · Таймер · Секундомер"),
             "system" => "CPU  ·  GPU  ·  RAM",
@@ -892,7 +889,6 @@ public partial class MainWindow
     private static (double W, double H) ExpandedSize(WidgetKind k) => k.Id switch
     {
         "music" => (380, 400),
-        "weather" => (400, 640),
         "calendar" or "month" => (380, 420),
         "organizer" => (560, 620),
         "system" or "top" => (400, 430),
@@ -1153,11 +1149,9 @@ public partial class MainWindow
             "worldclock" when _buildSize == WidgetSize.Large => WorldClockBig(body),
             "month" when _buildSize == WidgetSize.Large => MonthWidget(body, big: true),
             "music" => MusicWidget(body, wash),
-            "weather" => WeatherWidget(body, wash),
             "clock" => ClockWidget(body),
             "calendar" => CalendarWidget(body),
             "worldclock" => WorldClockWidget(body),
-            "sun" => SunWidget(body, wash),
             "organizer" => OrganizerWidget(body),
             "system" => SystemWidget(body),
             "net" => NetWidget(body),
@@ -1173,21 +1167,6 @@ public partial class MainWindow
     }
 
     // ------------------------------------------------------------------ the widgets
-
-    private WeatherData? _lastWeather;
-
-    /// <summary>A sky for the weather card, by the condition and the time of day.</summary>
-    private static Brush Sky(WeatherData? w)
-    {
-        (Color a, Color b) = w == null ? (Color.FromRgb(0x2E, 0x5E, 0xA8), Color.FromRgb(0x5E, 0x9C, 0xE0))
-            : !w.IsDay ? (Color.FromRgb(0x0B, 0x16, 0x34), Color.FromRgb(0x2A, 0x2F, 0x5C))
-            : w.Code >= 51 ? (Color.FromRgb(0x3E, 0x50, 0x66), Color.FromRgb(0x6E, 0x80, 0x96))     // rain, snow, storms
-            : w.Code >= 3 ? (Color.FromRgb(0x4A, 0x6A, 0x8E), Color.FromRgb(0x86, 0xA2, 0xC0))      // overcast, fog
-            : (Color.FromRgb(0x1E, 0x6F, 0xD9), Color.FromRgb(0x5C, 0xB4, 0xF5));                   // clear
-        var g = new LinearGradientBrush(a, b, 90) { Opacity = 0.92 };
-        g.Freeze();
-        return g;
-    }
 
     private Action CalendarWidget(Grid body)
     {
@@ -1248,47 +1227,6 @@ public partial class MainWindow
                 dn.Text = t.Hour is >= 6 and < 20 ? "" : "";
             }
         };
-    }
-
-    private Action SunWidget(Grid body, Border wash)
-    {
-        var cap = Caption("", L.T("Солнце"), Solid(0xFF, 0xD6, 0x0A));
-        var arc = new Canvas { Height = 46, Margin = new Thickness(0, 30, 0, 0), VerticalAlignment = VerticalAlignment.Top };
-        var path = new System.Windows.Shapes.Path { Stroke = Solid(0xFF, 0xFF, 0xFF, 0x60), StrokeThickness = 1.6, StrokeDashArray = [2, 2.5] };
-        var dot = new Ellipse { Width = 12, Height = 12, Fill = Solid(0xFF, 0xD6, 0x0A), Effect = new DropShadowEffect { Color = Color.FromRgb(0xFF, 0xD6, 0x0A), BlurRadius = 12, ShadowDepth = 0, Opacity = 0.9 } };
-        arc.Children.Add(path); arc.Children.Add(dot);
-        var rise = W("", 13, FontWeights.SemiBold); var set = W("", 13, FontWeights.SemiBold); set.HorizontalAlignment = HorizontalAlignment.Right;
-        var length = W("", 11, null, Dim);
-        var times = new Grid(); times.Children.Add(rise); times.Children.Add(set);
-        var s = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom }; s.Children.Add(times); s.Children.Add(length);
-        body.Children.Add(cap); body.Children.Add(arc); body.Children.Add(s);
-        wash.Background = new LinearGradientBrush(Color.FromArgb(0x50, 0xFF, 0x9F, 0x0A), Color.FromArgb(0x10, 0xFF, 0x5E, 0x3A), 90);
-        return () =>
-        {
-            var w = _lastWeather;
-            if (w == null || w.Sunrise == default) { rise.Text = "—"; set.Text = ""; return; }
-            rise.Text = "↑ " + w.Sunrise.ToString("HH:mm"); set.Text = w.Sunset.ToString("HH:mm") + " ↓";
-            var len = w.Sunset - w.Sunrise;
-            length.Text = L.F("День {0} ч {1} мин", (int)len.TotalHours, len.Minutes);
-            double width = arc.ActualWidth > 0 ? arc.ActualWidth : SmallSide - 32;
-            var g = new StreamGeometry();
-            using (var c = g.Open()) { c.BeginFigure(new Point(0, 44), false, false); c.BezierTo(new Point(width * 0.25, -12), new Point(width * 0.75, -12), new Point(width, 44), true, true); }
-            path.Data = g;
-            double f = Math.Clamp((DateTime.Now - w.Sunrise) / len, 0, 1);
-            double u = 1 - f;   // the point of the curve at f
-            double x = 3 * u * u * f * width * 0.25 + 3 * u * f * f * width * 0.75 + f * f * f * width;
-            double y = u * u * u * 44 + 3 * u * u * f * -12 + 3 * u * f * f * -12 + f * f * f * 44;
-            Canvas.SetLeft(dot, x - 6); Canvas.SetTop(dot, y - 6);
-            dot.Opacity = DateTime.Now > w.Sunrise && DateTime.Now < w.Sunset ? 1 : 0.35;
-        };
-    }
-
-    private bool _buildBig => _buildSize == WidgetSize.Large;
-
-    private static string Ago(DateTime at)
-    {
-        var d = DateTime.Now - at;
-        return d.TotalMinutes < 1 ? L.T("сейчас") : d.TotalHours < 1 ? L.F("{0} мин", (int)d.TotalMinutes) : d.TotalDays < 1 ? L.F("{0} ч", (int)d.TotalHours) : at.ToString("d MMM", Loc.Culture);
     }
 
     private Action NetWidget(Grid body)

@@ -168,7 +168,7 @@ public partial class MainWindow
         _pinnedOpen = true;
         var tabs = new (RadioButton Tab, string Name)[]
         {
-            (TabHome, "home"), (TabMusic, "music"), (TabWeather, "weather"), (TabTimer, "timer"),
+            (TabHome, "home"), (TabMusic, "music"), (TabTimer, "timer"),
             (TabClip, "clipboard"), (TabNotes, "notes"), (TabCalendar, "calendar"), (TabSystem, "system"), (TabSettings, "settings"),
         };
         foreach (var (tab, name) in tabs)
