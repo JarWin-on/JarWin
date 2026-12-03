@@ -129,7 +129,7 @@ public sealed class Settings
     /// <summary>Keep the island out of screenshots, recordings and screen sharing (Zoom, Discord, OBS).</summary>
     /// <remarks>
     /// null = automatic: hidden, except while NVIDIA's recorder (ShadowPlay / NVIDIA app overlay) runs — it refuses
-    /// to record the desktop when any window hides itself ("Atoll prevents desktop recording").
+    /// to record the desktop when any window hides itself ("JarWin prevents desktop recording").
     /// </remarks>
     public bool? CaptureHidden { get; set; }
     public bool ShowKeyboardLayout { get; set; } = true;
