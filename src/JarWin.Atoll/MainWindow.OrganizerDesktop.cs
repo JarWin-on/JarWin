@@ -159,12 +159,16 @@ public partial class MainWindow
         if (id == OrganizerTimerWidgetId)
         {
             title.Text = L.T("Таймер");
-            return OrganizerTimerWidget(body);
+            var timerContent = new Grid();
+            root.Children.Add(timerContent);
+            return OrganizerTimerWidget(timerContent);
         }
         if (id == OrganizerStopwatchWidgetId)
         {
             title.Text = L.T("Секундомер");
-            return StopwatchWidget(body, big: true);
+            var stopwatchContent = new Grid();
+            root.Children.Add(stopwatchContent);
+            return StopwatchWidget(stopwatchContent, big: true);
         }
         return () => { };
     }
