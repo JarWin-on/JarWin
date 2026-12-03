@@ -373,6 +373,47 @@ public sealed class Settings
             s.LiquidWaves = false;
             s.Version = CurrentVersion;
         }
+
+        // Remove persisted state belonging to features no longer shipped by JarWin.
+        bool cleaned = false;
+        bool RemovedWidget(string id) => id == "weather" || id == "sun" || id.StartsWith("weather_", StringComparison.Ordinal);
+        void CleanKeys<T>(Dictionary<string, T> values)
+        {
+            foreach (var key in values.Keys.Where(RemovedWidget).ToList())
+                if (values.Remove(key)) cleaned = true;
+        }
+
+        if (s.PillRight == "weather") { s.PillRight = "none"; cleaned = true; }
+        cleaned |= s.TabOrder.Remove("TabWeather");
+        cleaned |= s.HiddenTabs.Remove("TabWeather");
+        cleaned |= s.DesktopWidgets.RemoveAll(RemovedWidget) > 0;
+        CleanKeys(s.WidgetPlaces);
+        CleanKeys(s.WidgetThemeOf);
+        CleanKeys(s.WidgetSizeOf);
+        CleanKeys(s.WidgetAccentOf);
+        CleanKeys(s.WidgetGlassOf);
+        foreach (var layout in s.WidgetLayouts.Values) CleanKeys(layout);
+
+        if (existed)
+        {
+            try
+            {
+                var old = JsonNode.Parse(File.ReadAllText(FilePath)) as JsonObject;
+                foreach (var key in new[] { "City", "IslandPhoto", "WeatherAtmosphere", "CommandHotkey" })
+                    if (old?.Remove(key) == true) cleaned = true;
+            }
+            catch { /* a malformed legacy file was already handled above */ }
+        }
+
+        var dataDir = Path.GetDirectoryName(FilePath);
+        if (!string.IsNullOrEmpty(dataDir))
+        {
+            foreach (var name in new[] { "weather.json", "island-photo.jpg" })
+                try { File.Delete(Path.Combine(dataDir, name)); }
+                catch (Exception ex) { Log.Write("settings: legacy cleanup " + name + ": " + ex.GetType().Name); }
+        }
+        if (cleaned) s.Save();
+
         return s;
     }
 

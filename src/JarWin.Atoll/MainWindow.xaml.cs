@@ -1674,7 +1674,7 @@ public partial class MainWindow : Window
                     double hillY = toDip.Transform(new Point(0, screen.Top + screen.Height * 0.68)).Y - SmallSide * 0.5;
                     _settings.WidgetPlaces["clock"] = [x0 + c0 * Step, hillY];
                     _settings.WidgetPlaces["todo"] = [x0 + (c0 + 1) * Step, hillY];
-                    var ids = new List<string> { "clock", "todo" }
+                    var ids = new List<string> { "clock", "todo" };
                     if (gridMode)
                     {
                         // a home screen: two small, two medium, one large, on the grid of the variant
@@ -2258,7 +2258,7 @@ public partial class MainWindow : Window
                     await Task.Delay(800);
                     foreach (var id in new[] { "todo", "calendar", "clock" }) if (_widgets.TryGetValue(id, out var cw2)) { Live(cw2); cw2.ApplyTheme(WidgetThemeOf(id), GlassOf(id)); cw2.Card.Apply(WidgetThemeOf(id), Views.GlassKind.Live, GlassOf(id)); GlassShot(cw2, "custom-" + id); }
                     // the editor beside a widget
-                    ShowWidgetEditor("clock")
+                    ShowWidgetEditor("clock");
                     await Task.Delay(900);
                     if (_widgetEditor?.Content is FrameworkElement ed)
                     {
