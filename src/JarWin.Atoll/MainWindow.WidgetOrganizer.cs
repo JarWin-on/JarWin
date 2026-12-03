@@ -164,24 +164,27 @@ public partial class MainWindow
         var display = W("05:00", 22, FontWeights.Light, null, big: true);
         display.TextAlignment = TextAlignment.Center;
         var face = new Grid { Width = 132, Height = 132, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 2, 0, 10) };
-        face.Children.Add(new System.Windows.Shapes.Ellipse
+        var track = new System.Windows.Shapes.Ellipse
         {
-            Stroke = (Brush)FindResource("TrackBg"),
             StrokeThickness = 7,
             Margin = new Thickness(5)
-        });
+        };
+        track.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, "WTrack");
+        face.Children.Add(track);
         var ring = new System.Windows.Shapes.Path
         {
-            Stroke = accent,
             StrokeThickness = 7,
             Data = _timer.Progress > 0 ? RingGeometry(132, 7, _timer.Progress) : null,
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center
         };
+        ring.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, "WFg");
         face.Children.Add(ring);
+        display.SetResourceReference(TextBlock.ForegroundProperty, "WFg");
         face.Children.Add(display);
 
         var status = W(L.T("Готов к запуску"), 11, FontWeights.Medium, Dim);
+        status.SetResourceReference(TextBlock.ForegroundProperty, "WDim");
         status.TextAlignment = TextAlignment.Center;
         var (minutesBox, minutes) = Field(L.T("Минуты"));
         var (secondsBox, seconds) = Field(L.T("Секунды"));
