@@ -106,7 +106,12 @@ public partial class MainWindow
         string lastKey = "";
         void Refresh()
         {
-            var events = _calendar.Upcoming(30);
+            var events = _calendar.Upcoming(30).Where(e => !e.IsReminder)
+                .Concat(_settings.Reminders
+                    .Where(r => r.When > DateTime.Now.AddMinutes(-30))
+                    .Select(r => new CalendarService.Event(r.Title, r.When, false, true)))
+                .OrderBy(e => e.Start)
+                .ToList();
             var key = string.Join("|", events.Select(e => e.Title + e.Start.Ticks + e.IsReminder));
             if (key == lastKey) return;
             lastKey = key;
