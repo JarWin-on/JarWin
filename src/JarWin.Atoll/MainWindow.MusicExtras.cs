@@ -7,7 +7,7 @@ namespace DynamicIsland;
 
 /// <summary>
 /// Music page extras: a wave that moves with the sound, repeat (for players that allow it through
-/// Windows media controls) and a heart that keeps the tracks you like in Atoll's own favourites.
+/// Windows media controls) and a heart that keeps the tracks you like in JarWin's own favourites.
 /// </summary>
 public partial class MainWindow
 {
@@ -47,7 +47,7 @@ public partial class MainWindow
         bool hasTrack = m != null && (m.Title.Length > 0 || m.Artist.Length > 0);
 
         // players that let Windows change repeat (most browsers, AIMP…) get it directly; for the rest
-        // (Spotify, Yandex Music…) Atoll repeats the track itself
+        // (Spotify, Yandex Music…) JarWin repeats the track itself
         bool native = _demoMedia == null && _media.CanRepeat;
         var repeat = _demoMedia != null ? Windows.Media.MediaPlaybackAutoRepeatMode.List
                    : native ? _media.Repeat
@@ -71,7 +71,7 @@ public partial class MainWindow
 
     private static string LikeKey(MediaSnapshot m) => m.Artist.Length > 0 ? $"{m.Artist} — {m.Title}" : m.Title;
 
-    // ---------------------------------------------------------------- Atoll's own "repeat this track"
+    // ---------------------------------------------------------------- JarWin's own "repeat this track"
 
     private string? _ownRepeatKey;           // the track being repeated, when the player can't do it itself
     private DateTime _ownRepeatActionAt;
