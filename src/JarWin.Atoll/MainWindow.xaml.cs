@@ -3255,7 +3255,6 @@ public partial class MainWindow : Window
                 case 1: ToggleHidden(); break;
                 case 2: ToggleTheme(); break;
                 case 3: _ = RunAction("region"); break;
-                case 4: _ = RunAction("record"); break;
                 case 5 or 6: ToggleCommandBar(); break;
                 case 7: ToggleOpenFromKeyboard(); break;
             }

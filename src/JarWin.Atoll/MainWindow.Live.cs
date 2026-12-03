@@ -134,6 +134,7 @@ public partial class MainWindow
             lives.Add(("music", null, null, -1, ringBrush));   // the cover, the equaliser and the eyes
         }
 
+        var pick = lives.FirstOrDefault(l => l.Id == _liveChoice);
         if (pick.Id == null) { pick = lives.FirstOrDefault(); if (_liveChoice != null && lives.All(l => l.Id != _liveChoice)) _liveChoice = null; }
         _liveIds = lives.Select(l => l.Id).ToList();
         if (pick.Id != null) { icon = pick.Icon; text = pick.Text; ring = pick.Ring; ringBrush = pick.Brush; }
