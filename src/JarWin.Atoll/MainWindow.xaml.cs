@@ -635,7 +635,7 @@ public partial class MainWindow : Window
                         Settings.ReadOnly = true;
                         _settings.IdleOpacity = 50; _settings.ExpandOnHover = false; ApplyLook();
                         await Task.Delay(3500);
-                        Log.Write($"looktest: idle transparency 50%: dimmed={_idleDim}, island opacity={Island.Opacity:0.00}, hover delay timer={_expandDelay.Interval.TotalMilliseconds:0} ms");
+                        Log.Write($"looktest: idle transparency 50%: dimmed={_idleDim}, island opacity={Island.Opacity:0.00}");
                         _settings.IdleOpacity = 100; ApplyLook();
                         await Task.Delay(1500);
                         Log.Write($"looktest: idle transparency off: dimmed={_idleDim}, island opacity={Island.Opacity:0.00}");
@@ -3766,7 +3766,6 @@ public partial class MainWindow : Window
     private void Island_MouseLeave(object sender, MouseEventArgs e)
     {
         Release();
-        _expandDelay.Stop();
         if (!_dragging) Unsquish(0);
         if (_mode is Mode.Expanded && !CursorOnIsland()) _collapseDelay.Start();
         if (_mode is Mode.Drop && _dropped.Length > 0) _collapseDelay.Start();

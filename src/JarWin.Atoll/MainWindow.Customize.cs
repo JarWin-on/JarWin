@@ -410,7 +410,6 @@ public partial class MainWindow
     {
         IslandShadowPath.Visibility = _settings.ShowShadow ? Visibility.Visible : Visibility.Hidden;
         MenuButton.Visibility = _settings.MenuButton ? Visibility.Visible : Visibility.Collapsed;
-        _expandDelay.Interval = TimeSpan.FromMilliseconds(Math.Clamp(_settings.HoverDelay, 0, 800) + 1);
         var font = new FontFamily((_settings.Font.Length > 0 ? _settings.Font + ", " : "") + "Segoe UI Variable Text, Segoe UI");
         if (!Equals(FontFamily.Source, font.Source))
         {

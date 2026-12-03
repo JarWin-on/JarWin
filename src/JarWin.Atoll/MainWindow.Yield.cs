@@ -65,7 +65,6 @@ public partial class MainWindow
 
     private void StartYield()
     {
-        _expandDelay.Stop();
         Release();
         Unsquish(0);
         ClickThrough(true);
