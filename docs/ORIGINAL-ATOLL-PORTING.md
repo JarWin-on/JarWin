@@ -22,14 +22,14 @@
 
 Для всех 170 выбранных файлов SHA целевых blob совпадает с исходным SHA, кроме проектного файла, который намеренно адаптирован. Таким образом, исходники XAML/C# и ресурсы не пересоздавались и не переписывались.
 
-### Единственная адаптация проектной идентичности
+### Адаптация проектной идентичности
 
-`DynamicIsland.csproj` перенесён как `JarWin.Atoll.csproj`. Изменены только:
-- `AssemblyName`: `JarWin.Atoll`;
-- `Product`: `JarWin.Atoll`;
-- `AssemblyTitle`: `JarWin.Atoll`.
+`DynamicIsland.csproj` перенесён как `JarWin.Atoll.csproj`. Для приложения установлены:
+- `AssemblyName`: `JarWin`;
+- `Product`: `JarWin`;
+- `AssemblyTitle`: `JarWin`.
 
-Исходный `RootNamespace` (`DynamicIsland`) сохранён, поскольку XAML, code-behind и типы оригинала связаны этим namespace. Оригинальный target framework, x64, NuGet dependencies и остальные параметры проекта сохранены.
+`RootNamespace` (`DynamicIsland`) сохранён, поскольку XAML, code-behind и типы оригинала связаны этим namespace. Версия приложения установлена в `1.0.0`. Updater переведён с `Fuwni/dynamic-island-windows` на `JarWin-on/JarWin.Atoll`; если релизы JarWin ещё не опубликованы, приложение не показывает ложное обновление.
 
 ## Что намеренно не переносилось
 
