@@ -18,7 +18,6 @@ public partial class MainWindow
 
         var sections = new (string Id, string Title, Func<Grid, Action> Build, double Height)[]
         {
-            ("tasks", L.T("Задачи"), page => TodoWidget(page, compact: false), 120),
             ("notes", L.T("Заметки"), page =>
             {
                 var previous = _buildSize;

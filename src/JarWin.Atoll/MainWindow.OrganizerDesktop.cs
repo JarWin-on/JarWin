@@ -10,13 +10,11 @@ namespace DynamicIsland;
 
 public partial class MainWindow
 {
-    private static string OrganizerTaskWidgetId(Guid id) => "organizer-task:" + id.ToString("N");
     private static string OrganizerNoteWidgetId(Guid id) => "organizer-note:" + id.ToString("N");
     private const string OrganizerTimerWidgetId = "organizer-timer";
     private const string OrganizerStopwatchWidgetId = "organizer-stopwatch";
 
     private static bool IsOrganizerDesktopItem(string id) =>
-        id.StartsWith("organizer-task:", StringComparison.Ordinal) ||
         id.StartsWith("organizer-note:", StringComparison.Ordinal) ||
         id == OrganizerTimerWidgetId || id == OrganizerStopwatchWidgetId;
 
@@ -41,12 +39,6 @@ public partial class MainWindow
 
     private WidgetKind? OrganizerDesktopWidgetKind(string id)
     {
-        if (id.StartsWith("organizer-task:", StringComparison.Ordinal) &&
-            Guid.TryParseExact(id["organizer-task:".Length..], "N", out var taskId))
-        {
-            var task = _settings.WidgetTodos.FirstOrDefault(x => x.Id == taskId);
-            return task == null ? null : new WidgetKind(id, task.Text, L.T("Задача"), WidgetSize.Medium, GDo, "", Expands: false);
-        }
         if (id.StartsWith("organizer-note:", StringComparison.Ordinal) &&
             Guid.TryParseExact(id["organizer-note:".Length..], "N", out var noteId))
         {
@@ -73,26 +65,6 @@ public partial class MainWindow
         DockPanel.SetDock(unpin, Dock.Right);
         header.Children.Add(unpin);
         root.Children.Add(header);
-
-        if (id.StartsWith("organizer-task:", StringComparison.Ordinal) &&
-            Guid.TryParseExact(id["organizer-task:".Length..], "N", out var taskId))
-        {
-            var task = _settings.WidgetTodos.FirstOrDefault(x => x.Id == taskId);
-            if (task == null) return () => RemoveWidget(id, undo: false);
-            title.Text = L.T("Задача");
-            var text = W(task.Text, 17, FontWeights.SemiBold);
-            text.TextWrapping = TextWrapping.Wrap;
-            text.Margin = new Thickness(0, 4, 0, 14);
-            root.Children.Add(text);
-            root.Children.Add(Pill(L.T("Выполнено"), () =>
-            {
-                _settings.WidgetTodos.Remove(task);
-                _settings.Save();
-                RemoveWidget(id, undo: false);
-                TickWidgets();
-            }, Acc(0x30, 0xD1, 0x58), 120, 32));
-            return () => { if (!_settings.WidgetTodos.Contains(task)) RemoveWidget(id, undo: false); };
-        }
 
         if (id.StartsWith("organizer-note:", StringComparison.Ordinal) &&
             Guid.TryParseExact(id["organizer-note:".Length..], "N", out var noteId))

@@ -7,13 +7,6 @@ using System.Text.Json.Serialization;
 
 namespace DynamicIsland.Services;
 
-public sealed class WidgetTodo
-{
-    public Guid Id { get; set; } = Guid.NewGuid();
-    public string Text { get; set; } = "";
-    public bool Done { get; set; }
-}
-
 public sealed class Reminder
 {
     public string Title { get; set; } = "";
@@ -320,7 +313,6 @@ public sealed class Settings
     public Dictionary<string, string> WidgetThemeOf { get; set; } = [];
     public bool WidgetLiveGlass { get; set; } = true;
     public bool WidgetsHidden { get; set; }
-    public List<WidgetTodo> WidgetTodos { get; set; } = [];
     public string WaterDay { get; set; } = "";
     public int WaterCount { get; set; }
     public int WaterGoal { get; set; } = 8;
