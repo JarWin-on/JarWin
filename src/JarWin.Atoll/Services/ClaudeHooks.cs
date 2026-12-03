@@ -25,11 +25,11 @@ public static class ClaudeHooks
     internal static string ScriptPath => Path.Combine(Path.GetDirectoryName(ClaudeBridge.TokenPath)!, Marker);
 
     /// <summary>
-    /// The hooks run Atoll itself (DynamicIsland.exe --hook): no hidden PowerShell, which antivirus programs
+    /// The hooks run JarWin itself (JarWin.exe --hook): no hidden PowerShell, which antivirus programs
     /// complained about, and about 0.3 s instead of 1.6 s per event. The Store version keeps the script: its exe in
     /// WindowsApps can't be started from outside the package.
     /// </summary>
-    private static bool UseExe => !AppPackage.IsPackaged && Environment.ProcessPath is { } p && p.EndsWith("DynamicIsland.exe", StringComparison.OrdinalIgnoreCase);
+    private static bool UseExe => !AppPackage.IsPackaged && Environment.ProcessPath is { } p && p.EndsWith("JarWin.exe", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>The command a hook for this event runs.</summary>
     internal static string HookCommand(string evt, bool codex = false) => UseExe
@@ -38,7 +38,7 @@ public static class ClaudeHooks
 
     /// <summary>One of the island's hook entries: the script (up to 2.0.0) or the exe.</summary>
     internal static bool IsOurs(string? text) => text != null &&
-        (text.Contains(Marker, StringComparison.OrdinalIgnoreCase) || text.Contains("DynamicIsland.exe", StringComparison.OrdinalIgnoreCase) && text.Contains("--hook", StringComparison.Ordinal));
+        (text.Contains(Marker, StringComparison.OrdinalIgnoreCase) || (text.Contains("JarWin.exe", StringComparison.OrdinalIgnoreCase) || text.Contains("DynamicIsland.exe", StringComparison.OrdinalIgnoreCase)) && text.Contains("--hook", StringComparison.Ordinal));
 
     public static bool IsInstalled
     {
@@ -61,7 +61,7 @@ public static class ClaudeHooks
                 Directory.CreateDirectory(Path.GetDirectoryName(ScriptPath)!);
                 File.Copy(Path.Combine(AppContext.BaseDirectory, "Assets", Marker), ScriptPath, overwrite: true);
             }
-            // hooks that run the script (up to 2.0.0) or another copy of Atoll: point them at this one; hooks set up
+            // hooks that run the script (up to 2.0.0) or another copy of JarWin: point them at this one; hooks set up
             // before 2.0 have no PostToolUse, so the island can't show Claude's plan: add it
             if (claude && (InstalledCommand("Stop") != HookCommand("Stop") || !HasPlanHook())) { Install(); Log.Write("claude hooks: now " + HookCommand("<event>")); }
             if (codex && CodexHooks.InstalledCommand() != HookCommand("Stop", codex: true)) { CodexHooks.Install(); Log.Write("codex hooks: now " + HookCommand("<event>", codex: true)); }
