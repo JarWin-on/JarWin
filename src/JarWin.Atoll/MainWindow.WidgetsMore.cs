@@ -15,7 +15,7 @@ using DynamicIsland.Services;
 
 namespace DynamicIsland;
 
-/// <summary>The interactive widgets: calculator, stopwatch, water, to-do list, countdown, volume, apps, photos, moon, month, processes, breathing.</summary>
+/// <summary>Interactive widget implementations, including tasks, stopwatch, app volume, photos, moon, month and breathing.</summary>
 public partial class MainWindow
 {
     // ------------------------------------------------------------------ small parts
@@ -373,7 +373,7 @@ public partial class MainWindow
     private static readonly List<WidgetTodo> DemoTodos =
     [
         new() { Text = L.T("Отправить отчёт") }, new() { Text = L.T("Купить подарок") },
-        new() { Text = L.T("Записаться к врачу"), Done = true }, new() { Text = L.T("Полить цветы") },
+        new() { Text = L.T("Полить цветы") },
     ];
 
     private List<WidgetTodo> Todos => Settings.ReadOnly && _settings.WidgetTodos.Count == 0 ? DemoTodos : _settings.WidgetTodos;
