@@ -397,6 +397,7 @@
  "Нажмите, чтобы скачать": "Click to download",
  "Нет связи с GitHub": "Can't reach GitHub",
  "Релизы JarWin пока не опубликованы": "JarWin releases have not been published yet",
+ "Проверка обновлений ещё не выполнялась": "Update check has not run yet",
  "Установлена последняя версия · {0}": "You're up to date · {0}",
  "Доступна версия {0} (у вас {1})": "Version {0} is available (you have {1})",
  "Обновить до {0}": "Update to {0}",
