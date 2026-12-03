@@ -30,7 +30,10 @@ public partial class MainWindow
     /// <summary>~30 times a second, from the gaze loop.</summary>
     private void UpdateYield(Native.POINT cursor)
     {
-        if (!_settings.YieldToCursor || _mode != Mode.Compact || _dragging || _hidden || _fullscreenHidden || !Island.IsVisible)
+        // Keep the island interactive over full-screen apps and games. The old "game" branch
+        // deliberately left it click-through for as long as the cursor stayed on the pill.
+        if (!_settings.YieldToCursor || _mode != Mode.Compact || _dragging || _hidden ||
+            _fullscreenHidden || _fullscreenFront || _gameMode || !Island.IsVisible)
         {
             if (_yield.Reset()) StopYield(reopen: false);
             return;
