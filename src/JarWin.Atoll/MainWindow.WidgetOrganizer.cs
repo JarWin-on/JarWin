@@ -26,26 +26,26 @@ public partial class MainWindow
         var toolsTitle = new TextBlock
         {
             Text = L.T("Инструменты"),
-            FontSize = 12.5,
-            FontWeight = FontWeights.SemiBold,
-            Margin = new Thickness(0, 0, 0, 10)
+            Style = (Style)FindResource("Caption"),
+            Margin = new Thickness(0, 0, 0, 8)
         };
-        toolsTitle.SetResourceReference(TextBlock.ForegroundProperty, "Fg2");
         toolsStack.Children.Add(toolsTitle);
-        var tools = new WrapPanel();
-        foreach (var (id, label) in new[]
+        var tools = new WrapPanel { Margin = new Thickness(-4, -2, -4, -4) };
+        foreach (var (id, label, glyph, tint) in new[]
         {
-            ("region", L.T("Вырезать область")),
-            ("ocr", L.T("Текст с картинки")),
-            ("qr", L.T("QR-код"))
+            ("region", L.T("Вырезать область"), "\\uE7A7", Acc(0xFF, 0x9F, 0x0A)),
+            ("ocr", L.T("Текст с картинки"), "\\uE8A5", Acc(0xFF, 0x9F, 0x0A)),
+            ("qr", L.T("QR-код"), "\\uE8A9", Acc(0xFF, 0x9F, 0x0A))
         })
         {
             var button = new Button
             {
-                Style = (Style)FindResource("GhostPill"),
+                Style = (Style)FindResource("WideAction"),
+                Tag = glyph,
+                Background = tint,
                 Content = label,
-                Padding = new Thickness(12, 7, 12, 7),
-                Margin = new Thickness(0, 0, 8, 8)
+                Width = 174,
+                Margin = new Thickness(4)
             };
             button.Click += async (_, _) => await RunAction(id);
             tools.Children.Add(button);
@@ -75,11 +75,10 @@ public partial class MainWindow
             var heading = new TextBlock
             {
                 Text = section.Title,
-                FontSize = 12.5,
-                FontWeight = FontWeights.SemiBold,
-                Margin = new Thickness(0, 0, 0, 10)
+                Style = (Style)FindResource("Caption"),
+                Margin = new Thickness(0, 0, 0, 10),
+                VerticalAlignment = VerticalAlignment.Center
             };
-            heading.SetResourceReference(TextBlock.ForegroundProperty, "Fg2");
             inner.Children.Add(heading);
             inner.Children.Add(content);
             var panel = new Border
