@@ -296,6 +296,21 @@ public partial class MainWindow
 
     private void EditWidgets(bool on, bool gallery = false)
     {
+        try { EditWidgetsCore(on, gallery); }
+        catch (Exception ex)
+        {
+            Log.Write("widget editor transition failed: " + ex);
+            _widgetsEditing = false;
+            foreach (var widget in _widgets.Values) widget.EditMode = false;
+            try { ShowGridOverlay(false); } catch (Exception cleanup) { Log.Write("widget editor overlay cleanup: " + cleanup.Message); }
+            var bar = _widgetBar; _widgetBar = null; _galleryUpdaters.Clear();
+            try { bar?.Close(); } catch (Exception cleanup) { Log.Write("widget editor gallery cleanup: " + cleanup.Message); }
+            ShowToast("", L.T("Не удалось открыть редактор виджетов"), ex.Message, ms: 7000);
+        }
+    }
+
+    private void EditWidgetsCore(bool on, bool gallery)
+    {
         if (on && _widgetsEditing) { if (gallery && _widgetBar == null) ShowWidgetGallery(true); return; }
         foreach (var id in _openWidgets.Keys.ToList()) CollapseWidget(id);
         if (on && _settings.WidgetsHidden) SetWidgetsHidden(false);
@@ -418,12 +433,20 @@ public partial class MainWindow
             Width = panelW, Height = _widgetBarRect.Height, Top = _widgetBarRect.Top,
             Left = slideIn ? _widgetBarRect.Left + (onLeft ? -90 : 90) : _widgetBarRect.Left,
         };
-        win.SourceInitialized += (_, _) => FollowGlassPanel(win);
+        win.SourceInitialized += (_, _) =>
+        {
+            try { FollowGlassPanel(win); }
+            catch (Exception ex) { Log.Write("widget gallery glass init: " + ex); }
+        };
         win.Loaded += (_, _) =>
         {
             if (!slideIn) return;
-            new WindowSpring(win) { Stiffness = 300, Damping = 27 }.To(_widgetBarRect);
-            sheet.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(260)));
+            try
+            {
+                new WindowSpring(win) { Stiffness = 300, Damping = 27 }.To(_widgetBarRect);
+                sheet.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(260)));
+            }
+            catch (Exception ex) { Log.Write("widget gallery entrance: " + ex); }
         };
         win.PreviewKeyDown += (_, e) => { if (e.Key == Key.Escape) CloseWidgetGallery(); };
         win.Closed += (_, _) => { if (ReferenceEquals(_widgetBar, win)) { _widgetBar = null; _galleryUpdaters.Clear(); } };
