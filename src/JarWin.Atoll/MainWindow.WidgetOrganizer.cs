@@ -12,7 +12,7 @@ public partial class MainWindow
     /// <summary>One continuous Organizer page; it grows with its content like the original Atoll pages.</summary>
     private Action OrganizerWidget(Grid body)
     {
-        bool pageMode = Window.GetWindow(body) is not DesktopWidgetWindow;
+        bool pageMode = ReferenceEquals(body, OrganizerPage);
         var stack = new StackPanel();
         body.Children.Add(stack);
 
