@@ -52,19 +52,9 @@ public partial class MainWindow
         new("sun", L.T("Солнце"), L.T("Восход, закат и долгота дня"), WidgetSize.Small, GMain, ""),
         new("photos", L.T("Фото"), L.T("Ваши снимки из папки «Изображения», по очереди"), WidgetSize.Medium, GMain, ""),
 
-        new("todo", L.T("Список дел"), L.T("Отмечайте сделанное, добавляйте новое"), WidgetSize.Medium, GDo, ""),
-        new("reminders", L.T("Напоминания"), L.T("Что впереди сегодня и завтра"), WidgetSize.Medium, GDo, ""),
-        new("notes", L.T("Заметки"), L.T("Последние заметки, новая — прямо с рабочего стола"), WidgetSize.Medium, GDo, ""),
-        new("countdown", L.T("Обратный отсчёт"), L.T("Сколько дней осталось до важной даты"), WidgetSize.Small, GDo, ""),
-        new("timer", L.T("Таймер"), L.T("Запуск в один клик: 5, 10, 25 минут"), WidgetSize.Small, GDo, ""),
-        new("stopwatch", L.T("Секундомер"), L.T("С кругами, точный до десятых"), WidgetSize.Small, GDo, ""),
-        new("focus", L.T("Не беспокоить"), L.T("Тишина на 30 минут, 1 или 2 часа"), WidgetSize.Small, GDo, ""),
+        new("organizer", L.T("Организатор"), L.T("Задачи, напоминания, заметки и инструменты времени"), WidgetSize.Large, GDo, ""),
 
-        new("calc", L.T("Калькулятор"), L.T("Настоящий калькулятор прямо на столе"), WidgetSize.Large, GTools, "", Expands: false),
-        new("volume", L.T("Громкость"), L.T("Ведите по карточке вверх и вниз"), WidgetSize.Small, GTools, "", Expands: false),
-        new("launcher", L.T("Приложения"), L.T("Ваши приложения из дока острова"), WidgetSize.Medium, GTools, ""),
-        new("clipboard", L.T("Буфер обмена"), L.T("Последнее скопированное — клик копирует снова"), WidgetSize.Medium, GTools, ""),
-        new("actions", L.T("Быстрые действия"), L.T("Скриншот, запись, текст с экрана, пипетка"), WidgetSize.Small, GTools, ""),
+        new("volume", L.T("Громкость приложений"), L.T("Отдельная громкость каждого запущенного приложения"), WidgetSize.Large, GTools, "", Expands: false),
 
         new("system", L.T("Система"), L.T("Процессор, видеокарта и память кольцами"), WidgetSize.Medium, GPc, ""),
         new("top", L.T("Процессы"), L.T("Кто занимает больше всего памяти"), WidgetSize.Medium, GPc, ""),
@@ -232,10 +222,26 @@ public partial class MainWindow
     private WidgetTheme WidgetThemeOf(string id) =>
         WidgetThemes.Get(_settings.WidgetThemeOf.TryGetValue(id, out var t) ? t : _settings.WidgetTheme);
 
+    private void MigrateRemovedWidgets()
+    {
+        string[] merged = ["todo", "reminders", "notes", "countdown", "timer", "stopwatch"];
+        string[] removed = ["focus", "calc", "launcher", "clipboard", "actions"];
+        bool hadOrganizerContent = _settings.DesktopWidgets.Any(id => merged.Contains(id, StringComparer.OrdinalIgnoreCase));
+        bool changed = false;
+        foreach (var id in merged.Concat(removed))
+            if (_settings.DesktopWidgets.Remove(id)) changed = true;
+        if (hadOrganizerContent && !_settings.DesktopWidgets.Contains("organizer"))
+        { _settings.DesktopWidgets.Add("organizer"); changed = true; }
+        foreach (var id in merged.Concat(removed))
+        { if (_settings.WidgetPlaces.Remove(id)) changed = true; if (_settings.WidgetThemeOf.Remove(id)) changed = true; }
+        if (changed && !Settings.ReadOnly) _settings.Save();
+    }
+
     private void InitWidgets()
     {
         _widgetTimer.Tick += (_, _) => Measure("widgets", TickWidgets);
         _wallpaper.Changed += RefreshWidgetGlass;
+        MigrateRemovedWidgets();
         if (IsToolRun) return;
         _wallpaper.BlurPx = _settings.GlassBlur;
         _wallpaper.Start();
@@ -781,14 +787,12 @@ public partial class MainWindow
         "music" => (380, 400),
         "weather" => (400, 640),
         "calendar" or "month" => (380, 420),
-        "notes" or "todo" => (380, 450),
-        "clipboard" or "reminders" => (380, 420),
+        "organizer" => (560, 620),
         "system" or "top" => (400, 430),
-        "timer" or "stopwatch" => (338, 400),
+
         "worldclock" => (380, 400),
         "photos" => (560, 400),
-        "launcher" => (400, 320),
-        "countdown" => (338, 360),
+
         _ => SizeOf(WidgetSize.Large),
     };
 
@@ -1045,19 +1049,12 @@ public partial class MainWindow
         "calendar" => CalendarWidget(body),
         "worldclock" => WorldClockWidget(body),
         "sun" => SunWidget(body, wash),
-        "timer" => TimerWidget(body),
-        "reminders" => RemindersWidget(body),
-        "notes" => NotesWidget(body),
-        "clipboard" => ClipboardWidget(body),
-        "focus" => FocusWidget(body, wash),
-        "actions" => ActionsWidget(body),
+        "organizer" => OrganizerWidget(body),
         "system" => SystemWidget(body),
         "net" => NetWidget(body),
-        "calc" => CalcWidget(body),
-        "stopwatch" => StopwatchWidget(body),
+
         "water" => WaterWidget(body, wash),
-        "todo" => TodoWidget(body, compact: true),
-        "countdown" => CountdownWidget(body, wash),
+
         "volume" => VolumeWidget(body, wash),
         "launcher" => LauncherWidget(body, _buildSize == WidgetSize.Large ? 16 : 8),
         "photos" => PhotosWidget(body, wash, big: false),
