@@ -392,6 +392,7 @@ public sealed class Settings
         CleanKeys(s.WidgetSizeOf);
         CleanKeys(s.WidgetAccentOf);
         CleanKeys(s.WidgetGlassOf);
+        CleanKeys(s.WidgetLayouts);
         foreach (var layout in s.WidgetLayouts.Values) CleanKeys(layout);
 
         if (existed)
@@ -408,7 +409,7 @@ public sealed class Settings
         var dataDir = Path.GetDirectoryName(FilePath);
         if (!string.IsNullOrEmpty(dataDir))
         {
-            foreach (var name in new[] { "weather.json", "island-photo.jpg" })
+            foreach (var name in new[] { "weather.json", "weather.json.tmp", "island-photo.jpg" })
                 try { File.Delete(Path.Combine(dataDir, name)); }
                 catch (Exception ex) { Log.Write("settings: legacy cleanup " + name + ": " + ex.GetType().Name); }
         }

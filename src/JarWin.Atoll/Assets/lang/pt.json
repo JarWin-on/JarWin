@@ -532,7 +532,6 @@
   "Процессор": "CPU",
   "Пункт управления": "Central de controle",
   "Сейчас": "Agora",
-  "Солнце": "Sol",
   "Стиль": "Estilo",
   "Темы": "Temas",
   "УФ-индекс": "Índice UV",
@@ -884,7 +883,6 @@
   "Календарь, напоминания, заметки, таймер, фокус": "Calendário, lembretes, notas, temporizador, foco",
   "Нагрузка, память, сеть и процессы": "Carga, memória, rede e processos",
   "Спокойствие": "Calma",
-  "Фото, вода, дыхание, луна и солнце": "Fotos, água, respiração, lua e sol",
   "Добавить набор на рабочий стол": "Adicionar o conjunto à área de trabalho",
   "Виджет на рабочем столе": "Um widget na área de trabalho",
   "Нажмите — раскроется. Правый клик — размер, цвет и настройки.": "Clique para abrir. Clique direito: tamanho, cor e definições.",
@@ -1111,5 +1109,6 @@
   "Музыка, таймер и заметки работают сразу — их включать не нужно.": "A música, o temporizador e as notas funcionam logo — não é preciso ativar nada.",
   "Остров раскроется: музыка, таймер, буфер, заметки, настройки.": "A ilha abre-se: música, temporizador, área de transferência, notas e definições.",
   "Стеклянные карточки на рабочем столе: музыка, часы, календарь, таймер, заметки, загрузка процессора, видеокарты, памяти, диска и сети. Добавляйте их и двигайте в режиме изменения.": "Cartões de vidro na área de trabalho: música, relógio, calendário, temporizador, notas e a carga do processador, da placa gráfica, da memória, do disco e da rede. Adicione-os e mova-os no modo de edição.",
-  "Время, месяц, организатор и музыка": "Hora, mês, organizador e música"
+  "Время, месяц, организатор и музыка": "Hora, mês, organizador e música",
+  "Фото, вода, дыхание и луна": "Fotos, água, respiração e lua"
 }

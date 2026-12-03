@@ -532,7 +532,6 @@
   "Процессор": "CPU",
   "Пункт управления": "Centro de control",
   "Сейчас": "Ahora",
-  "Солнце": "Sol",
   "Стиль": "Estilo",
   "Темы": "Temas",
   "УФ-индекс": "Índice UV",
@@ -884,7 +883,6 @@
   "Календарь, напоминания, заметки, таймер, фокус": "Calendario, recordatorios, notas, temporizador, concentración",
   "Нагрузка, память, сеть и процессы": "Carga, memoria, red y procesos",
   "Спокойствие": "Calma",
-  "Фото, вода, дыхание, луна и солнце": "Fotos, agua, respiración, luna y sol",
   "Добавить набор на рабочий стол": "Añadir el conjunto al escritorio",
   "Виджет на рабочем столе": "Un widget en el escritorio",
   "Нажмите — раскроется. Правый клик — размер, цвет и настройки.": "Púlsalo para abrirlo. Clic derecho: tamaño, color y ajustes.",
@@ -1111,5 +1109,6 @@
   "Музыка, таймер и заметки работают сразу — их включать не нужно.": "La música, el temporizador y las notas funcionan desde el principio: no hay que activar nada.",
   "Остров раскроется: музыка, таймер, буфер, заметки, настройки.": "La isla se abre: música, temporizador, portapapeles, notas y ajustes.",
   "Стеклянные карточки на рабочем столе: музыка, часы, календарь, таймер, заметки, загрузка процессора, видеокарты, памяти, диска и сети. Добавляйте их и двигайте в режиме изменения.": "Tarjetas de cristal en el escritorio: música, reloj, calendario, temporizador, notas y la carga del procesador, la tarjeta gráfica, la memoria, el disco y la red. Añádelas y muévelas en el modo de edición.",
-  "Время, месяц, организатор и музыка": "Hora, mes, organizador y música"
+  "Время, месяц, организатор и музыка": "Hora, mes, organizador y música",
+  "Фото, вода, дыхание и луна": "Fotos, agua, respiración y luna"
 }

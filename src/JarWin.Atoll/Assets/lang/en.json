@@ -534,7 +534,6 @@
   "Процессор": "CPU",
   "Пункт управления": "Control center",
   "Сейчас": "Now",
-  "Солнце": "Sun",
   "Стиль": "Style",
   "Темы": "Themes",
   "УФ-индекс": "UV index",
@@ -886,7 +885,6 @@
   "Календарь, напоминания, заметки, таймер, фокус": "Calendar, reminders, notes, timer, focus",
   "Нагрузка, память, сеть и процессы": "Load, memory, network and processes",
   "Спокойствие": "Calm",
-  "Фото, вода, дыхание, луна и солнце": "Photos, water, breathing, moon and sun",
   "Добавить набор на рабочий стол": "Add the set to the desktop",
   "Виджет на рабочем столе": "A widget on your desktop",
   "Нажмите — раскроется. Правый клик — размер, цвет и настройки.": "Click to open it. Right-click for size, colour and settings.",
@@ -1113,5 +1111,6 @@
   "Музыка, таймер и заметки работают сразу — их включать не нужно.": "Music, the timer and notes work right away — nothing to turn on.",
   "Остров раскроется: музыка, таймер, буфер, заметки, настройки.": "The island opens: music, timer, clipboard, notes and settings.",
   "Стеклянные карточки на рабочем столе: музыка, часы, календарь, таймер, заметки, загрузка процессора, видеокарты, памяти, диска и сети. Добавляйте их и двигайте в режиме изменения.": "Glass cards on the desktop: music, clock, calendar, timer, notes, and processor, graphics, memory, disk and network load. Add and move them in edit mode.",
-  "Время, месяц, организатор и музыка": "Time, month, organizer and music"
+  "Время, месяц, организатор и музыка": "Time, month, organizer and music",
+  "Фото, вода, дыхание и луна": "Photos, water, breathing and the moon"
 }
