@@ -18,7 +18,7 @@ public partial class MainWindow
     private readonly DispatcherTimer _controlTimer = new() { Interval = TimeSpan.FromSeconds(3) };
     private readonly Dictionary<string, (Border Circle, TextBlock Sub, Color On)> _toggles = [];
     private bool _controlBusy;
-    /// <summary>Demo / recording: made-up states, and clicks never touch the real radios, VPN or power.</summary>
+    /// <summary>Demo playback: made-up states, and clicks never touch the real radios, VPN or power.</summary>
     private readonly Dictionary<string, bool> _demoToggles = new() { ["wifi"] = true, ["bt"] = true, ["air"] = false, ["vpn"] = false, ["clean"] = false };
 
     private void InitControlCenter()
