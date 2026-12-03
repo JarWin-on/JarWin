@@ -1689,7 +1689,7 @@ public partial class MainWindow : Window
                     _wallpaper.Override = wall;
                     _wallpaper.BlurPx = _settings.GlassBlur;
                     _wallpaper.Rebuild();
-                    bool gridMode = mode.StartsWith("grid"), musicMode = mode is "music" or "viz" or "lyrics" or "eq", weatherMode = mode == "weather", clockMode = mode == "clock", photosMode = mode == "photos", budgetMode = mode == "budget", notesMode = mode == "notes", systemMode = mode == "system";
+                    bool gridMode = mode.StartsWith("grid"), musicMode = mode is "music" or "viz" or "eq", weatherMode = mode == "weather", clockMode = mode == "clock", photosMode = mode == "photos", budgetMode = mode == "budget", notesMode = mode == "notes", systemMode = mode == "system";
                     if (musicMode || weatherMode || clockMode || photosMode || budgetMode || notesMode || systemMode) _forceGlass = Views.GlassKind.Image;
                     if (weatherMode) { _weatherFrozen = true; _lastWeather = DemoWeather(DateTime.Now, DateTime.Now); }
                     if (gridMode) { Spec = GridLayout.Get(mode[4..]); _forceGlass = Views.GlassKind.Image; }
