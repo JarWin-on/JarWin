@@ -259,7 +259,7 @@ public sealed class AudioService
         }
     }
 
-    /// <summary>Programs with their own sound right now (one row per program, at most eight).</summary>
+    /// <summary>Programs with an active audio session, grouped by process name.</summary>
     public List<AppSound> AppSounds()
     {
         var result = new List<AppSound>();
