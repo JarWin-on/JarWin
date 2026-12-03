@@ -87,6 +87,9 @@ public partial class MainWindow
                 FontSize = 14,
                 Padding = new Thickness(0),
             };
+            box.SetResourceReference(TextBox.ForegroundProperty, "WFg");
+            box.SetResourceReference(TextBox.CaretBrushProperty, "WFg");
+            box.SetResourceReference(TextBox.SelectionBrushProperty, "WFill");
             var save = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
             void Commit()
             {
