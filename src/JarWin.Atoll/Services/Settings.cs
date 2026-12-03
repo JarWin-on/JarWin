@@ -249,6 +249,8 @@ public sealed class Settings
     /// <summary>The source used last in the Music tab (see MusicPlayers).</summary>
     public string MusicSource { get; set; } = "";
     public string MusicFolder { get; set; } = "";
+    /// <summary>Music playlists: folders the user explicitly selected.</summary>
+    public List<string> MusicPlaylists { get; set; } = [];
     public List<RadioDirectory.Station> RadioLiked { get; set; } = [];
 
     // chat
