@@ -24,5 +24,7 @@ jobs:
           dotnet-version: 10.0.x
       - name: Restore
         run: dotnet restore JarWin.Atoll.sln
-      - name: Build
+      - name: Build Debug
+        run: dotnet build JarWin.Atoll.sln --configuration Debug --no-restore
+      - name: Build Release
         run: dotnet build JarWin.Atoll.sln --configuration Release --no-restore
