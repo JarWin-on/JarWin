@@ -365,7 +365,13 @@
 
             <!-- ======== MUSIC ======== -->
             <StackPanel x:Name="MusicPage" Width="720" Visibility="Collapsed">
-              <Grid x:Name="MusicFull"><Border Style="{StaticResource Tile}" Margin="0,0,10,0">
+              <DockPanel Margin="0,0,0,10" LastChildFill="True">
+                <Button x:Name="MusicPlaylistsButton" DockPanel.Dock="Right" Style="{StaticResource ToolChip}"
+                        Content="Плейлисты" FontSize="13" FontWeight="SemiBold" Padding="16,10"
+                        MinWidth="132" Height="48" Margin="10,0,0,0" VerticalAlignment="Center"
+                        Click="MusicPlaylists_Click"/>
+                <Grid>
+                  <Grid x:Name="MusicFull"><Border Style="{StaticResource Tile}" Margin="0,0,0,0">
                 <StackPanel>
                   <Grid>
                     <Grid.ColumnDefinitions>
@@ -445,13 +451,10 @@
                   </StackPanel>
                 </DockPanel>
               </Border>
+                </Grid>
+              </DockPanel>
 
               <!-- music played by JarWin itself: where from, the search, what was found -->
-              <DockPanel Margin="0,8,0,0" LastChildFill="False">
-                <Button x:Name="MusicPlaylistsButton" Style="{StaticResource ToolChip}" Content="Плейлисты"
-                        FontSize="13" FontWeight="SemiBold" Padding="18,9" MinWidth="132" Height="40"
-                        HorizontalAlignment="Right" Click="MusicPlaylists_Click"/>
-              </DockPanel>
               <Border Background="{DynamicResource TileBg}" CornerRadius="15" Padding="3" Margin="0,8,0,0">
                 <WrapPanel x:Name="MusicChips" HorizontalAlignment="Center"/>
               </Border>
