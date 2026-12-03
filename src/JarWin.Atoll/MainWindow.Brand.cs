@@ -15,6 +15,7 @@ namespace DynamicIsland;
 /// </summary>
 public partial class MainWindow
 {
+    private const int PW = 1080, PH = 1920;
     private const double Fps = 60;
 
     private static double Clamp01(double x) => Math.Clamp(x, 0, 1);
