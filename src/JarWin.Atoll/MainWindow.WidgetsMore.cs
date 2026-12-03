@@ -148,92 +148,6 @@ public partial class MainWindow
 
     // ------------------------------------------------------------------ calculator
 
-    private Action CalcWidget(Grid body)
-    {
-        var sep = Loc.Culture.NumberFormat.NumberDecimalSeparator;
-        double acc = 0; char? pending = null; bool typing = false; string entry = "0";
-        var expr = W("", 13, null, Dim); expr.HorizontalAlignment = HorizontalAlignment.Right;
-        var display = W("0", 46, FontWeights.Light, null, big: true); display.HorizontalAlignment = HorizontalAlignment.Right; display.TextTrimming = TextTrimming.None;
-        var fit = new Viewbox { Child = display, StretchDirection = StretchDirection.DownOnly, HorizontalAlignment = HorizontalAlignment.Right, Height = 52 };
-        var top = new StackPanel { Margin = new Thickness(0, 0, 4, 6) }; top.Children.Add(expr); top.Children.Add(fit);
-
-        double Val() => double.TryParse(entry.Replace("\u202F", "").Replace(sep, "."), NumberStyles.Float, CultureInfo.InvariantCulture, out var v) ? v : 0;
-        string Fmt(double x) => double.IsNaN(x) || double.IsInfinity(x) ? L.T("Ошибка")
-            : (Math.Abs(x) >= 1e12 || (Math.Abs(x) < 1e-9 && x != 0) ? x.ToString("0.#####E+0", CultureInfo.InvariantCulture) : Math.Round(x, 10).ToString("#,0.##########", CultureInfo.InvariantCulture))
-              .Replace(",", "\u202F").Replace(".", sep);
-        static double Apply(double a, char op, double b) => op switch { '+' => a + b, '−' => a - b, '×' => a * b, '÷' => b == 0 ? double.NaN : a / b, _ => b };
-
-        TextBlock? clearLabel = null;
-        var opKeys = new Dictionary<char, Border>();
-        var orange = Solid(0xFF, 0x9F, 0x0A);
-        void Show()
-        {
-            display.Text = typing ? (entry.Length > 0 && entry != "-" ? entry : "0") : entry;
-            if (clearLabel != null) clearLabel.Text = typing && entry != "0" ? "C" : "AC";
-            expr.Text = pending != null ? Fmt(acc) + " " + pending : "";
-            foreach (var (op, key) in opKeys)
-            {
-                bool sel = pending == op && !typing;
-                key.Background = sel ? Brushes.White : orange;
-                if (key.Tag is TextBlock t) t.Foreground = sel ? orange : Brushes.White;
-            }
-        }
-        void Digit(string d)
-        {
-            if (!typing) { entry = "0"; typing = true; }
-            if (d == sep) { if (!entry.Contains(sep)) entry += sep; }
-            else if (entry.Replace(sep, "").Replace("-", "").Length < 12) entry = entry == "0" ? d : entry == "-0" ? "-" + d : entry + d;
-            Show();
-        }
-        void Op(char o)
-        {
-            double v = Val();
-            if (pending != null && typing) acc = Apply(acc, pending.Value, v);
-            else if (pending == null) acc = v;
-            pending = o; typing = false; entry = Fmt(acc);
-            Show();
-        }
-        void Equal()
-        {
-            if (pending == null) return;
-            acc = Apply(acc, pending.Value, Val());
-            entry = Fmt(acc); pending = null; typing = false;
-            Show();
-        }
-        void Clear()
-        {
-            if (typing && entry != "0") { entry = "0"; }
-            else { acc = 0; pending = null; entry = "0"; typing = false; }
-            Show();
-        }
-
-        var gray = Solid(0xA5, 0xA5, 0xA5, 0xD8); var dark = Solid(0x1C, 0x1C, 0x1E);
-        var keys = new UniformGrid { Columns = 4, Rows = 5 };
-        const double kw = 68, kh = 44;
-        void Add(Border b) { b.Margin = new Thickness(3); keys.Children.Add(b); }
-        var c = WKey("AC", gray, dark, Clear, kw, kh); clearLabel = (TextBlock)c.Tag; Add(c);
-        Add(WKey("±", gray, dark, () => { entry = entry.StartsWith('-') ? entry[1..] : "-" + entry; typing = true; Show(); }, kw, kh));
-        Add(WKey("%", gray, dark, () => { entry = Fmt(Val() / 100); typing = true; Show(); }, kw, kh));
-        Border OpKey(char o) { var k = WKey(o.ToString(), orange, Brushes.White, () => Op(o), kw, kh); opKeys[o] = k; return k; }
-        Add(OpKey('÷'));
-        foreach (var (d1, d2, d3, o) in new[] { ("7", "8", "9", '×'), ("4", "5", "6", '−'), ("1", "2", "3", '+') })
-        {
-            foreach (var d in new[] { d1, d2, d3 }) Add(WKey(d, null, null, () => Digit(d), kw, kh));
-            Add(OpKey(o));
-        }
-        Add(WKey("0", null, null, () => Digit("0"), kw, kh));
-        Add(WKey(sep, null, null, () => Digit(sep), kw, kh));
-        Add(WKey(Glyph("", 15), null, null, () => { if (typing && entry.Length > 1) entry = entry[..^1]; else entry = "0"; if (entry == "-") entry = "0"; Show(); }, kw, kh, name: L.T("Стереть")));
-        Add(WKey("=", orange, Brushes.White, Equal, kw, kh));
-
-        var dock = new DockPanel();
-        DockPanel.SetDock(top, Dock.Top);
-        dock.Children.Add(top); dock.Children.Add(keys);
-        body.Children.Add(dock);
-        Show();
-        return () => { };
-    }
-
     // ------------------------------------------------------------------ stopwatch
 
     private static DateTime? _swStarted;
@@ -564,45 +478,6 @@ public partial class MainWindow
         @"C:\Windows\explorer.exe", @"C:\Windows\System32\notepad.exe", @"C:\Windows\System32\cmd.exe", @"C:\Windows\System32\Taskmgr.exe",
         @"C:\Windows\System32\control.exe", @"C:\Windows\System32\charmap.exe", @"C:\Windows\regedit.exe", @"C:\Windows\System32\mstsc.exe",
     ];
-
-    private Action LauncherWidget(Grid body, int max)
-    {
-        bool big = max > 8;
-        var wrap = new WrapPanel();
-        var empty = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Visibility = Visibility.Collapsed };
-        var hint = W(L.T("Добавьте приложения в док острова — они появятся здесь"), 13, null, Dim); hint.TextWrapping = TextWrapping.Wrap;
-        var open = Pill(L.T("Открыть док"), () => OpenTab(TabHome), null, double.NaN, 28); open.Padding = new Thickness(12, 0, 12, 0); open.HorizontalAlignment = HorizontalAlignment.Left; open.Margin = new Thickness(0, 10, 0, 0);
-        empty.Children.Add(hint); empty.Children.Add(open);
-        if (big) { var s = new StackPanel(); s.Children.Add(Caption("\uE71D", L.T("Приложения"), Solid(0x64, 0xD2, 0xFF))); wrap.Margin = new Thickness(0, 12, 0, 0); s.Children.Add(wrap); body.Children.Add(s); }
-        else body.Children.Add(wrap);
-        body.Children.Add(empty);
-        string last = "-";
-        return () =>
-        {
-            var apps = (Settings.ReadOnly ? DemoApps.Where(File.Exists) : _settings.DockApps.AsEnumerable()).Take(max).ToList();
-            var key = string.Join("|", apps);
-            if (key == last) return;
-            last = key;
-            wrap.Children.Clear();
-            empty.Visibility = apps.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-            foreach (var path in apps)
-            {
-                var p = path;
-                var img = new Image { Width = big ? 40 : 36, Height = big ? 40 : 36, Source = ShellIcons.Get(p, 64) };
-                RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.HighQuality);
-                var tile = new StackPanel { Width = big ? 70 : 76.5, Margin = new Thickness(0, 0, 0, big ? 10 : 6) };
-                var plate = new Border { Width = big ? 58 : 56, Height = big ? 58 : 56, CornerRadius = new CornerRadius(15), Child = img, Cursor = Cursors.Hand, HorizontalAlignment = HorizontalAlignment.Center };
-                plate.SetResourceReference(Border.BackgroundProperty, "WFill");
-                tile.Children.Add(plate);
-                string name = AppIndex.IsStoreApp(p) ? p : System.IO.Path.GetFileNameWithoutExtension(p);
-                if (big) { var n = W(name, 11, null, Dim); n.HorizontalAlignment = HorizontalAlignment.Center; n.Margin = new Thickness(0, 4, 0, 0); n.MaxWidth = 66; tile.Children.Add(n); }
-                tile.ToolTip = name;
-                var press = WKey(tile, Brushes.Transparent, null, () => AppIndex.Launch(p), tile.Width, big ? 80 : 60, 15);
-                press.Margin = new Thickness(0);
-                wrap.Children.Add(press);
-            }
-        };
-    }
 
     // ------------------------------------------------------------------ moon
 
