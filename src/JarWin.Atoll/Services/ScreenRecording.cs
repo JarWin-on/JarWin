@@ -20,7 +20,7 @@ public sealed class ScreenRecording
         {
             var root = Environment.GetFolderPath(Environment.SpecialFolder.MyVideos);
             var dir = Path.Combine(root, "Dynamic Island");          // folder from before the rename
-            if (!Directory.Exists(dir)) dir = Path.Combine(root, "Atoll");
+            if (!Directory.Exists(dir)) dir = Path.Combine(root, "JarWin");
             Directory.CreateDirectory(dir);
             return dir;
         }
