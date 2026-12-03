@@ -11,9 +11,8 @@ using DynamicIsland.Services;
 namespace DynamicIsland;
 
 /// <summary>
-/// Music played by JarWin itself, in the Music tab: a service's own site inside the island (signed in by the user,
-/// nothing injected), internet radio and local files. All of them report to Windows media controls, so the island
-/// drives them like any other player. What has not played for five minutes is closed and its memory freed.
+/// Local music files played by JarWin in the Music tab. The Windows media controls drive the island
+/// like they do for any other player. What has not played for five minutes is closed and its memory freed.
 /// </summary>
 public partial class MainWindow
 {
@@ -22,7 +21,7 @@ public partial class MainWindow
     private string _musicStartUrl = "";
     private MusicPlayers.Player? _musicSite;                        // the site that is open
     private MusicPlayers.Player _musicSource = MusicPlayers.All[0]; // the chip that is chosen
-    private bool _musicFullView;                                    // the player with lyrics instead of the open site
+    private bool _musicFullView;                                    // expanded player layout
     private string _musicSubfolder = "";
     private int _musicSearch;
     private DateTime _musicPlayedAt = DateTime.Now;

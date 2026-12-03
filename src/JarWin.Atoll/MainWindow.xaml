@@ -494,7 +494,7 @@
                   <Button x:Name="MusicFolderButton" Style="{StaticResource IconButton}" Content="&#xE8B7;" FontSize="13" Width="32" Height="32"
                           Margin="6,0,0,0" ToolTip="Выберите папку с музыкой" Click="MusicFolder_Click" Visibility="Collapsed"/>
                   <Button x:Name="MusicViewButton" Style="{StaticResource IconButton}" Content="&#xE70E;" FontSize="13" Width="32" Height="32"
-                          Margin="6,0,0,0" ToolTip="Плеер со словами или сайт" Click="MusicView_Click" Visibility="Collapsed"/>
+                          Margin="6,0,0,0" ToolTip="Вид плеера" Click="MusicView_Click" Visibility="Collapsed"/>
                   <Button x:Name="MusicStopButton" Style="{StaticResource IconButton}" Content="&#xE711;" FontSize="13" Width="32" Height="32"
                           Margin="6,0,0,0" ToolTip="Остановить и закрыть плеер" Click="MusicStop_Click" Visibility="Collapsed"/>
                 </StackPanel>

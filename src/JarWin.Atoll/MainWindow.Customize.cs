@@ -188,6 +188,13 @@ public partial class MainWindow
     {
         var all = AllPageTabs;
         var order = _settings.TabOrder.Where(n => all.Any(t => t.Name == n) && n != "TabHome").Distinct().ToList();
+        // Migrate the previous built-in order once; preserve any genuinely custom order.
+        if (order.SequenceEqual(new[] { "TabOrganizer", "TabMusic", "TabSystem" }))
+        {
+            order = DefaultTabOrder.Where(n => n != "TabHome").ToList();
+            _settings.TabOrder = order.ToList();
+            _settings.Save();
+        }
         order.Insert(0, "TabHome");
         order.AddRange(DefaultTabOrder.Where(n => !order.Contains(n)));
         return order.Select(n => all.First(t => t.Name == n)).ToList();

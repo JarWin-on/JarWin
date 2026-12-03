@@ -149,7 +149,7 @@ public partial class MainWindow
             }
             default:
             {
-                // the large one: a smaller cover, and the song's words under it (3–5 lines)
+                // the large one: a smaller cover with timeline, controls and volume
                 var viz = MusicViz(size);
                 double side = viz?.Kind == Views.VizStyle.Ring ? 84 : 100;
                 var art = record = WidgetRecord(side);

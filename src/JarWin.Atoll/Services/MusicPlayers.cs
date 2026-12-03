@@ -123,8 +123,8 @@ public static class RadioDirectory
 }
 
 /// <summary>
-/// Windows' own player for radio and files. It reports to Windows media controls like any other player, so the
-/// island's buttons, cover and lyrics work through <see cref="MediaService"/> with nothing special.
+/// Windows' own player for local files. It reports to Windows media controls like any other player, so the
+/// island's buttons, cover and progress work through <see cref="MediaService"/> with nothing special.
 /// </summary>
 public sealed class AtollPlayer
 {
