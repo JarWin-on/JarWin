@@ -144,6 +144,7 @@ public partial class MainWindow
                 var found = await Task.Run(() => MusicPlayers.FindFiles(folder, query));
                 if (search != _musicSearch) return;
                 _musicCurrentFolder = folder;
+                _settings.MusicPlaylistOrder ??= [];
                 if (_settings.MusicPlaylistOrder.TryGetValue(folder, out var savedOrder) && savedOrder.Count > 0)
                 {
                     var rank = savedOrder.Select((path, index) => (path, index))
@@ -316,7 +317,9 @@ public partial class MainWindow
 
     private void SaveMusicPlaylistOrder()
     {
-        if (Settings.ReadOnly || string.IsNullOrWhiteSpace(_musicCurrentFolder)) return;
+        // Search results are only a subset of a playlist: never overwrite the full saved order from a filtered view.
+        if (Settings.ReadOnly || string.IsNullOrWhiteSpace(_musicCurrentFolder) || !string.IsNullOrWhiteSpace(MusicQuery.Text)) return;
+        _settings.MusicPlaylistOrder ??= [];
         _settings.MusicPlaylistOrder ??= [];
         _settings.MusicPlaylistOrder[_musicCurrentFolder] = _musicCurrentFiles.ToList();
         _settings.Save();
