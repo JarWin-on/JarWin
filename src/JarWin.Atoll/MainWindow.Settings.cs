@@ -360,7 +360,7 @@ public partial class MainWindow
         if (_settings.MirrorNotifications)
         {
             if (NotificationMirror.CenterDisabled())
-                hint = L.T("Центр уведомлений Windows отключён (обычно это делают программы-«твикеры»), поэтому Windows не хранит уведомления и Atoll не видит их текст. Остров всё равно скажет «новое сообщение» — по счётчику непрочитанных в окне мессенджера. Чтобы видеть и текст, включите центр уведомлений обратно в той же программе.");
+                hint = L.T("Центр уведомлений Windows отключён (обычно это делают программы-«твикеры»), поэтому Windows не хранит уведомления и JarWin не видит их текст. Остров всё равно скажет «новое сообщение» — по счётчику непрочитанных в окне мессенджера. Чтобы видеть и текст, включите центр уведомлений обратно в той же программе.");
             else if (!_notifications.Available)
                 hint = L.T("Windows не дал доступ к уведомлениям, поэтому остров показывает только «новое сообщение» без текста. Чтобы видеть текст: «Параметры → Конфиденциальность → Уведомления» — разрешите приложениям доступ.");
             else
@@ -370,12 +370,9 @@ public partial class MainWindow
         NotifyHint.Visibility = hint == null ? Visibility.Collapsed : Visibility.Visible;
     }
 
-    /// <summary>The Atoll channel on Telegram.</summary>
-    private const string TelegramUrl = "https://t.me/atollisland";
     /// <summary>Where donations go; the button stays hidden while this is empty.</summary>
     private const string DonateUrl = "";
 
-    private void Telegram_Click(object sender, RoutedEventArgs e) => SafeShell.OpenUrl(TelegramUrl);
     private void Donate_Click(object sender, RoutedEventArgs e) { if (DonateUrl.Length > 0) SafeShell.OpenUrl(DonateUrl); }
 
     private void OpenHotkey_Changed(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
