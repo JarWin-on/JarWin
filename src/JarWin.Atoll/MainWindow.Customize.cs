@@ -175,14 +175,14 @@ public partial class MainWindow
     // ================================================================ tabs: order and which ones are shown
 
     private static readonly string[] DefaultTabOrder =
-        ["TabHome", "TabMusic", "TabWeather", "TabChat", "TabTimer", "TabClip", "TabNotes", "TabCalendar", "TabSystem", "TabWidgets"];
+        ["TabOrganizer", "TabMusic", "TabWeather", "TabClip", "TabSystem"];
 
-    private RadioButton[] AllPageTabs => [TabHome, TabMusic, TabWeather, TabChat, TabTimer, TabClip, TabNotes, TabCalendar, TabSystem, TabWidgets];
+    private RadioButton[] AllPageTabs => [TabOrganizer, TabMusic, TabWeather, TabClip, TabSystem];
 
     private RadioButton[]? _pageTabs;
 
     /// <summary>The page tabs the way the user arranged them (hidden ones left out).</summary>
-    private RadioButton[] PageTabs => _pageTabs ??= OrderedTabs().Where(t => !_settings.HiddenTabs.Contains(t.Name) || t == TabHome).ToArray();
+    private RadioButton[] PageTabs => _pageTabs ??= OrderedTabs().Where(t => !_settings.HiddenTabs.Contains(t.Name) || t == TabOrganizer).ToArray();
 
     private List<RadioButton> OrderedTabs()
     {
@@ -202,7 +202,7 @@ public partial class MainWindow
             TabStrip.Children.Add(t);
             t.Visibility = PageTabs.Contains(t) ? Visibility.Visible : Visibility.Collapsed;
         }
-        if (PageTabs.All(t => t.IsChecked != true) && TabSettings.IsChecked != true) TabHome.IsChecked = true;
+        if (PageTabs.All(t => t.IsChecked != true) && TabSettings.IsChecked != true) TabOrganizer.IsChecked = true;
         DotsRow.Children.Clear();
         UpdatePageDots();
         // new dots come up visible: put them (and the tabs shown again) in the state the strip is in
