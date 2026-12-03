@@ -175,19 +175,20 @@ public partial class MainWindow
     // ================================================================ tabs: order and which ones are shown
 
     private static readonly string[] DefaultTabOrder =
-        ["TabOrganizer", "TabMusic", "TabWeather", "TabClip", "TabSystem"];
+        ["TabHome", "TabOrganizer", "TabMusic", "TabWeather", "TabSystem"];
 
-    private RadioButton[] AllPageTabs => [TabOrganizer, TabMusic, TabWeather, TabClip, TabSystem];
+    private RadioButton[] AllPageTabs => [TabHome, TabOrganizer, TabMusic, TabWeather, TabSystem];
 
     private RadioButton[]? _pageTabs;
 
     /// <summary>The page tabs the way the user arranged them (hidden ones left out).</summary>
-    private RadioButton[] PageTabs => _pageTabs ??= OrderedTabs().Where(t => !_settings.HiddenTabs.Contains(t.Name) || t == TabOrganizer).ToArray();
+    private RadioButton[] PageTabs => _pageTabs ??= OrderedTabs().Where(t => t == TabHome || !_settings.HiddenTabs.Contains(t.Name) || t == TabOrganizer).ToArray();
 
     private List<RadioButton> OrderedTabs()
     {
         var all = AllPageTabs;
-        var order = _settings.TabOrder.Where(n => all.Any(t => t.Name == n)).Distinct().ToList();
+        var order = _settings.TabOrder.Where(n => all.Any(t => t.Name == n) && n != "TabHome").Distinct().ToList();
+        order.Insert(0, "TabHome");
         order.AddRange(DefaultTabOrder.Where(n => !order.Contains(n)));
         return order.Select(n => all.First(t => t.Name == n)).ToList();
     }
@@ -202,7 +203,7 @@ public partial class MainWindow
             TabStrip.Children.Add(t);
             t.Visibility = PageTabs.Contains(t) ? Visibility.Visible : Visibility.Collapsed;
         }
-        if (PageTabs.All(t => t.IsChecked != true) && TabSettings.IsChecked != true) TabOrganizer.IsChecked = true;
+        if (PageTabs.All(t => t.IsChecked != true) && TabSettings.IsChecked != true) TabHome.IsChecked = true;
         DotsRow.Children.Clear();
         UpdatePageDots();
         // new dots come up visible: put them (and the tabs shown again) in the state the strip is in
