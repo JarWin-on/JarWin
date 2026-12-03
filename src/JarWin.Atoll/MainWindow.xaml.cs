@@ -152,7 +152,7 @@ public partial class MainWindow : Window
         Safely("shape", () => UpdateShape(false));
         Safely("home", InitHome);
         Safely("settings page", InitSettingsPage);
-        Safely("organizer page", () => Tab_Checked(TabOrganizer, new RoutedEventArgs()));
+        Safely("home page", () => Tab_Checked(TabHome, new RoutedEventArgs()));
         Safely("buddy", InitBuddyReactions);
         Safely("updates", InitUpdates);
         Safely("control center", InitControlCenter);
@@ -189,7 +189,7 @@ public partial class MainWindow : Window
             {
                 var tab = args[i + 1] switch
                 {
-                    "music" => TabMusic, "weather" => TabWeather, "clip" => TabClip, "system" => TabSystem,
+                    "home" => TabHome, "organizer" => TabOrganizer, "music" => TabMusic, "weather" => TabWeather, "system" => TabSystem,
                     "settings" => TabSettings, _ => TabOrganizer,
                 };
                 tab.IsChecked = true;
@@ -3783,9 +3783,9 @@ public partial class MainWindow : Window
         }
     }
 
-    private RadioButton[] Tabs => [TabOrganizer, TabMusic, TabWeather, TabClip, TabSystem, TabSettings];
+    private RadioButton[] Tabs => [TabHome, TabOrganizer, TabMusic, TabWeather, TabSystem, TabSettings];
 
-    private FrameworkElement[] AllPages => [OrganizerPage, MusicPage, WeatherPage, ClipPage, SystemPage, SettingsPage];
+    private FrameworkElement[] AllPages => [HomePage, OrganizerPage, MusicPage, WeatherPage, SystemPage, SettingsPage];
 
     private FrameworkElement CurrentPage
     {
@@ -3944,7 +3944,7 @@ public partial class MainWindow : Window
     private void Tab_Checked(object sender, RoutedEventArgs e)
     {
         if (OrganizerPage == null || TabSettings == null) return; // during InitializeComponent
-        if (sender == TabHome || sender == TabChat || sender == TabTimer || sender == TabNotes || sender == TabCalendar || sender == TabWidgets)
+        if (sender == TabChat || sender == TabTimer || sender == TabNotes || sender == TabCalendar || sender == TabWidgets)
         {
             TabOrganizer.IsChecked = true;
             return;
@@ -3987,7 +3987,6 @@ public partial class MainWindow : Window
         else if (TabChat.IsChecked == true) _ = EnsureChatAsync();
         else if (TabMusic.IsChecked == true) RefreshVolume();
         else if (TabSettings.IsChecked == true) RefreshSettingsPage();
-        else if (TabClip.IsChecked == true) RenderClipSection();
         else if (TabNotes.IsChecked == true) RenderNotes();
         else if (TabCalendar.IsChecked == true) RenderCalendar();
         else if (TabTimer.IsChecked == true) RenderTimer();
