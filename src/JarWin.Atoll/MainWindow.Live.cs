@@ -7,7 +7,7 @@ using DynamicIsland.Services;
 namespace DynamicIsland;
 
 /// <summary>
-/// Live activities in the compact pill (timer, focus, Discord call, downloads, next event, game stats, karaoke),
+/// Live activities in the compact pill (timer, focus, Discord call, downloads, next event and game stats),
 /// mic / camera dots, messenger notifications, and the System tab.
 /// </summary>
 public partial class MainWindow
