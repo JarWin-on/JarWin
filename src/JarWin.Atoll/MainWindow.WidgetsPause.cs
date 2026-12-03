@@ -66,7 +66,7 @@ public partial class MainWindow
         if (all != _widgetsAllPaused)
         {
             _widgetsAllPaused = all;
-            if (all) { _widgetTimer.Stop(); _vizTimer.Stop(); _viz.Stop(); _lyricsTimer.Stop(); }
+            if (all) { _widgetTimer.Stop(); _vizTimer.Stop(); _viz.Stop(); }
             else { _widgetTimer.Start(); TickWidgets(); }
         }
     }

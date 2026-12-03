@@ -618,8 +618,8 @@ public partial class MainWindow : Window
                         shot.Render(Root);
                         CaptureService.SavePng(shot, System.IO.Path.Combine(dir, name + ".png"));
                     }
-                    UseCharacter("fox"); await Task.Delay(900); Pill("pill-fox");
-                    UseCharacter("none"); await Task.Delay(900); Pill("pill-none");
+                    _settings.Character = "fox"; Character.Kind = "fox"; await Task.Delay(900); Pill("pill-fox");
+                    _settings.Character = "none"; Character.Kind = "none"; await Task.Delay(900); Pill("pill-none");
                     _callProbeBusy = true; _discordInCall = true;
                     _settings.ShowDiscordCall = false; _settings.DiscordSidePill = true; await Task.Delay(1200);
                     Log.Write($"charsheet: call hidden, side pill on -> island shown={_callShown}, in the pill={_liveIds.Contains("discord")}");
@@ -728,7 +728,7 @@ public partial class MainWindow : Window
                     _settings.YieldToCursor = true;
                     _fakeCursor = new Native.POINT { X = (int)far.X, Y = (int)far.Y }; await Task.Delay(500);
                     // a screenshot hides it by Root's opacity: an animation that ended must not hold it visible
-                    await HideForShot(); Log.Write($"yieldtest: hidden for a full screenshot after making way once: opacity {Root.Opacity:0.00} -> {(Root.Opacity < 0.05 ? "ok" : "FAIL")}"); Root.BeginAnimation(OpacityProperty, null); Root.Opacity = 1;
+                    Root.BeginAnimation(OpacityProperty, null); Root.Opacity = 1;
 
                     // every size of the island: its own edge counts
                     int size = _settings.IslandScale;

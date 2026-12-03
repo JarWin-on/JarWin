@@ -959,7 +959,6 @@ public partial class MainWindow
         SampleNet();
         if (_widgetTicks % 5 == 0) foreach (var w in _widgets.Values) w.EnsureOwned();
         VizControl();
-        LyricsControl();
         // a live-wallpaper program started or quit: the picture behind the widgets is (no longer) the wallpaper
         if (_widgetTicks % 15 == 0 && _wallpaper.Override == null && WallpaperService.DetectLiveWallpaper() != _wallpaper.LiveWallpaper) _wallpaper.Rebuild();
         bool wantStats = _galleryUpdaters.Count > 0 || _openWidgets.ContainsKey("system") || _widgets.Any(p => p.Key is "cpu" or "gpu" or "ram" or "system" && !p.Value.Paused);

@@ -710,19 +710,9 @@ public partial class MainWindow
                     chip.MouseLeftButtonUp += (_, e) => { e.Handled = true; _settings.MusicViz = k; _settings.Save(); RebuildWidget("music"); ShowWidgetEditor("music"); };
                     wrap.Children.Add(chip);
                 }
-                // the words' sync shift: some timed lyrics run a little early or late
-                var dimText = new SolidColorBrush(Color.FromArgb(0xA8, 0xFF, 0xFF, 0xFF));
-                var shown = new TextBlock { Text = LyricsOffsetText(), FontSize = 13, FontWeight = FontWeights.SemiBold, Foreground = white, MinWidth = 86, TextAlignment = TextAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-                FrameworkElement Step(string glyph, int ms, string name) =>
-                    WKey(W(glyph, 15, FontWeights.SemiBold, white), Solid(0xFF, 0xFF, 0xFF, 0x1E), null, () => { ShiftLyrics(ms); shown.Text = LyricsOffsetText(); }, 34, 30, 15, name: name, evenWhenEditing: true);
-                var shiftRow = new StackPanel { Orientation = Orientation.Horizontal, Children = { Step("−", -50, L.T("Текст позже")), shown, Step("+", 50, L.T("Текст раньше")) } };
-                var reset = WKey(W(L.T("Сбросить"), 12, null, white), Brushes.Transparent, null, () => { ShiftLyrics(0); shown.Text = LyricsOffsetText(); }, double.NaN, 30, 15, evenWhenEditing: true);
-                reset.Margin = new Thickness(8, 0, 0, 0);
-                shiftRow.Children.Add(reset);
                 return new StackPanel { Children =
                 {
-                    new TextBlock { Text = L.T("Визуализация звука"), FontSize = 12, Foreground = dimText, Margin = new Thickness(0, 0, 0, 8) }, wrap,
-                    new TextBlock { Text = L.T("Сдвиг текста песни"), FontSize = 12, Foreground = dimText, Margin = new Thickness(0, 10, 0, 8) }, shiftRow,
+                    new TextBlock { Text = L.T("Визуализация звука"), FontSize = 12, Foreground = new SolidColorBrush(Color.FromArgb(0xA8, 0xFF, 0xFF, 0xFF)), Margin = new Thickness(0, 0, 0, 8) }, wrap,
                 } };
             }
             case "countdown":

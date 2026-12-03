@@ -34,7 +34,6 @@ public partial class MainWindow
     /// </summary>
     private void InitStallWatch()
     {
-        Karaoke.Spent = SpentElsewhere;
         _stallTimer = new System.Threading.Timer(_ =>
         {
             long late = Environment.TickCount64 - Interlocked.Read(ref _uiBeat);
