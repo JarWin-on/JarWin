@@ -13,8 +13,17 @@ public partial class MainWindow
     private Action OrganizerWidget(Grid body)
     {
         bool pageMode = ReferenceEquals(body, OrganizerPage);
+        var scroll = new ScrollViewer
+        {
+            VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+            PanningMode = PanningMode.VerticalOnly,
+            CanContentScroll = false,
+            MaxHeight = 560
+        };
         var stack = new StackPanel();
-        body.Children.Add(stack);
+        scroll.Content = stack;
+        body.Children.Add(scroll);
 
         var toolsPanel = new Border
         {
@@ -67,6 +76,12 @@ public partial class MainWindow
             ("stopwatch", L.T("Секундомер"), page => StopwatchWidget(page, big: true), 120),
         };
         var updates = new List<Action>();
+        var cards = new Grid { Margin = new Thickness(0, 0, 0, 4) };
+        cards.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        cards.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        cards.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        cards.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        stack.Children.Add(cards);
 
         foreach (var section in sections)
         {
@@ -84,7 +99,10 @@ public partial class MainWindow
             var panel = new Border
             {
                 Style = (Style)FindResource("Tile"),
-                Margin = new Thickness(0, 0, 0, 10),
+                Padding = new Thickness(14),
+                Margin = section.Id == "notes" ? new Thickness(0, 0, 0, 10)
+                    : section.Id == "timer" ? new Thickness(0, 0, 6, 0)
+                    : new Thickness(6, 0, 0, 0),
                 Child = inner
             };
 
@@ -104,7 +122,13 @@ public partial class MainWindow
                 inner.Children.Insert(0, header);
             }
 
-            stack.Children.Add(panel);
+            int cardRow = section.Id == "notes" ? 0 : 1;
+            int cardColumn = section.Id == "stopwatch" ? 1 : 0;
+            Grid.SetRow(panel, cardRow);
+            Grid.SetColumn(panel, cardColumn);
+            if (section.Id == "notes") Grid.SetColumnSpan(panel, 2);
+            cards.Children.Add(panel);
+
             try
             {
                 updates.Add(section.Build(content));
@@ -137,9 +161,28 @@ public partial class MainWindow
     private Action OrganizerTimerWidget(Grid body)
     {
         var accent = Acc(0xFF, 0x9F, 0x0A);
-        var heading = Caption("\uE916", L.T("Таймер"), accent);
-        var display = W("05:00", 30, FontWeights.Light, null, big: true);
-        display.Margin = new Thickness(0, 6, 0, 8);
+        var display = W("05:00", 22, FontWeights.Light, null, big: true);
+        display.TextAlignment = TextAlignment.Center;
+        var face = new Grid { Width = 132, Height = 132, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 2, 0, 10) };
+        face.Children.Add(new System.Windows.Shapes.Ellipse
+        {
+            Stroke = (Brush)FindResource("TrackBg"),
+            StrokeThickness = 7,
+            Margin = new Thickness(5)
+        });
+        var ring = new System.Windows.Shapes.Path
+        {
+            Stroke = accent,
+            StrokeThickness = 7,
+            Data = _timer.Progress > 0 ? RingGeometry(132, 7, _timer.Progress) : null,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        face.Children.Add(ring);
+        face.Children.Add(display);
+
+        var status = W(L.T("Готов к запуску"), 11, FontWeights.Medium, Dim);
+        status.TextAlignment = TextAlignment.Center;
         var (minutesBox, minutes) = Field(L.T("Минуты"));
         var (secondsBox, seconds) = Field(L.T("Секунды"));
         minutesBox.Width = 105;
@@ -152,22 +195,23 @@ public partial class MainWindow
         Button start = null!;
         start = Pill(L.T("Старт"), Toggle, accent, 82, 32);
         var reset = Pill(L.T("Сбросить"), () => _timer.Reset(), null, 92, 32);
-        var quick = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 8, 0, 0) };
+        var quick = new WrapPanel { Margin = new Thickness(0, 8, 0, 0) };
         foreach (var m in new[] { 5, 10, 25 })
             quick.Children.Add(Pill($"{m} мин", () => SetDuration(TimeSpan.FromMinutes(m)), null, double.NaN, 27));
 
         var controls = new StackPanel();
-        controls.Children.Add(heading);
-        controls.Children.Add(display);
-        var fields = new StackPanel { Orientation = Orientation.Horizontal };
+        controls.Children.Add(face);
+        controls.Children.Add(status);
+        var fields = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
         fields.Children.Add(minutesBox);
         fields.Children.Add(secondsBox);
         controls.Children.Add(fields);
-        var buttons = new StackPanel { Orientation = Orientation.Horizontal };
+        var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
         buttons.Children.Add(start);
         reset.Margin = new Thickness(8, 0, 0, 0);
         buttons.Children.Add(reset);
         controls.Children.Add(buttons);
+        quick.HorizontalAlignment = HorizontalAlignment.Center;
         controls.Children.Add(quick);
         body.Children.Add(controls);
 
@@ -192,7 +236,7 @@ public partial class MainWindow
                 if (!int.TryParse(minutes.Text, out var mm) || !int.TryParse(seconds.Text, out var ss) ||
                     mm < 0 || ss < 0 || ss > 59 || mm > 999 || mm == 0 && ss == 0)
                 {
-                    display.Text = L.T("Проверьте время");
+                    status.Text = L.T("Проверьте время");
                     return;
                 }
                 SetDuration(TimeSpan.FromMinutes(mm) + TimeSpan.FromSeconds(ss));
@@ -203,9 +247,10 @@ public partial class MainWindow
 
         void Refresh()
         {
-            display.Text = _timer.Kind == TimerKind.Timer && _timer.Active ? _timer.Display
-                : _timer.Running ? _timer.Display
-                : L.T("Готов к запуску");
+            display.Text = _timer.Display;
+            ring.Data = _timer.Progress > 0 ? RingGeometry(132, 7, _timer.Progress) : null;
+            status.Text = _timer.Running ? L.T("Идёт отсчёт")
+                : _timer.Active ? L.T("На паузе") : L.T("Готов к запуску");
             start.Content = _timer.Running ? L.T("Пауза") : _timer.Active ? L.T("Продолжить") : L.T("Старт");
             minutes.IsEnabled = !Settings.ReadOnly && !_timer.Running;
             seconds.IsEnabled = !Settings.ReadOnly && !_timer.Running;
