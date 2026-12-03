@@ -382,80 +382,99 @@ public partial class MainWindow
     {
         var accent = Acc(0x30, 0xD1, 0x58);
         var head = new DockPanel();
-        bool bigList = _buildBig;
-        var left = W("", compact ? 26 : 30, FontWeights.Light, accent, big: true); left.Margin = new Thickness(0, -8, compact ? 0 : 40, 0);   // opened: room for the close button
-        DockPanel.SetDock(left, Dock.Right);
-        head.Children.Add(left); head.Children.Add(Caption("\uE762", L.T("Список дел"), accent));
-        var list = new StackPanel { Margin = new Thickness(0, compact ? 6 : 10, 0, 0) };
-        var stack = new StackPanel(); stack.Children.Add(head);
-        TextBox? input = null;
-        if (!compact)
+        var count = W("0", 28, FontWeights.Light, accent, big: true);
+        DockPanel.SetDock(count, Dock.Right);
+        head.Children.Add(count);
+        head.Children.Add(Caption("\\uE762", L.T("Задачи"), accent));
+
+        var (box, input) = Field(L.T("Новая задача — Enter, чтобы добавить"));
+        box.Margin = new Thickness(0, 10, 0, 10);
+        input.KeyDown += (_, e) =>
         {
-            var (box, tb) = Field(L.T("Новое дело — Enter, чтобы добавить"));
-            box.Margin = new Thickness(0, 10, 0, 0);
-            tb.KeyDown += (_, e) =>
-            {
-                if (e.Key != System.Windows.Input.Key.Enter || tb.Text.Trim().Length == 0) return;
-                _settings.WidgetTodos.Insert(0, new WidgetTodo { Text = tb.Text.Trim() });
-                _settings.Save(); tb.Text = ""; e.Handled = true;
-                TickWidgets();
-            };
-            input = tb;
-            stack.Children.Add(box);
-        }
-        stack.Children.Add(list);
-        body.Children.Add(stack);
-        if (!compact)
-        {
-            var clear = Pill(L.T("Убрать сделанные"), () => { _settings.WidgetTodos.RemoveAll(t => t.Done); _settings.Save(); TickWidgets(); }, null, double.NaN, 30);
-            clear.Padding = new Thickness(14, 0, 14, 0); clear.HorizontalAlignment = HorizontalAlignment.Left; clear.VerticalAlignment = VerticalAlignment.Bottom;
-            body.Children.Add(clear);
-        }
-        string last = "-";
-        return () =>
+            if (e.Key != Key.Enter || string.IsNullOrWhiteSpace(input.Text)) return;
+            _settings.WidgetTodos.Add(new WidgetTodo { Text = input.Text.Trim() });
+            _settings.Save();
+            input.Clear();
+            e.Handled = true;
+            lastKey = "";
+            TickWidgets();
+        };
+
+        var list = new StackPanel();
+        var scroll = new ScrollViewer { Content = list, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
+        body.Children.Add(new StackPanel { Children = { head, box, scroll } });
+        string lastKey = "";
+
+        void Refresh()
         {
             var items = Todos;
-            var key = string.Join("|", items.Select(t => t.Text + t.Done));
-            if (key == last) return;
-            last = key;
-            left.Text = items.Count(t => !t.Done).ToString();
+            var key = string.Join("|", items.Select((t, i) => i + ":" + t.Text));
+            count.Text = items.Count.ToString();
+            if (key == lastKey) return;
+            lastKey = key;
             list.Children.Clear();
-            if (items.Count == 0) list.Children.Add(W(compact ? L.T("Нажмите, чтобы добавить дела") : L.T("Пока пусто"), 13, null, Dim));
-            foreach (var t in (compact ? items.OrderBy(t => t.Done).Take(bigList ? 9 : 4) : items.Take(9)).ToList())
+            if (items.Count == 0)
             {
-                var item = t;
-                var row = new DockPanel { Margin = new Thickness(0, 0, 0, compact ? 4 : 8), Background = Brushes.Transparent };
-                var dot = new Border { Width = 18, Height = 18, CornerRadius = new CornerRadius(9), BorderThickness = new Thickness(1.6), BorderBrush = accent, Margin = new Thickness(0, 0, 10, 0),
-                                       Background = item.Done ? accent : Brushes.Transparent, Cursor = Cursors.Hand };
-                if (item.Done) { var tick = Glyph("\uE73E", 9, Brushes.White); tick.HorizontalAlignment = HorizontalAlignment.Center; dot.Child = tick; }
-                var text = W(item.Text, compact ? 13 : 14);
-                if (item.Done) { text.TextDecorations = TextDecorations.Strikethrough; text.Opacity = 0.5; }
-                DockPanel.SetDock(dot, Dock.Left);
-                row.Children.Add(dot);
-                if (!compact)
+                list.Children.Add(W(L.T("Пока нет задач — добавьте первую"), 13, null, Dim));
+                return;
+            }
+
+            foreach (var task in items.ToList())
+            {
+                var item = task;
+                var row = new DockPanel { Margin = new Thickness(0, 0, 0, 7), Background = Brushes.Transparent, AllowDrop = true, Cursor = Cursors.Hand };
+                var check = new Border
                 {
-                    var del = Glyph("\uE711", 10, Dim); del.Cursor = Cursors.Hand; del.Margin = new Thickness(8, 0, 2, 0); del.Opacity = 0;
-                    del.MouseLeftButtonUp += (_, e) => { e.Handled = true; _settings.WidgetTodos.Remove(item); _settings.Save(); TickWidgets(); };
-                    row.MouseEnter += (_, _) => del.Opacity = 1; row.MouseLeave += (_, _) => del.Opacity = 0;
-                    DockPanel.SetDock(del, Dock.Right); row.Children.Add(del);
-                }
-                row.Children.Add(text);
-                dot.MouseLeftButtonUp += (_, e) =>
+                    Width = 19, Height = 19, CornerRadius = new CornerRadius(10), BorderThickness = new Thickness(1.6),
+                    BorderBrush = accent, Background = Brushes.Transparent, Margin = new Thickness(0, 0, 10, 0),
+                    VerticalAlignment = VerticalAlignment.Center,
+                };
+                DockPanel.SetDock(check, Dock.Left);
+                row.Children.Add(check);
+                var label = W(item.Text, 13.5);
+                label.TextWrapping = TextWrapping.Wrap;
+                row.Children.Add(label);
+
+                check.MouseLeftButtonUp += (_, e) =>
                 {
                     e.Handled = true;
-                    if (_widgetsEditing) return;
-                    item.Done = !item.Done; _settings.Save();
-                    // a little pop of the circle, then the list re-sorts
-                    var s = new ScaleTransform(1, 1, 9, 9); dot.RenderTransform = s;
-                    var a = new DoubleAnimation(1.35, 1, TimeSpan.FromMilliseconds(380)) { EasingFunction = new BackEase { Amplitude = 0.5, EasingMode = EasingMode.EaseOut } };
-                    s.BeginAnimation(ScaleTransform.ScaleXProperty, a); s.BeginAnimation(ScaleTransform.ScaleYProperty, a);
-                    dot.Background = item.Done ? accent : Brushes.Transparent;
-                    text.TextDecorations = item.Done ? TextDecorations.Strikethrough : null; text.Opacity = item.Done ? 0.5 : 1;
-                    Dispatcher.BeginInvoke(TickWidgets, DispatcherPriority.Background);
+                    if (_widgetsEditing || Settings.ReadOnly) return;
+                    _settings.WidgetTodos.Remove(item);
+                    _settings.Save();
+                    lastKey = "";
+                    Refresh();
+                };
+
+                Point dragStart = default;
+                row.PreviewMouseLeftButtonDown += (_, e) => dragStart = e.GetPosition(row);
+                row.PreviewMouseMove += (_, e) =>
+                {
+                    if (_widgetsEditing || Settings.ReadOnly || e.LeftButton != MouseButtonState.Pressed) return;
+                    var p = e.GetPosition(row);
+                    if (Math.Abs(p.X - dragStart.X) < SystemParameters.MinimumHorizontalDragDistance &&
+                        Math.Abs(p.Y - dragStart.Y) < SystemParameters.MinimumVerticalDragDistance) return;
+                    DragDrop.DoDragDrop(row, item, DragDropEffects.Move);
+                };
+                row.DragOver += (_, e) => e.Effects = e.Data.GetDataPresent(typeof(WidgetTodo)) ? DragDropEffects.Move : DragDropEffects.None;
+                row.Drop += (_, e) =>
+                {
+                    if (_widgetsEditing || Settings.ReadOnly || e.Data.GetData(typeof(WidgetTodo)) is not WidgetTodo moving || moving == item) return;
+                    int from = _settings.WidgetTodos.IndexOf(moving);
+                    int to = _settings.WidgetTodos.IndexOf(item);
+                    if (from < 0 || to < 0) return;
+                    _settings.WidgetTodos.RemoveAt(from);
+                    _settings.WidgetTodos.Insert(Math.Clamp(to, 0, _settings.WidgetTodos.Count), moving);
+                    _settings.Save();
+                    lastKey = "";
+                    Refresh();
+                    e.Handled = true;
                 };
                 list.Children.Add(row);
             }
-        };
+        }
+
+        Refresh();
+        return Refresh;
     }
 
     // ------------------------------------------------------------------ countdown
@@ -527,59 +546,61 @@ public partial class MainWindow
 
     private Action VolumeWidget(Grid body, Border wash)
     {
-        var fill = new Border { VerticalAlignment = VerticalAlignment.Bottom, Height = 0, Background = new SolidColorBrush(Color.FromArgb(0xE8, 0xFF, 0xFF, 0xFF)) };
-        wash.Child = fill;
-        var pct = W("", 30, FontWeights.Light, null, big: true);
-        var icon = Glyph("\uE767", 20); icon.VerticalAlignment = VerticalAlignment.Bottom; icon.HorizontalAlignment = HorizontalAlignment.Left;
-        var name = W(L.T("Громкость"), 12.5, FontWeights.SemiBold, Dim);
-        var top = new StackPanel(); top.Children.Add(name); top.Children.Add(pct);
-        body.Children.Add(top); body.Children.Add(icon);
         body.Background = Brushes.Transparent;
-        float demo = 0.6f;
-        float Get() => Settings.ReadOnly ? demo : _audio.Master;
-        void Set(float v) { if (Settings.ReadOnly) demo = v; else { _audio.Master = v; if (_audio.MasterMuted && v > 0) _audio.MasterMuted = false; } }
-        double FullHeight() => wash.ActualHeight > 0 ? wash.ActualHeight : SmallSide;
-        void Show(bool animate)
+        var title = Caption("\\uE767", L.T("Громкость приложений"), Acc(0x64, 0xD2, 0xFF));
+        var list = new StackPanel();
+        var scroll = new ScrollViewer { Content = list, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
+        body.Children.Add(new StackPanel { Children = { title, scroll } });
+
+        var rows = new Dictionary<string, (Slider Slider, TextBlock Value, Button Mute)>(StringComparer.OrdinalIgnoreCase);
+        void Rebuild()
         {
-            float v = Get(); bool muted = !Settings.ReadOnly && _audio.MasterMuted;
-            if (v < 0) { pct.Text = "—"; return; }
-            pct.Text = muted ? L.T("Без звука") : $"{v * 100:0}%";
-            pct.FontSize = muted ? 18 : 30;
-            icon.Text = muted || v == 0 ? "\uE74F" : v < 0.34 ? "\uE993" : v < 0.67 ? "\uE994" : "\uE995";
-            double h = FullHeight() * (muted ? 0 : v);
-            if (animate) fill.BeginAnimation(HeightProperty, new DoubleAnimation(h, TimeSpan.FromMilliseconds(260)) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
-            else { fill.BeginAnimation(HeightProperty, null); fill.Height = h; }
-            // where the white fill covers the text, the text turns dark (like Control Center)
-            bool covered = v > 0.62 && !muted;
-            var dark = new SolidColorBrush(Color.FromRgb(0x1C, 0x1C, 0x1E));
-            if (covered) { pct.Foreground = dark; name.Foreground = new SolidColorBrush(Color.FromArgb(0x99, 0x1C, 0x1C, 0x1E)); } else { pct.SetResourceReference(TextBlock.ForegroundProperty, "WFg"); name.SetResourceReference(TextBlock.ForegroundProperty, "WDim"); }
-            if (v > 0.12 && !muted) icon.Foreground = dark; else icon.SetResourceReference(TextBlock.ForegroundProperty, "WFg");
-        }
-        bool dragging = false; Point downAt = default;
-        body.MouseLeftButtonDown += (_, e) => { if (_widgetsEditing) return; e.Handled = true; dragging = true; downAt = e.GetPosition(body); body.CaptureMouse(); };
-        body.MouseMove += (_, e) =>
-        {
-            if (!dragging) return;
-            var p = e.GetPosition(wash);
-            Set((float)Math.Clamp(1 - p.Y / FullHeight(), 0, 1));
-            Show(false);
-        };
-        body.MouseLeftButtonUp += (_, e) =>
-        {
-            if (!dragging) return;
-            e.Handled = true; dragging = false; body.ReleaseMouseCapture();
-            if ((e.GetPosition(body) - downAt).Length < 3)
+            var apps = Settings.ReadOnly
+                ? new List<AudioService.AppSound> { new("Browser", 0.72f, false), new("Music", 0.45f, false), new("Game", 0.30f, true) }
+                : _audio.AppSounds();
+            var active = apps.Select(a => a.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            foreach (var old in rows.Keys.Where(k => !active.Contains(k)).ToList())
             {
-                // a tap on the speaker mutes; a tap elsewhere jumps there
-                var p = e.GetPosition(icon);
-                if (p.X >= -6 && p.Y >= -6 && p.X <= icon.ActualWidth + 6 && p.Y <= icon.ActualHeight + 6) { if (!Settings.ReadOnly) _audio.MasterMuted = !_audio.MasterMuted; }
-                else Set((float)Math.Clamp(1 - e.GetPosition(wash).Y / FullHeight(), 0, 1));
-                Show(true);
+                rows.Remove(old);
+                list.Children.Clear();
+                foreach (var pair in rows.ToList()) AddExisting(pair.Key, pair.Value);
             }
-        };
-        body.LostMouseCapture += (_, _) => dragging = false;
-        body.MouseWheel += (_, e) => { if (_widgetsEditing) return; e.Handled = true; Set(Math.Clamp(Get() + (e.Delta > 0 ? 0.04f : -0.04f), 0, 1)); Show(true); };
-        return () => { if (!dragging) Show(true); };
+
+            foreach (var app in apps)
+            {
+                if (!rows.TryGetValue(app.Name, out var row))
+                {
+                    var name = W(app.Name, 12.5, FontWeights.SemiBold);
+                    var value = W("", 11, null, Dim);
+                    var slider = new Slider { Minimum = 0, Maximum = 100, Height = 24, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) };
+                    var mute = Pill(L.T("Без звука"), () => { if (!Settings.ReadOnly) _audio.ToggleAppSoundMute(app.Name); }, null, double.NaN, 25);
+                    mute.Padding = new Thickness(8, 0, 8, 0);
+                    var header = new DockPanel(); DockPanel.SetDock(value, Dock.Right); header.Children.Add(value); header.Children.Add(name);
+                    var panel = new StackPanel { Margin = new Thickness(0, 0, 0, 10) };
+                    var controls = new DockPanel(); DockPanel.SetDock(mute, Dock.Right); controls.Children.Add(mute); controls.Children.Add(slider);
+                    panel.Children.Add(header); panel.Children.Add(controls);
+                    list.Children.Add(panel);
+                    slider.ValueChanged += (_, _) => { if (!Settings.ReadOnly && slider.IsMouseCaptureWithin) _audio.SetAppVolume(app.Name, (float)slider.Value / 100f); };
+                    rows[app.Name] = row = (slider, value, mute);
+                }
+                row.Slider.Value = app.Volume * 100;
+                row.Value.Text = app.Muted ? L.T("выключен") : $"{app.Volume * 100:0}%";
+                row.Mute.Content = app.Muted ? L.T("Включить") : L.T("Без звука");
+                row.Mute.Tag = app.Name;
+            }
+        }
+
+        void AddExisting(string name, (Slider Slider, TextBlock Value, Button Mute) row)
+        {
+            var label = W(name, 12.5, FontWeights.SemiBold);
+            var header = new DockPanel(); DockPanel.SetDock(row.Value, Dock.Right); header.Children.Add(row.Value); header.Children.Add(label);
+            var controls = new DockPanel(); DockPanel.SetDock(row.Mute, Dock.Right); controls.Children.Add(row.Mute); controls.Children.Add(row.Slider);
+            var panel = new StackPanel { Margin = new Thickness(0, 0, 0, 10) };
+            panel.Children.Add(header); panel.Children.Add(controls); list.Children.Add(panel);
+        }
+
+        Rebuild();
+        return Rebuild;
     }
 
     // ------------------------------------------------------------------ apps
