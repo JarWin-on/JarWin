@@ -484,8 +484,6 @@
                 <Button x:Name="MusicBackButton" Style="{StaticResource IconButton}" Content="&#xE72B;" FontSize="13" Width="32" Height="32"
                         Margin="0,0,6,0" ToolTip="Назад" Click="MusicBack_Click" Visibility="Collapsed"/>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="8,0,0,0">
-                  <Button x:Name="MusicFolderButton" Style="{StaticResource IconButton}" Content="&#xE8B7;" FontSize="13" Width="32" Height="32"
-                          Margin="6,0,0,0" ToolTip="Выберите папку с музыкой" Click="MusicFolder_Click" Visibility="Collapsed"/>
                   <Button x:Name="MusicViewButton" Style="{StaticResource IconButton}" Content="&#xE70E;" FontSize="13" Width="32" Height="32"
                           Margin="6,0,0,0" ToolTip="Вид плеера" Click="MusicView_Click" Visibility="Collapsed"/>
                   <Button x:Name="MusicStopButton" Style="{StaticResource IconButton}" Content="&#xE711;" FontSize="13" Width="32" Height="32"
@@ -496,7 +494,41 @@
                   <TextBlock x:Name="MusicQueryHint" Text="Поиск по названию или исполнителю" Style="{StaticResource Muted}" Margin="14,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
                 </Grid>
               </DockPanel>
-              <ScrollViewer x:Name="MusicResultsScroll" VerticalScrollBarVisibility="Auto" MaxHeight="190" Margin="0,8,0,0" Visibility="Collapsed">
+              <ScrollViewer x:Name="MusicResultsScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                            MaxHeight="190" Margin="0,8,0,0" Visibility="Collapsed" PanningMode="VerticalOnly" CanContentScroll="False">
+                <ScrollViewer.Resources>
+                  <Style TargetType="{x:Type ScrollBar}">
+                    <Setter Property="Width" Value="8"/>
+                    <Setter Property="Background" Value="Transparent"/>
+                    <Setter Property="Template">
+                      <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type ScrollBar}">
+                          <Grid Background="Transparent">
+                            <Track x:Name="PART_Track" IsDirectionReversed="True"
+                                   Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}"
+                                   Value="{TemplateBinding Value}" ViewportSize="{TemplateBinding ViewportSize}"
+                                   Orientation="{TemplateBinding Orientation}">
+                              <Track.Thumb>
+                                <Thumb>
+                                  <Thumb.Template>
+                                    <ControlTemplate TargetType="{x:Type Thumb}">
+                                      <Border x:Name="ThumbFace" Background="{DynamicResource Fg3}" CornerRadius="4" Margin="1,0"/>
+                                      <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                          <Setter TargetName="ThumbFace" Property="Background" Value="{DynamicResource Fg2}"/>
+                                        </Trigger>
+                                      </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                  </Thumb.Template>
+                                </Thumb>
+                              </Track.Thumb>
+                            </Track>
+                          </Grid>
+                        </ControlTemplate>
+                      </Setter.Value>
+                    </Setter>
+                  </Style>
+                </ScrollViewer.Resources>
                 <StackPanel x:Name="MusicResults"/>
               </ScrollViewer>
               <Border x:Name="MusicWebFrame" CornerRadius="18" Height="430" Margin="0,8,0,0" Background="{DynamicResource TileBg}"
