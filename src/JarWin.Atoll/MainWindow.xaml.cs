@@ -479,7 +479,7 @@ public partial class MainWindow : Window
                     var gameDir = System.IO.Path.Combine("D:" + System.IO.Path.DirectorySeparatorChar, "Games");
                     (string Name, string Path)[] fronts =
                     [
-                        ("chrome", @"C:\Program Files\Google\Chrome\Application\chrome.exe"), ("msedge", ""), ("Firefox", ""), ("browser", ""), ("explorer", @"C:\Windows\explorer.exe"), ("DynamicIsland", ""),
+                        ("chrome", @"C:\Program Files\Google\Chrome\Application\chrome.exe"), ("msedge", ""), ("Firefox", ""), ("browser", ""), ("explorer", @"C:\Windows\explorer.exe"), ("JarWin", ""),
                         ("Cyberpunk2077", ""), ("game", System.IO.Path.Combine(gameDir, "Pirate", "game.exe")), ("launcher", System.IO.Path.Combine(gameDir, "Pirate", "launcher.exe")),
                         ("Witcher3", System.IO.Path.Combine(gameDir, "Witcher", "bin", "Witcher3.exe")), ("Witcher3", System.IO.Path.Combine(gameDir, "WitcherOld", "Witcher3.exe")),
                         ("eldenring", ""), ("", ""),
@@ -832,7 +832,7 @@ public partial class MainWindow : Window
                     int shot = 0;
                     void Feed(string body)
                     {
-                        var snap = plan.Apply((System.Text.Json.Nodes.JsonObject)System.Text.Json.Nodes.JsonNode.Parse(body)!, "DynamicIsland");
+                        var snap = plan.Apply((System.Text.Json.Nodes.JsonObject)System.Text.Json.Nodes.JsonNode.Parse(body)!, "JarWin");
                         Log.Write("plantest: hook " + (snap == null ? "ignored" : $"→ {snap.Tasks.Count} tasks: " + string.Join(", ", snap.Tasks.Select(t => $"#{t.Id} {t.Status}"))));
                         if (snap != null) ShowClaudePlan(snap);
                     }
