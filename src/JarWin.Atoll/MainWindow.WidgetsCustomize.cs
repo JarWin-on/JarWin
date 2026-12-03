@@ -24,7 +24,7 @@ public partial class MainWindow
 
     /// <summary>The sizes a widget looks good in (S, M, L).</summary>
     private static string SizesOf(WidgetKind k) => k.Id.StartsWith("organizer-", StringComparison.Ordinal)
-        ? (k.Id == "organizer-stopwatch" ? "ML" : "SM")
+        ? (k.Id.StartsWith("organizer-task:", StringComparison.Ordinal) ? "SM" : "ML")
         : k.Id switch
     {
         "music" => "SML", "weather" => "SML", "clock" => "SL", "calendar" => "SM", "month" => "ML", "worldclock" => "ML",
