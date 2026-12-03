@@ -2742,11 +2742,8 @@ public partial class MainWindow : Window
                     await Task.Delay(3000);
                     string Pick() => SmartTab()?.Name ?? "(keep current)";
                     _settings.TabHabits = new() { ["TabNotes"] = Enumerable.Repeat(4, 24).ToArray(), ["TabWeather"] = Enumerable.Repeat(1, 24).ToArray() };
-                    _closedAt = DateTime.MinValue; _copiedAt = DateTime.MinValue;
+                    _closedAt = DateTime.MinValue;
                     Log.Write($"smarttest: habits (notes 4x weather) -> {Pick()}");
-                    _copiedAt = DateTime.Now;
-                    Log.Write($"smarttest: just copied -> {Pick()}");
-                    _copiedAt = DateTime.MinValue;
                     _timer.Start();
                     Log.Write($"smarttest: timer running -> {Pick()}");
                     _timer.Reset();
