@@ -52,7 +52,7 @@ public partial class MainWindow
         new("sun", L.T("Солнце"), L.T("Восход, закат и долгота дня"), WidgetSize.Small, GMain, ""),
         new("photos", L.T("Фото"), L.T("Ваши снимки из папки «Изображения», по очереди"), WidgetSize.Medium, GMain, ""),
 
-        new("organizer", L.T("Организатор"), L.T("Задачи, напоминания, заметки, таймер и секундомер в одном окне"), WidgetSize.Large, GDo, ""),
+        new("organizer", L.T("Организатор"), L.T("Задачи, заметки, таймер и секундомер в одном окне"), WidgetSize.Large, GDo, ""),
 
         new("volume", L.T("Громкость приложений"), L.T("Отдельная громкость каждого приложения с аудиосессией"), WidgetSize.Large, GTools, "", Expands: false),
 
