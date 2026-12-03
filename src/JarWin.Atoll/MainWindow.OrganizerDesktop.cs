@@ -51,11 +51,11 @@ public partial class MainWindow
             Guid.TryParseExact(id["organizer-note:".Length..], "N", out var noteId))
         {
             var note = NotesStore.Notes.FirstOrDefault(x => x.Id == noteId);
-            return note == null ? null : new WidgetKind(id, StickyNote.Title(note.Text, 36), L.T("Заметка"), WidgetSize.Medium, GDo, "", Expands: false);
+            return note == null ? null : new WidgetKind(id, StickyNote.Title(note.Text, 36), L.T("Заметка"), WidgetSize.Large, GDo, "", Expands: false);
         }
         return id switch
         {
-            OrganizerTimerWidgetId => new WidgetKind(id, L.T("Таймер"), L.T("Отдельное окно таймера"), WidgetSize.Medium, GDo, "", Expands: false),
+            OrganizerTimerWidgetId => new WidgetKind(id, L.T("Таймер"), L.T("Отдельное окно таймера"), WidgetSize.Large, GDo, "", Expands: false),
             OrganizerStopwatchWidgetId => new WidgetKind(id, L.T("Секундомер"), L.T("Отдельное окно секундомера"), WidgetSize.Large, GDo, "", Expands: false),
             _ => null
         };
