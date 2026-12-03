@@ -145,7 +145,7 @@ public partial class MainWindow
             pinCurrent.Content = current == null ? L.T("На стол") : IsOrganizerItemPinned(OrganizerNoteWidgetId(current.Id)) ? L.T("Убрать с экрана") : L.T("На стол");
             pinCurrent.IsEnabled = current != null;
             if (others == null) return;
-            var rest = NotesStore.Notes.Where(n => n != current).Take(4).ToList();
+            var rest = NotesStore.Notes.Where(n => n != current).ToList();
             var key = string.Join("\n", rest.Select(n => n.Id + n.Created.Ticks + n.Text + IsOrganizerItemPinned(OrganizerNoteWidgetId(n.Id))));
             if (key == shown && !force) return;
             shown = key;
