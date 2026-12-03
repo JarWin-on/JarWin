@@ -28,6 +28,9 @@ public partial class MainWindow
         var toolsPanel = new Border
         {
             Style = (Style)FindResource("Tile"),
+            Background = new SolidColorBrush(Color.FromArgb(0x16, 0xFF, 0x9F, 0x0A)),
+            BorderBrush = new SolidColorBrush(Color.FromArgb(0x42, 0xFF, 0x9F, 0x0A)),
+            BorderThickness = new Thickness(1),
             Margin = new Thickness(0, 0, 0, 10),
             Padding = new Thickness(12)
         };
@@ -43,8 +46,8 @@ public partial class MainWindow
         foreach (var (id, label, glyph, tint) in new[]
         {
             ("region", L.T("Вырезать область"), "\uE7A8", Acc(0xFF, 0x9F, 0x0A)),
-            ("ocr", L.T("Текст с картинки"), "\uE8D2", Acc(0xFF, 0x9F, 0x0A)),
-            ("qr", L.T("QR-код"), "\uED14", Acc(0xFF, 0x9F, 0x0A))
+            ("ocr", L.T("Текст с картинки"), "\uE8D2", Acc(0x0A, 0x84, 0xFF)),
+            ("qr", L.T("QR-код"), "\uED14", Acc(0x30, 0xD1, 0x58))
         })
         {
             var button = new Button
@@ -87,10 +90,28 @@ public partial class MainWindow
         {
             var content = new Grid { MinHeight = section.Height };
             var inner = new StackPanel();
+            var sectionColor = section.Id switch
+            {
+                "notes" => Color.FromRgb(0x30, 0xC8, 0xD8),
+                "timer" => Color.FromRgb(0xFF, 0x9F, 0x0A),
+                _ => Color.FromRgb(0x30, 0xD1, 0x58)
+            };
+            var sectionBrush = new SolidColorBrush(sectionColor);
+            var accentLine = new Border
+            {
+                Height = 3,
+                Width = 34,
+                CornerRadius = new CornerRadius(2),
+                Background = sectionBrush,
+                HorizontalAlignment = HorizontalAlignment.Left,
+                Margin = new Thickness(0, 0, 0, 9)
+            };
+            inner.Children.Add(accentLine);
             var heading = new TextBlock
             {
                 Text = section.Title,
                 Style = (Style)FindResource("Caption"),
+                Foreground = sectionBrush,
                 Margin = new Thickness(0, 0, 0, 10),
                 VerticalAlignment = VerticalAlignment.Center
             };
@@ -99,6 +120,9 @@ public partial class MainWindow
             var panel = new Border
             {
                 Style = (Style)FindResource("Tile"),
+                Background = new SolidColorBrush(Color.FromArgb(0x12, sectionColor.R, sectionColor.G, sectionColor.B)),
+                BorderBrush = new SolidColorBrush(Color.FromArgb(0x38, sectionColor.R, sectionColor.G, sectionColor.B)),
+                BorderThickness = new Thickness(1),
                 Padding = new Thickness(14),
                 Margin = section.Id == "notes" ? new Thickness(0, 0, 0, 10)
                     : section.Id == "timer" ? new Thickness(0, 0, 6, 0)
