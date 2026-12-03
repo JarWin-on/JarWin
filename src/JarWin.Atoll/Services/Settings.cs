@@ -242,6 +242,8 @@ public sealed class Settings
     public string MusicFolder { get; set; } = "";
     /// <summary>Music playlists: folders the user explicitly selected.</summary>
     public List<string> MusicPlaylists { get; set; } = [];
+    /// <summary>Manually ordered tracks per playlist folder (full file paths).</summary>
+    public Dictionary<string, List<string>> MusicPlaylistOrder { get; set; } = [];
     public List<RadioDirectory.Station> RadioLiked { get; set; } = [];
 
     // chat
