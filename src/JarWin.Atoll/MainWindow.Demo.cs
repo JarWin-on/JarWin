@@ -16,15 +16,6 @@ public partial class MainWindow
     private MediaSnapshot? _demoMedia;
     private bool _demoIdle; // pretend nothing plays (shows the eyes)
 
-    private static readonly Lyrics DemoLyrics = new(
-    [
-        new LyricLine(TimeSpan.FromSeconds(60), D("Город спит, а мы опять не спим", "The city sleeps, but we're awake again")),
-        new LyricLine(TimeSpan.FromSeconds(66), D("Свет фонарей рисует наши тени", "Streetlights draw our shadows on the wall")),
-        new LyricLine(TimeSpan.FromSeconds(72), D("Этой ночью всё неважно, кроме нас", "Tonight nothing matters but the two of us")),
-        new LyricLine(TimeSpan.FromSeconds(80), D("И музыка, что тихо в окна льётся", "And music softly pouring through the windows")),
-        new LyricLine(TimeSpan.FromSeconds(86), D("Пусть утро подождёт ещё немного", "Let the morning wait a little longer")),
-    ], true);
-
     /// <summary>Demo data in Russian, or in English for every other interface language.</summary>
     private static string D(string ru, string en) => Loc.Lang == "ru" ? ru : en;
 
@@ -37,7 +28,7 @@ public partial class MainWindow
         _settings.LiquidWaves = false;
         _fakeCursor = new Native.POINT { X = -20000, Y = -20000 }; // ignore the real mouse while shooting
         _settings.Glass = false; // the frost would show the real desktop: keep screenshots clean
-        _settings.CaptureHidden = false; // screen recordings of the demo must see the island
+        _settings.CaptureHidden = false; // demo captures must include the island
         _settings.Docked = Environment.GetCommandLineArgs().Contains("--docked");
         _settings.City = "London";
         _settings.Reminders =
