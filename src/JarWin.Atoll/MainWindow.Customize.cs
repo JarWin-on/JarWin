@@ -175,19 +175,19 @@ public partial class MainWindow
     // ================================================================ tabs: order and which ones are shown
 
     private static readonly string[] DefaultTabOrder =
-        ["TabHome", "TabOrganizer", "TabMusic", "TabWeather", "TabSystem"];
+        ["TabHome", "TabOrganizer", "TabMusic", "TabSystem"];
 
     private RadioButton[] AllPageTabs => [TabHome, TabOrganizer, TabMusic, TabWeather, TabSystem];
 
     private RadioButton[]? _pageTabs;
 
     /// <summary>The page tabs the way the user arranged them (hidden ones left out).</summary>
-    private RadioButton[] PageTabs => _pageTabs ??= OrderedTabs().Where(t => t == TabHome || !_settings.HiddenTabs.Contains(t.Name) || t == TabOrganizer).ToArray();
+    private RadioButton[] PageTabs => _pageTabs ??= OrderedTabs().Where(t => t != TabWeather && (t == TabHome || !_settings.HiddenTabs.Contains(t.Name) || t == TabOrganizer)).ToArray();
 
     private List<RadioButton> OrderedTabs()
     {
         var all = AllPageTabs;
-        var order = _settings.TabOrder.Where(n => all.Any(t => t.Name == n) && n != "TabHome").Distinct().ToList();
+        var order = _settings.TabOrder.Where(n => all.Any(t => t.Name == n) && n != "TabHome" && n != "TabWeather").Distinct().ToList();
         order.Insert(0, "TabHome");
         order.AddRange(DefaultTabOrder.Where(n => !order.Contains(n)));
         return order.Select(n => all.First(t => t.Name == n)).ToList();
@@ -198,11 +198,13 @@ public partial class MainWindow
         _pageTabs = null;
         var ordered = OrderedTabs();
         foreach (var t in ordered) TabStrip.Children.Remove(t);
+        TabWeather.Visibility = Visibility.Collapsed;
         foreach (var t in ordered)
         {
             TabStrip.Children.Add(t);
             t.Visibility = PageTabs.Contains(t) ? Visibility.Visible : Visibility.Collapsed;
         }
+        TabOrganizer.Visibility = Visibility.Visible;
         if (PageTabs.All(t => t.IsChecked != true) && TabSettings.IsChecked != true) TabHome.IsChecked = true;
         DotsRow.Children.Clear();
         UpdatePageDots();
@@ -369,7 +371,8 @@ public partial class MainWindow
             widgets));
 
         // tabs
-        var tabs = OrderedTabs().Select(t => new StripItem(t.Name, (string)t.Content, !_settings.HiddenTabs.Contains(t.Name) || t == TabHome, t == TabHome));
+        var tabs = OrderedTabs().Select(t => new StripItem(t.Name, (string)t.Content,
+            t == TabHome || t == TabOrganizer || !_settings.HiddenTabs.Contains(t.Name), t == TabHome || t == TabOrganizer));
         host.Children.Add(Tile(L.T("ВКЛАДКИ"),
             Hint(L.T("Перетащите, чтобы поменять порядок. Нажмите, чтобы скрыть вкладку или вернуть её.")),
             ReorderStrip(tabs, state =>
