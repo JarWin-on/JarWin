@@ -461,11 +461,16 @@ public partial class MainWindow
         var card = new WidgetCard(w, h);
         card.Apply(WidgetThemeOf(k.Id), glass ? GlassKind.Live : GlassKind.Solid, GlassOf(k.Id));
         var (view, content, wash) = NewWidgetView();
+        // Keep the gallery lightweight: building every real widget here also starts its data
+        // collectors and visual trees at once (system/WMI, media, network, weather, etc.).
+        // The gallery only needs a visual cue; the full widget is built when the user adds it.
+        content.Children.Add(new TextBlock
+        {
+            Text = k.Icon, FontFamily = (FontFamily)FindResource("IconFont"), FontSize = 34,
+            Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+        });
         card.Body.Children.Add(view);
-        _buildSize = k.Size; _buildAccent = AccentOf(k.Id);
-        try { _galleryUpdaters.Add(BuildWidget(k.Id, content, wash)); }
-        catch (Exception e) { Log.Write($"widget preview {k.Id}: {e}"); }
-        finally { _buildAccent = null; }
         var visual = card.Card;
         visual.LayoutTransform = new ScaleTransform(scale, scale);
 
