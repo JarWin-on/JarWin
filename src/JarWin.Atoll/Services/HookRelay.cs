@@ -26,7 +26,7 @@ public static class HookRelay
             using (var stdin = new StreamReader(Console.OpenStandardInput(), new UTF8Encoding(false)))
                 body = stdin.ReadToEnd();
             var token = ReadToken();
-            if (token.Length == 0) Write(src, evt, "no bridge token (is Atoll installed and started once?)");
+            if (token.Length == 0) Write(src, evt, "no bridge token (is JarWin installed and started once?)");
             else
             {
                 int timeout = permission ? 115 : 3;
