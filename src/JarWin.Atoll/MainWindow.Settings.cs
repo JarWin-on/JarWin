@@ -221,9 +221,6 @@ public partial class MainWindow
         RefreshNotifyHint();
         NotifyAllSwitch.IsChecked = _settings.MirrorAllApps;
         ColorBox.Text = _settings.IslandColor;
-        HomeActionsChip.IsChecked = _settings.HomeActions;
-        HomeMusicChip.IsChecked = _settings.HomeMusic;
-        HomeAppsChip.IsChecked = _settings.HomeApps;
         YieldSwitch.IsChecked = _settings.YieldToCursor;
         PlacePerAppSwitch.IsChecked = _settings.PlacePerApp;
         AutostartSwitch.IsChecked = Autostart.IsEnabled;
@@ -286,15 +283,6 @@ public partial class MainWindow
     {
         s = s.Trim();
         return s.StartsWith('#') ? s : "#" + s;
-    }
-
-    private void HomeLayout_Click(object sender, RoutedEventArgs e)
-    {
-        _settings.HomeActions = HomeActionsChip.IsChecked == true;
-        _settings.HomeMusic = HomeMusicChip.IsChecked == true;
-        _settings.HomeApps = HomeAppsChip.IsChecked == true;
-        _settings.Save();
-        BuildHome();
     }
 
     private void Behavior_Click(object sender, RoutedEventArgs e)

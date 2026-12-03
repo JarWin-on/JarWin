@@ -1092,17 +1092,6 @@
                   </StackPanel>
                 </Border>
                   </StackPanel>
-                  <StackPanel Tag="Главная|&#xE80F;" Visibility="Collapsed">
-                <Border Style="{StaticResource Tile}" Margin="0,0,0,10">
-                  <StackPanel>
-                    <WrapPanel>
-                      <CheckBox x:Name="HomeActionsChip" Style="{StaticResource ChipToggle}" Content="Быстрые действия" Click="HomeLayout_Click"/>
-                      <CheckBox x:Name="HomeMusicChip" Style="{StaticResource ChipToggle}" Content="Музыка" Click="HomeLayout_Click"/>
-                      <CheckBox x:Name="HomeAppsChip" Style="{StaticResource ChipToggle}" Content="Приложения" Click="HomeLayout_Click"/>
-                    </WrapPanel>
-                  </StackPanel>
-                </Border>
-                  </StackPanel>
                   <StackPanel Tag="Поведение|&#xE713;" Visibility="Collapsed">
                 <Border Style="{StaticResource Tile}" Margin="0,0,0,10">
                   <DockPanel>
