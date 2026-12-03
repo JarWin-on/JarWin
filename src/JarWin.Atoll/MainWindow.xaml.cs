@@ -2735,32 +2735,6 @@ public partial class MainWindow : Window
                     Application.Current.Shutdown();
                     return;
                 }
-                if (action == "smarttest")   // test: which tab the smart island picks, and messages waiting for a typing pause
-                {
-                    Settings.ReadOnly = true;
-                    _settings.SmartIsland = true;
-                    await Task.Delay(3000);
-                    string Pick() => SmartTab()?.Name ?? "(keep current)";
-                    _settings.TabHabits = new() { ["TabNotes"] = Enumerable.Repeat(4, 24).ToArray(), ["TabWeather"] = Enumerable.Repeat(1, 24).ToArray() };
-                    _closedAt = DateTime.MinValue;
-                    Log.Write($"smarttest: habits (notes 4x weather) -> {Pick()}");
-                    _timer.Start();
-                    Log.Write($"smarttest: timer running -> {Pick()}");
-                    _timer.Reset();
-                    _closedAt = DateTime.Now;
-                    Log.Write($"smarttest: reopened right after closing -> {Pick()}");
-                    _closedAt = DateTime.MinValue;
-                    _settings.TabHabits = new();
-                    Log.Write($"smarttest: no habits, nothing going on -> {Pick()}");
-                    int shown = 0;
-                    _typedAt = DateTime.Now;
-                    WhenNotTyping(() => shown++);
-                    Log.Write($"smarttest: while typing: shown={shown}, waiting={_deferred.Count}");
-                    await Task.Delay(2600);
-                    Log.Write($"smarttest: after the pause: shown={shown}, waiting={_deferred.Count}");
-                    Application.Current.Shutdown();
-                    return;
-                }
                 if (action == "liquidtest")   // pictures of liquid glass over a made-up backdrop (stripes and a grid), never the real screen
                 {
                     Settings.ReadOnly = true;
