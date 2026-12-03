@@ -95,8 +95,8 @@ public partial class MainWindow
 
     private void FpsGrant_Click(object sender, RoutedEventArgs e)
     {
-        // one "Yes" in the Windows prompt: FPS works right away (a helper measures it until Atoll closes),
-        // and from the next sign-in Atoll reads it by itself, without the helper
+        // one "Yes" in the Windows prompt: FPS works right away (a helper measures it until JarWin closes),
+        // and from the next sign-in JarWin reads it by itself, without the helper
         if (!FpsMeter.StartHelper())
         {
             ShowToast("\uE7BA", L.T("Доступ не выдан"), L.T("Windows попросит подтверждение — нажмите «Да»"));
