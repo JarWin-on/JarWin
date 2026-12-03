@@ -54,7 +54,7 @@ public partial class MainWindow
 
         new("organizer", L.T("Организатор"), L.T("Задачи, напоминания, заметки, таймер и секундомер"), WidgetSize.Large, GDo, ""),
 
-        new("volume", L.T("Громкость приложений"), L.T("Отдельная громкость каждого запущенного приложения"), WidgetSize.Large, GTools, "", Expands: false),
+        new("volume", L.T("Громкость приложений"), L.T("Отдельная громкость каждого приложения с аудиосессией"), WidgetSize.Large, GTools, "", Expands: false),
 
         new("system", L.T("Система"), L.T("Процессор, видеокарта и память кольцами"), WidgetSize.Medium, GPc, ""),
         new("top", L.T("Процессы"), L.T("Кто занимает больше всего памяти"), WidgetSize.Medium, GPc, ""),
