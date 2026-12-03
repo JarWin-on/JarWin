@@ -71,6 +71,17 @@ public partial class MainWindow
                 bool pinned = _settings.OrganizerPinnedSections.Contains(id);
                 var header = new DockPanel { Margin = new Thickness(0, 0, 0, 8), LastChildFill = true };
                 var actions = new StackPanel { Orientation = Orientation.Horizontal };
+                if (id is "timer" or "stopwatch")
+                {
+                    var desktopId = id == "timer" ? OrganizerTimerWidgetId : OrganizerStopwatchWidgetId;
+                    var desktopPin = Pill(IsOrganizerItemPinned(desktopId) ? L.T("Убрать с экрана") : L.T("На рабочий стол"), () =>
+                    {
+                        ToggleOrganizerDesktopItem(desktopId);
+                        RenderOrganizerPage(rebuild: true);
+                    }, null, double.NaN, 26);
+                    desktopPin.Margin = new Thickness(0, 0, 6, 0);
+                    actions.Children.Add(desktopPin);
+                }
                 var pin = Pill(pinned ? L.T("Открепить") : L.T("Закрепить"), () =>
                 {
                     if (pinned) _settings.OrganizerPinnedSections.Remove(id);
