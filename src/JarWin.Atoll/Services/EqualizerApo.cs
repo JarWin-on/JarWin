@@ -57,7 +57,7 @@ public sealed class EqualizerApo
         if (gains.Count != Bands.Length) throw new ArgumentException($"need {Bands.Length} gains", nameof(gains));
         var g = gains.Select(x => Math.Round(Math.Clamp(x, -MaxGain, MaxGain), 1)).ToArray();
         var sb = new StringBuilder();
-        sb.Append("# Atoll widget equaliser. Written by the app; edits here are overwritten.\r\n");
+        sb.Append("# JarWin widget equaliser. Written by the app; edits here are overwritten.\r\n");
         if (bypass || g.All(x => x == 0))
         {
             sb.Append(bypass ? "# bypassed\r\n" : "# flat\r\n");
@@ -123,7 +123,7 @@ public sealed class EqualizerApo
 
     /// <summary>
     /// No rights to the APO folder (it usually is in Program Files): one elevated step, after the user agrees in
-    /// the panel. Atoll itself is started as administrator for that one step (--eq-access): it adds the Include
+    /// the panel. JarWin itself is started as administrator for that one step (--eq-access): it adds the Include
     /// line (with a backup) and lets this user change only WidgetEQ.txt. No PowerShell (antivirus programs flagged
     /// a hidden one run as administrator); the app itself keeps running without those rights.
     /// </summary>
@@ -140,7 +140,7 @@ public sealed class EqualizerApo
     }
 
     /// <summary>
-    /// DynamicIsland.exe --eq-access &lt;SID&gt;, as administrator. The folder comes from the registry, never from the
+    /// JarWin.exe --eq-access &lt;SID&gt;, as administrator. The folder comes from the registry, never from the
     /// command line, so this can't be pointed at any other file.
     /// </summary>
     public static int RunGrant(string[] args)
