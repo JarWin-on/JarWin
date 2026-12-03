@@ -12,37 +12,158 @@ public partial class MainWindow
     private Action OrganizerWidget(Grid body)
     {
         var stack = new StackPanel();
+        var pageMode = Window.GetWindow(body) is not DesktopWidgetWindow;
         var scroll = new ScrollViewer
         {
             Content = stack,
+            MaxHeight = 540,
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
             HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
             CanContentScroll = false
         };
         body.Children.Add(scroll);
 
+        var sections = new Dictionary<string, (string Title, Func<Grid, Action> Build, double Height)>
+        {
+            ["tasks"] = (L.T("Задачи"), page => TodoWidget(page, compact: false), 120),
+            ["notes"] = (L.T("Заметки"), NotesWidget, 150),
+            ["timer"] = (L.T("Таймер"), OrganizerTimerWidget, 110),
+            ["stopwatch"] = (L.T("Секундомер"), page => StopwatchWidget(page, big: true), 120),
+        };
         var updates = new List<Action>();
-        void Section(Func<Grid, Action> build, double minHeight = 0)
+
+        List<string> OrderedSections()
+        {
+            var order = _settings.OrganizerSectionOrder.Where(sections.ContainsKey).Distinct().ToList();
+            order.AddRange(sections.Keys.Where(id => !order.Contains(id)));
+            return order;
+        }
+
+        void MoveSection(string moving, string target)
+        {
+            if (moving == target) return;
+            var order = OrderedSections();
+            int from = order.IndexOf(moving), to = order.IndexOf(target);
+            if (from < 0 || to < 0) return;
+            order.RemoveAt(from);
+            if (to > from) to--;
+            order.Insert(Math.Clamp(to, 0, order.Count), moving);
+            _settings.OrganizerSectionOrder = order;
+            _settings.Save();
+            RenderOrganizerPage(rebuild: true);
+        }
+
+        void Section(string id, (string Title, Func<Grid, Action> Build, double Height) definition)
         {
             var panel = new Border
             {
                 CornerRadius = new CornerRadius(16),
                 Padding = new Thickness(12),
-                Margin = new Thickness(0, 0, 0, 10)
+                Margin = new Thickness(0, 0, 0, 10),
+                AllowDrop = pageMode
             };
             panel.SetResourceReference(Border.BackgroundProperty, "WFill");
-            var content = new Grid { MinHeight = minHeight };
-            panel.Child = content;
+            var root = new StackPanel();
+            var content = new Grid { MinHeight = definition.Height };
+            if (pageMode)
+            {
+                bool pinned = _settings.OrganizerPinnedSections.Contains(id);
+                var header = new DockPanel { Margin = new Thickness(0, 0, 0, 8), LastChildFill = true };
+                var actions = new StackPanel { Orientation = Orientation.Horizontal };
+                var pin = Pill(pinned ? L.T("Открепить") : L.T("Закрепить"), () =>
+                {
+                    if (pinned) _settings.OrganizerPinnedSections.Remove(id);
+                    else _settings.OrganizerPinnedSections.Add(id);
+                    _settings.Save();
+                    RenderOrganizerPage(rebuild: true);
+                }, null, double.NaN, 26);
+                var hide = Pill(L.T("Убрать"), () =>
+                {
+                    if (_settings.OrganizerPinnedSections.Contains(id)) return;
+                    if (!_settings.OrganizerHiddenSections.Contains(id)) _settings.OrganizerHiddenSections.Add(id);
+                    _settings.Save();
+                    RenderOrganizerPage(rebuild: true);
+                }, null, double.NaN, 26);
+                pin.Margin = new Thickness(0, 0, 6, 0);
+                hide.IsEnabled = !pinned;
+                actions.Children.Add(pin);
+                actions.Children.Add(hide);
+                DockPanel.SetDock(actions, Dock.Right);
+                header.Children.Add(actions);
+
+                var handle = W("⠿", 16, FontWeights.SemiBold, Dim);
+                handle.Cursor = Cursors.SizeAll;
+                handle.VerticalAlignment = VerticalAlignment.Center;
+                handle.Margin = new Thickness(0, 0, 8, 0);
+                var label = W(definition.Title, 12.5, FontWeights.SemiBold, Dim);
+                label.VerticalAlignment = VerticalAlignment.Center;
+                header.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Children = { handle, label } });
+
+                Point dragStart = default;
+                handle.PreviewMouseLeftButtonDown += (_, e) => dragStart = e.GetPosition(handle);
+                handle.PreviewMouseMove += (_, e) =>
+                {
+                    if (e.LeftButton != MouseButtonState.Pressed) return;
+                    var point = e.GetPosition(handle);
+                    if (Math.Abs(point.X - dragStart.X) < SystemParameters.MinimumHorizontalDragDistance &&
+                        Math.Abs(point.Y - dragStart.Y) < SystemParameters.MinimumVerticalDragDistance) return;
+                    DragDrop.DoDragDrop(handle, id, DragDropEffects.Move);
+                };
+                panel.DragOver += (_, e) =>
+                {
+                    e.Effects = e.Data.GetDataPresent(typeof(string)) ? DragDropEffects.Move : DragDropEffects.None;
+                    e.Handled = true;
+                };
+                panel.Drop += (_, e) =>
+                {
+                    if (e.Data.GetData(typeof(string)) is string moving && sections.ContainsKey(moving))
+                        MoveSection(moving, id);
+                    e.Handled = true;
+                };
+                root.Children.Add(header);
+            }
+            root.Children.Add(content);
+            panel.Child = root;
             stack.Children.Add(panel);
-            updates.Add(build(content));
+            updates.Add(definition.Build(content));
         }
 
-        // All organizer tools are visible in one scrollable surface; there is no tab navigation.
-        Section(page => TodoWidget(page, compact: false), 120);
-        Section(NotesWidget, 150);
-        Section(OrganizerTimerWidget, 110);
-        Section(page => StopwatchWidget(page, big: true), 120);
+        void BuildSections()
+        {
+            stack.Children.Clear();
+            updates.Clear();
 
+            if (pageMode)
+            {
+                var hidden = _settings.OrganizerHiddenSections.Where(sections.ContainsKey).Distinct().ToList();
+                if (hidden.Count > 0)
+                {
+                    var restore = new WrapPanel { Margin = new Thickness(0, 0, 0, 10) };
+                    restore.Children.Add(W(L.T("Добавить раздел:"), 12, FontWeights.SemiBold, Dim));
+                    foreach (var id in hidden)
+                    {
+                        var sectionId = id;
+                        var add = Pill(sections[id].Title, () =>
+                        {
+                            _settings.OrganizerHiddenSections.Remove(sectionId);
+                            _settings.Save();
+                            RenderOrganizerPage(rebuild: true);
+                        }, null, double.NaN, 28);
+                        add.Margin = new Thickness(6, 0, 0, 4);
+                        restore.Children.Add(add);
+                    }
+                    stack.Children.Add(restore);
+                }
+            }
+
+            foreach (var id in OrderedSections())
+            {
+                if (_settings.OrganizerHiddenSections.Contains(id)) continue;
+                Section(id, sections[id]);
+            }
+        }
+
+        BuildSections();
         return () =>
         {
             foreach (var update in updates)
