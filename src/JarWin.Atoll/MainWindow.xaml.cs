@@ -3866,6 +3866,9 @@ public partial class MainWindow : Window
 
     private void Island_PreviewMouseRightButtonDown(object sender, MouseButtonEventArgs e)
     {
+        // In compact mode, right-click is a quick hide gesture. In expanded mode,
+        // leave the event unhandled so WPF can show the island's regular context menu.
+        if (_mode != Mode.Compact) return;
         e.Handled = true;
         HideIsland(animate: true);
     }
