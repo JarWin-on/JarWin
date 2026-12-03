@@ -116,7 +116,8 @@ public partial class MainWindow
                 }
                 break;
             case "char":
-                UseCharacter(arg);
+                _settings.Character = arg;
+                Character.Kind = arg;
                 Character.Cheer();
                 break;
             case "emote":
