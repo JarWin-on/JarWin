@@ -23,7 +23,9 @@ public partial class MainWindow
     /// <summary>The user opens the folded island (hover or click): pick the tab, then open.</summary>
     private void OpenSmart()
     {
-        if (Smart && SmartTab() is { } tab && tab.IsChecked != true) tab.IsChecked = true;
+        // Opening the island always starts on the main page. Media activity and learned habits
+        // must not unexpectedly send the user to Music (or another secondary page).
+        if (TabHome.IsChecked != true) TabHome.IsChecked = true;
         Expand();
     }
 
