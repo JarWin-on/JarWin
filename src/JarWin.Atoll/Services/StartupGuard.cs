@@ -3,7 +3,7 @@ using System.IO;
 namespace DynamicIsland.Services;
 
 /// <summary>
-/// "Atoll doesn't open": a marker lives from the start until the island has been up for a few seconds (or was
+/// "JarWin doesn't open": a marker lives from the start until the island has been up for a few seconds (or was
 /// closed normally). Still there at the next start means the last one died or hung on the way up — in a way no
 /// exception handler sees (a crash inside Windows' own code). The island then starts with light graphics, which
 /// is what helped people with 1.8.0 by hand.
