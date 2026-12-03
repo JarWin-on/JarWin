@@ -229,9 +229,17 @@ public partial class MainWindow
     {
         string[] merged = ["todo", "reminders", "notes", "timer", "stopwatch"];
         string[] removed = ["focus", "calc", "launcher", "clipboard", "actions", "countdown"];
-        string[] retired = merged.Concat(removed)
-            .Concat(_settings.DesktopWidgets.Where(id => id.StartsWith("organizer-task:", StringComparison.Ordinal)).ToArray())
+        var legacyTaskIds = _settings.DesktopWidgets
+            .Concat(_settings.WidgetPlaces.Keys)
+            .Concat(_settings.WidgetThemeOf.Keys)
+            .Concat(_settings.WidgetSizeOf.Keys)
+            .Concat(_settings.WidgetAccentOf.Keys)
+            .Concat(_settings.WidgetGlassOf.Keys)
+            .Concat(_settings.WidgetLayouts.Values.SelectMany(layout => layout.Keys))
+            .Where(id => id.StartsWith("organizer-task:", StringComparison.Ordinal))
+            .Distinct(StringComparer.Ordinal)
             .ToArray();
+        string[] retired = merged.Concat(removed).Concat(legacyTaskIds).Distinct(StringComparer.Ordinal).ToArray();
         bool hadOrganizerContent = _settings.DesktopWidgets.Any(id => merged.Contains(id, StringComparer.OrdinalIgnoreCase));
         bool changed = false;
         foreach (var id in retired)
