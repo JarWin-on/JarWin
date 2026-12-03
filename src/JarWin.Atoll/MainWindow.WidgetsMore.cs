@@ -547,21 +547,28 @@ public partial class MainWindow
     private Action VolumeWidget(Grid body, Border wash)
     {
         body.Background = Brushes.Transparent;
-        var title = Caption("\uE767", L.T("Громкость приложений"), Acc(0x64, 0xD2, 0xFF));
+        var title = Caption("\\uE767", L.T("Громкость приложений"), Acc(0x64, 0xD2, 0xFF));
         var list = new StackPanel();
         var scroll = new ScrollViewer { Content = list, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
         body.Children.Add(new StackPanel { Children = { title, scroll } });
 
         var rows = new Dictionary<string, (Slider Slider, TextBlock Value, Button Mute)>(StringComparer.OrdinalIgnoreCase);
+        bool updatingSliders = false;
+
         void Rebuild()
         {
             var apps = Settings.ReadOnly
                 ? new List<AudioService.AppSound> { new("Browser", 0.72f, false), new("Music", 0.45f, false), new("Game", 0.30f, true) }
                 : _audio.AppSounds();
             var active = apps.Select(a => a.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            bool removed = false;
             foreach (var old in rows.Keys.Where(k => !active.Contains(k)).ToList())
             {
                 rows.Remove(old);
+                removed = true;
+            }
+            if (removed)
+            {
                 list.Children.Clear();
                 foreach (var pair in rows.ToList()) AddExisting(pair.Key, pair.Value);
             }
@@ -580,14 +587,25 @@ public partial class MainWindow
                     var controls = new DockPanel(); DockPanel.SetDock(mute, Dock.Right); controls.Children.Add(mute); controls.Children.Add(slider);
                     panel.Children.Add(header); panel.Children.Add(controls);
                     list.Children.Add(panel);
-                    slider.ValueChanged += (_, _) => { if (!Settings.ReadOnly && slider.IsMouseCaptureWithin) _audio.SetAppVolume(app.Name, (float)slider.Value / 100f); };
+                    slider.ValueChanged += (_, _) =>
+                    {
+                        if (!Settings.ReadOnly && !updatingSliders)
+                            _audio.SetAppVolume(app.Name, (float)slider.Value / 100f);
+                    };
                     rows[app.Name] = row = (slider, value, mute);
                 }
-                row.Slider.Value = app.Volume * 100;
+                updatingSliders = true;
+                try { row.Slider.Value = app.Volume * 100; }
+                finally { updatingSliders = false; }
                 row.Value.Text = app.Muted ? L.T("выключен") : $"{app.Volume * 100:0}%";
                 row.Mute.Content = app.Muted ? L.T("Включить") : L.T("Без звука");
                 row.Mute.Tag = app.Name;
             }
+
+            if (apps.Count == 0 && list.Children.Count == 0)
+                list.Children.Add(W(L.T("Нет приложений с активными аудиосессиями"), 12.5, null, Dim));
+            else if (apps.Count > 0 && list.Children.Count == 1 && list.Children[0] is TextBlock)
+                list.Children.Clear();
         }
 
         void AddExisting(string name, (Slider Slider, TextBlock Value, Button Mute) row)
@@ -602,8 +620,6 @@ public partial class MainWindow
         Rebuild();
         return Rebuild;
     }
-
-    // ------------------------------------------------------------------ apps
 
     private static readonly string[] DemoApps =
     [
