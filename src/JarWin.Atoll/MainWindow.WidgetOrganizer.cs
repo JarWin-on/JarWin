@@ -58,6 +58,7 @@ public partial class MainWindow
         hint.Margin = new Thickness(2, 0, 0, 8);
 
         var list = new StackPanel();
+        string lastKey = "";
         var scroll = new ScrollViewer
         {
             Content = list,
@@ -103,7 +104,6 @@ public partial class MainWindow
         content.Children.Add(scroll);
         body.Children.Add(content);
 
-        string lastKey = "";
         void Refresh()
         {
             var events = _calendar.Upcoming(30).Where(e => !e.IsReminder)
