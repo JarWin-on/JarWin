@@ -231,10 +231,7 @@ public partial class MainWindow
         FullscreenSwitch.IsChecked = _settings.HideInFullscreen;
         AutostartSwitch.IsChecked = Autostart.IsEnabled;
         if (AppPackage.IsPackaged) UninstallButton.Visibility = Visibility.Collapsed;   // Store apps are removed in Windows Settings
-        CommandBox.Text = _settings.Command;
         TranslateBox.Text = _settings.TranslateTo;
-        RecSysSwitch.IsChecked = _settings.RecordSystemAudio;
-        RecMicSwitch.IsChecked = _settings.RecordMicrophone;
         RefreshClaudeHooksUi();
         RefreshCodexHooksUi();
         _settingsLoading = false;
@@ -461,24 +458,11 @@ public partial class MainWindow
         AutostartSwitch.IsChecked = Autostart.IsEnabled;
     }
 
-    private void CommandBox_LostFocus(object sender, RoutedEventArgs e)
-    {
-        _settings.Command = CommandBox.Text.Trim();
-        _settings.Save();
-    }
-
     private void TranslateBox_LostFocus(object sender, RoutedEventArgs e)
     {
         var lang = TranslateBox.Text.Trim().ToLowerInvariant();
         _settings.TranslateTo = lang.Length is >= 2 and <= 5 ? lang : "";
         TranslateBox.Text = _settings.TranslateTo;
-        _settings.Save();
-    }
-
-    private void RecordAudio_Click(object sender, RoutedEventArgs e)
-    {
-        _settings.RecordSystemAudio = RecSysSwitch.IsChecked == true;
-        _settings.RecordMicrophone = RecMicSwitch.IsChecked == true;
         _settings.Save();
     }
 

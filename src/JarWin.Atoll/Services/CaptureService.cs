@@ -43,13 +43,6 @@ public static class CaptureService
         return (CaptureRect(bounds), bounds);
     }
 
-    /// <summary>The monitor under the mouse.</summary>
-    public static BitmapSource CaptureMonitorUnderCursor()
-    {
-        var screen = System.Windows.Forms.Screen.FromPoint(System.Windows.Forms.Cursor.Position);
-        return CaptureRect(screen.Bounds);
-    }
-
     public static BitmapSource CaptureRect(Drawing.Rectangle r)
     {
         using var bmp = new Drawing.Bitmap(r.Width, r.Height, Drawing.Imaging.PixelFormat.Format32bppArgb);
@@ -247,18 +240,5 @@ BitmapSource bmp, out int w, out int h)
         return (sb.ToString(), from);
     }
 
-    // ----------------------------------------------------------- clean text
 
-    public static string CleanText(string s)
-    {
-        s = s.Replace(' ', ' ')
-             .Replace("​", "").Replace("‌", "").Replace("‍", "").Replace("﻿", "")
-             .Replace("\r\n", "\n").Replace('\r', '\n')
-             .Replace('“', '"').Replace('”', '"').Replace('„', '"').Replace('«', '"').Replace('»', '"')
-             .Replace('‘', '\'').Replace('’', '\'')
-             .Replace('\t', ' ');
-        var lines = s.Split('\n').Select(l => System.Text.RegularExpressions.Regex.Replace(l, " {2,}", " ").Trim());
-        var joined = string.Join(Environment.NewLine, lines);
-        return System.Text.RegularExpressions.Regex.Replace(joined, @"(\r?\n){3,}", Environment.NewLine + Environment.NewLine).Trim();
-    }
 }
