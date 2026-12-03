@@ -23,6 +23,9 @@ public partial class MainWindow
     private MusicPlayers.Player _musicSource = MusicPlayers.All[0]; // the chip that is chosen
     private bool _musicFullView;                                    // expanded player layout
     private string _musicSubfolder = "";
+    private string _musicCurrentFolder = "";
+    private List<string> _musicCurrentFiles = [];
+    private Point _musicDragStart;
     private int _musicSearch;
     private DateTime _musicPlayedAt = DateTime.Now;
     private readonly System.Windows.Threading.DispatcherTimer _musicIdleTimer = new() { Interval = TimeSpan.FromSeconds(30) };
@@ -89,6 +92,7 @@ public partial class MainWindow
         MusicViewButton.Visibility = On(open);
         MusicViewButton.Content = MusicSiteShown ? "\uE70D" : "\uE70E";
         MusicStopButton.Visibility = On(_musicWeb != null || _player.Open);
+        MusicSortButton.Visibility = On(_musicSource.Id == "files" && _musicCurrentFiles.Count > 1);
     }
 
     private void RemeasureMusic() { if (_mode == Mode.Expanded && TabMusic.IsChecked == true) Remeasure(); }
@@ -97,6 +101,9 @@ public partial class MainWindow
     {
         _musicSearch++;   // a search still running belongs to the previous source
         MusicResults.Children.Clear();
+        _musicCurrentFiles.Clear();
+        _musicCurrentFolder = "";
+        MusicSortButton.Visibility = Visibility.Collapsed;
         MusicResultsScroll.Visibility = Visibility.Collapsed;
     }
 
@@ -136,11 +143,16 @@ public partial class MainWindow
                 if (folder.Length == 0) { MusicNote(L.T("Выберите папку с музыкой")); return; }
                 var found = await Task.Run(() => MusicPlayers.FindFiles(folder, query));
                 if (search != _musicSearch) return;
-                for (int i = 0; i < found.Count; i++)
+                _musicCurrentFolder = folder;
+                if (_settings.MusicPlaylistOrder.TryGetValue(folder, out var savedOrder) && savedOrder.Count > 0)
                 {
-                    int at = i;
-                    MusicRow("\uE8D6", Path.GetFileNameWithoutExtension(found[i]), "", () => PlayOwn(() => _player.PlayFiles(found, at)));
+                    var rank = savedOrder.Select((path, index) => (path, index))
+                        .ToDictionary(x => x.path, x => x.index, StringComparer.OrdinalIgnoreCase);
+                    found = found.OrderBy(path => rank.TryGetValue(path, out var index) ? index : int.MaxValue)
+                        .ThenBy(path => path, StringComparer.CurrentCultureIgnoreCase).ToList();
                 }
+                _musicCurrentFiles = found;
+                RenderMusicFiles();
                 if (found.Count == 0) MusicNote(L.T("Ничего не найдено"));
             }
         }
@@ -280,7 +292,65 @@ public partial class MainWindow
         }
     }
 
-    private void MusicRow(string icon, string title, string info, Action play, Button? extra = null)
+    private void RenderMusicFiles()
+    {
+        MusicResults.Children.Clear();
+        var files = _musicCurrentFiles.ToList();
+        for (int i = 0; i < files.Count; i++)
+        {
+            int at = i;
+            var path = files[i];
+            MusicRow("\uE8D6", Path.GetFileNameWithoutExtension(path), "",
+                () => PlayOwn(() => _player.PlayFiles(files, at)), filePath: path);
+        }
+        MusicSortButton.Visibility = _musicCurrentFiles.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
+        MusicResultsScroll.Visibility = _musicCurrentFiles.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void MusicSort_Click(object sender, RoutedEventArgs e)
+    {
+        _musicCurrentFiles = _musicCurrentFiles.OrderBy(path => Path.GetFileNameWithoutExtension(path), StringComparer.CurrentCultureIgnoreCase).ToList();
+        SaveMusicPlaylistOrder();
+        RenderMusicFiles();
+    }
+
+    private void SaveMusicPlaylistOrder()
+    {
+        if (Settings.ReadOnly || string.IsNullOrWhiteSpace(_musicCurrentFolder)) return;
+        _settings.MusicPlaylistOrder ??= [];
+        _settings.MusicPlaylistOrder[_musicCurrentFolder] = _musicCurrentFiles.ToList();
+        _settings.Save();
+    }
+
+    private void MusicFileRow_DragOver(object sender, DragEventArgs e)
+    {
+        e.Effects = e.Data.GetDataPresent(typeof(string)) ? DragDropEffects.Move : DragDropEffects.None;
+        e.Handled = true;
+    }
+
+    private void MusicFileRow_Drop(object sender, DragEventArgs e)
+    {
+        if (sender is not FrameworkElement row || row.Tag is not string target
+            || e.Data.GetData(typeof(string)) is not string source) return;
+        int from = _musicCurrentFiles.FindIndex(path => string.Equals(path, source, StringComparison.OrdinalIgnoreCase));
+        int to = _musicCurrentFiles.FindIndex(path => string.Equals(path, target, StringComparison.OrdinalIgnoreCase));
+        if (from < 0 || to < 0 || from == to) return;
+        var moved = _musicCurrentFiles[from];
+        _musicCurrentFiles.RemoveAt(from);
+        _musicCurrentFiles.Insert(to, moved);
+        SaveMusicPlaylistOrder();
+        RenderMusicFiles();
+        e.Handled = true;
+    }
+
+    private void MusicFileRow_MouseMove(object sender, MouseEventArgs e)
+    {
+        if (e.LeftButton != MouseButtonState.Pressed || sender is not FrameworkElement row || row.Tag is not string path) return;
+        if ((e.GetPosition(row) - _musicDragStart).Length < 7) return;
+        DragDrop.DoDragDrop(row, path, DragDropEffects.Move);
+    }
+
+    private void MusicRow(string icon, string title, string info, Action play, Button? extra = null, string? filePath = null)
     {
         var line = new Grid { Width = 630 };   // the pill centres its content
         line.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(26) });
@@ -298,7 +368,14 @@ public partial class MainWindow
         line.Children.Add(right);
         var b = new Button { Style = (Style)FindResource("GhostPill"), Padding = new Thickness(8, 6, 8, 6), Content = line };
         b.Click += (_, _) => play();
-        var row = new DockPanel { Margin = new Thickness(0, 0, 0, 2) };
+        var row = new DockPanel { Margin = new Thickness(0, 0, 0, 2), Tag = filePath, AllowDrop = filePath != null };
+        if (filePath != null)
+        {
+            row.PreviewMouseLeftButtonDown += (_, e) => _musicDragStart = e.GetPosition(row);
+            row.MouseMove += MusicFileRow_MouseMove;
+            row.DragOver += MusicFileRow_DragOver;
+            row.Drop += MusicFileRow_Drop;
+        }
         if (extra != null) { DockPanel.SetDock(extra, Dock.Right); row.Children.Add(extra); }
         row.Children.Add(b);
         MusicResults.Children.Add(row);
