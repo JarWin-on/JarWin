@@ -15,7 +15,7 @@
     <Grid x:Name="Handle" Width="150" Height="20" HorizontalAlignment="Center" VerticalAlignment="Top"
           Background="#01000000" Visibility="Collapsed" Cursor="Hand"
           MouseEnter="Handle_MouseEnter" MouseLeave="Handle_MouseLeave"
-          MouseLeftButtonDown="Handle_MouseLeftButtonDown" MouseMove="Handle_MouseMove">
+          MouseLeftButtonDown="Handle_MouseLeftButtonDown">
       <Border x:Name="HandlePill" Width="56" Height="6" CornerRadius="3" VerticalAlignment="Top" Margin="0,3,0,0"
               Background="{DynamicResource IslandBg}" BorderBrush="{DynamicResource Fg3}" BorderThickness="0.8"
               Opacity="0.85"/>
@@ -365,13 +365,7 @@
 
             <!-- ======== MUSIC ======== -->
             <StackPanel x:Name="MusicPage" Width="720" Visibility="Collapsed">
-              <Grid x:Name="MusicFull">
-              <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="214"/>
-              </Grid.ColumnDefinitions>
-
-              <Border Style="{StaticResource Tile}" Margin="0,0,10,0">
+              <Grid x:Name="MusicFull"><Border Style="{StaticResource Tile}" Margin="0,0,10,0">
                 <StackPanel>
                   <Grid>
                     <Grid.ColumnDefinitions>
@@ -417,8 +411,7 @@
                               Margin="18,0" Click="PlayPause_Click"/>
                       <Button Style="{StaticResource IconButton}" Content="&#xE893;" Click="Next_Click"/>
                     </StackPanel>
-                    <Button x:Name="LikeButton" Style="{StaticResource IconButton}" Content="&#xEB51;" HorizontalAlignment="Right"
-                            ToolTip="В избранное" Click="Like_Click"/>
+
                   </Grid>
 
                   <Grid Margin="0,12,0,0">
@@ -435,21 +428,7 @@
                                Margin="10,0,0,0" VerticalAlignment="Center" MinWidth="70"/>
                   </Grid>
                 </StackPanel>
-              </Border>
-
-              <Border Grid.Column="1" Style="{StaticResource Tile}">
-                <Grid>
-                  <DockPanel x:Name="LikedPanel" Visibility="Visible">
-                    <TextBlock DockPanel.Dock="Top" Text="Избранное" Style="{StaticResource Muted}" Margin="0,0,0,6"/>
-                    <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="150">
-                      <StackPanel x:Name="LikedList"/>
-                    </ScrollViewer>
-                  </DockPanel>
-                  <Button x:Name="LikedToggle" Style="{StaticResource IconButton}" Content="&#xE728;" FontSize="12" Width="26" Height="26"
-                          HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-6,-6,0" ToolTip="Избранное" Click="LikedToggle_Click"/>
-                </Grid>
-              </Border>
-              </Grid>
+              </Border></Grid>
 
               <!-- the player in one line, while a service's site takes the place -->
               <Border x:Name="MusicBar" Style="{StaticResource Tile}" Padding="10,8" Visibility="Collapsed">
@@ -1165,7 +1144,7 @@
                 </Border>
                 <Border Style="{StaticResource Tile}" Margin="0,0,0,10">
                   <StackPanel>
-                    <CheckBox x:Name="HoverSwitch" Style="{StaticResource Switch}" Click="Behavior_Click" Content="Раскрывать при наведении"/>
+
                     <CheckBox x:Name="YieldSwitch" Style="{StaticResource Switch}" Click="Behavior_Click" Content="Уступать курсору"/>
                     <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,-4,0,6"
                                Text="Курсор пролетает по острову (в игре, по пути к вкладкам) — остров становится прозрачным и пропускает клики к окну под ним. Задержите на нём курсор или упритесь в верхний край — и он вернётся. В играх на весь экран не мешает совсем."/>
@@ -1214,7 +1193,7 @@
                     </DockPanel>
                     <CheckBox x:Name="ShotRevealSwitch" Style="{StaticResource Switch}" Click="Behavior_Click" Content="Показывать файл в Проводнике после сохранения"/>
 
-                    <CheckBox x:Name="FullscreenSwitch" Style="{StaticResource Switch}" Click="Behavior_Click" Content="Прятать в играх и полноэкранном режиме"/>
+
                     <DockPanel Margin="0,0,0,10">
                       <ComboBox x:Name="OpenHotkeyBox" DockPanel.Dock="Right" Style="{StaticResource SoftCombo}" Width="200"
                                 SelectionChanged="OpenHotkey_Changed"/>

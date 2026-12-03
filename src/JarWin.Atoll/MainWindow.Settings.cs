@@ -224,10 +224,8 @@ public partial class MainWindow
         HomeActionsChip.IsChecked = _settings.HomeActions;
         HomeMusicChip.IsChecked = _settings.HomeMusic;
         HomeAppsChip.IsChecked = _settings.HomeApps;
-        HoverSwitch.IsChecked = _settings.ExpandOnHover;
         YieldSwitch.IsChecked = _settings.YieldToCursor;
         PlacePerAppSwitch.IsChecked = _settings.PlacePerApp;
-        FullscreenSwitch.IsChecked = _settings.HideInFullscreen;
         AutostartSwitch.IsChecked = Autostart.IsEnabled;
         if (AppPackage.IsPackaged) UninstallButton.Visibility = Visibility.Collapsed;   // Store apps are removed in Windows Settings
         TranslateBox.Text = _settings.TranslateTo;
@@ -301,17 +299,12 @@ public partial class MainWindow
 
     private void Behavior_Click(object sender, RoutedEventArgs e)
     {
-        // "hide in fullscreen" and "FPS in games" exclude each other: turning one on turns the other off
-        if (sender == FullscreenSwitch && FullscreenSwitch.IsChecked == true) GameStatsSwitch.IsChecked = false;
-        if (sender == GameStatsSwitch && GameStatsSwitch.IsChecked == true) FullscreenSwitch.IsChecked = false;
-        _settings.ExpandOnHover = HoverSwitch.IsChecked == true;
         _settings.YieldToCursor = YieldSwitch.IsChecked == true;
         if (_settings.PlacePerApp != (PlacePerAppSwitch.IsChecked == true))
         {
             _settings.PlacePerApp = PlacePerAppSwitch.IsChecked == true;
             if (!_settings.PlacePerApp && _placeOwner != null) { _placeOwner = null; FloatToPlace(); }   // off: back to the usual place
         }
-        _settings.HideInFullscreen = FullscreenSwitch.IsChecked == true;
         _settings.GameStats = GameStatsSwitch.IsChecked == true;
         _settings.GameStatsOnlyListed = GameOnlyListedSwitch.IsChecked == true;
         RefreshGameAppsBlock();

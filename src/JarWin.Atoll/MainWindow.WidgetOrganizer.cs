@@ -16,6 +16,44 @@ public partial class MainWindow
         var stack = new StackPanel();
         body.Children.Add(stack);
 
+        var toolsPanel = new Border
+        {
+            Style = (Style)FindResource("Tile"),
+            Margin = new Thickness(0, 0, 0, 10),
+            Padding = new Thickness(12)
+        };
+        var toolsStack = new StackPanel();
+        var toolsTitle = new TextBlock
+        {
+            Text = L.T("Инструменты"),
+            FontSize = 12.5,
+            FontWeight = FontWeights.SemiBold,
+            Margin = new Thickness(0, 0, 0, 10)
+        };
+        toolsTitle.SetResourceReference(TextBlock.ForegroundProperty, "Fg2");
+        toolsStack.Children.Add(toolsTitle);
+        var tools = new WrapPanel();
+        foreach (var (id, label) in new[]
+        {
+            ("region", L.T("Вырезать область")),
+            ("ocr", L.T("Текст с картинки")),
+            ("qr", L.T("QR-код"))
+        })
+        {
+            var button = new Button
+            {
+                Style = (Style)FindResource("GhostPill"),
+                Content = label,
+                Padding = new Thickness(12, 7, 12, 7),
+                Margin = new Thickness(0, 0, 8, 8)
+            };
+            button.Click += async (_, _) => await RunAction(id);
+            tools.Children.Add(button);
+        }
+        toolsStack.Children.Add(tools);
+        toolsPanel.Child = toolsStack;
+        stack.Children.Add(toolsPanel);
+
         var sections = new (string Id, string Title, Func<Grid, Action> Build, double Height)[]
         {
             ("notes", L.T("Заметки"), page =>
@@ -68,12 +106,31 @@ public partial class MainWindow
             }
 
             stack.Children.Add(panel);
-            updates.Add(section.Build(content));
+            try
+            {
+                updates.Add(section.Build(content));
+            }
+            catch (Exception ex)
+            {
+                Log.Write($"organizer: build {section.Id}: {ex}");
+                content.Children.Clear();
+                var error = new TextBlock
+                {
+                    Text = L.T("Не удалось загрузить раздел. Подробности записаны в журнал."),
+                    TextWrapping = TextWrapping.Wrap,
+                    Margin = new Thickness(0, 4, 0, 4)
+                };
+                error.SetResourceReference(TextBlock.ForegroundProperty, "Fg2");
+                content.Children.Add(error);
+                updates.Add(() => { });
+            }
         }
 
         return () =>
         {
-            foreach (var update in updates) update();
+            foreach (var update in updates)
+                try { update(); }
+                catch (Exception ex) { Log.Write("organizer: refresh: " + ex); }
         };
     }
 

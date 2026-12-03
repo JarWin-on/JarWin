@@ -213,10 +213,10 @@ public sealed class Settings
     public string RestoreToasts { get; set; } = ""; // "1"/"0" while our "Не беспокоить" is on
 
     // behaviour
-    public bool HideInFullscreen { get; set; } = true;
+    public bool HideInFullscreen { get; set; } = false;
     /// <summary>Attached to the top edge of the screen like a notch (true) or floating pill (false).</summary>
     public bool Docked { get; set; }
-    public bool ExpandOnHover { get; set; } = true;
+    public bool ExpandOnHover { get; set; } = false;
     /// <summary>A cursor flying onto the island over another window (a game, a hand on its way to the tabs) goes through it.</summary>
     public bool YieldToCursor { get; set; } = true;
     /// <summary>The island remembers where it was moved for each program in front, and floats there.</summary>

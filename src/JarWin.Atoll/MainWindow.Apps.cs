@@ -38,16 +38,6 @@ public partial class MainWindow
         _appDots.Clear();
         _settings.DockApps.RemoveAll(p => !AppIndex.IsStoreApp(p) && !File.Exists(p) && !Directory.Exists(p));
         foreach (var path in _settings.DockApps) AppsRow.Children.Add(MakeAppItem(path));
-        AppsRow.Children.Add(MakePlusButton());
-        if (_settings.DockApps.Count == 0)
-        {
-            var hint = new TextBlock
-            {
-                Text = L.T("Добавьте приложения кнопкой «+» — они будут открываться в один клик"),
-                Style = (Style)FindResource("Muted"), FontSize = 12.5, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 0, 8),
-            };
-            AppsRow.Children.Add(hint);
-        }
         UpdateRunningApps();
         RefitIsland();
     }

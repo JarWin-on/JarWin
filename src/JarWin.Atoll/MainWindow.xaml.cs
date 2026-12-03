@@ -45,7 +45,6 @@ public partial class MainWindow : Window
     private readonly DispatcherTimer _tick = new() { Interval = TimeSpan.FromMilliseconds(250) };
     private readonly DispatcherTimer _gaze = new() { Interval = TimeSpan.FromMilliseconds(33) };
     private readonly DispatcherTimer _blink = new();
-    private readonly DispatcherTimer _expandDelay = new() { Interval = TimeSpan.FromMilliseconds(100) };
     private readonly DispatcherTimer _collapseDelay = new() { Interval = TimeSpan.FromMilliseconds(300) };
     private readonly DispatcherTimer _toastTimer = new();
     private readonly DispatcherTimer _watch = new() { Interval = TimeSpan.FromMilliseconds(600) };
@@ -93,8 +92,6 @@ public partial class MainWindow : Window
         _tick.Tick += (_, _) => Measure("tick", OnTick);
         _gaze.Tick += (_, _) => Measure("gaze", UpdateGaze);
         _blink.Tick += (_, _) => Blink();
-        // hover: not while typing (the cursor just happens to sit there), and on the tab that fits the moment
-        _expandDelay.Tick += (_, _) => { _expandDelay.Stop(); if (_mode == Mode.Compact && !_dragging && !Typing) OpenSmart(); };
         _collapseDelay.Tick += (_, _) => { _collapseDelay.Stop(); TryCollapse(); };
         _toastTimer.Tick += (_, _) => { _toastTimer.Stop(); if (_mode == Mode.Toast && !Island.IsMouseOver) SetMode(Mode.Compact); };
         _watch.Tick += (_, _) => Measure("fullscreen watch", WatchFullscreen);
@@ -3756,16 +3753,13 @@ public partial class MainWindow : Window
 
     private void Island_MouseEnter(object sender, MouseEventArgs e)
     {
-        if (_editMode) return;   // its size is being changed: it stays folded
+        if (_editMode) return;
         _collapseDelay.Stop();
         _shrinkTimer.Stop();
-        GrowWindow();   // room to open, before anything moves (resizing mid-animation would stutter)
-        if (_mode == Mode.Compact && !_dragging) PrecaptureFrost(TargetSize(Mode.Expanded));   // and the glass's picture for the open size
         if (_mode == Mode.Compact && !_dragging)
         {
-            Squish(1.05); // swells a little under the cursor
+            Squish(1.05);
             Kick(1.2);
-            if (_settings.ExpandOnHover) _expandDelay.Start();
         }
     }
 
@@ -3824,14 +3818,31 @@ public partial class MainWindow : Window
 
     private void RenderOrganizerPage(bool rebuild = false)
     {
-        if (rebuild)
+        try
         {
+            if (rebuild)
+            {
+                OrganizerPage.Children.Clear();
+                _organizerRefresh = null;
+            }
+            if (OrganizerPage.Children.Count == 0)
+                _organizerRefresh = OrganizerWidget(OrganizerPage);
+            _organizerRefresh?.Invoke();
+        }
+        catch (Exception ex)
+        {
+            Log.Write("organizer: page: " + ex);
             OrganizerPage.Children.Clear();
+            var error = new TextBlock
+            {
+                Text = L.T("Организатор не удалось загрузить. Подробности записаны в журнал."),
+                TextWrapping = TextWrapping.Wrap,
+                Margin = new Thickness(12)
+            };
+            error.SetResourceReference(TextBlock.ForegroundProperty, "Fg2");
+            OrganizerPage.Children.Add(error);
             _organizerRefresh = null;
         }
-        if (OrganizerPage.Children.Count == 0)
-            _organizerRefresh = OrganizerWidget(OrganizerPage);
-        _organizerRefresh?.Invoke();
     }
 
     private void OnPageShown()
@@ -3952,7 +3963,6 @@ public partial class MainWindow : Window
             if (Math.Abs(d.X) < 6 && Math.Abs(d.Y) < 6) return;
             _dragging = true;
             OnDragStarted();
-            _expandDelay.Stop();
             _collapseDelay.Stop();
             Island.CaptureMouse();
             _px.Snap(Left);
@@ -4029,8 +4039,12 @@ public partial class MainWindow : Window
         Unsquish(1.6);
         // easter egg: poking a character shows one of seven emotions
         if (TryEmote(e)) return;
-        // plain click on the compact pill opens it
-        if (_mode == Mode.Compact && !_editMode) OpenSmart();
+        // The compact island opens only after an explicit left click.
+        if (_mode == Mode.Compact && !_editMode)
+        {
+            PrecaptureFrost(TargetSize(Mode.Expanded));
+            OpenSmart();
+        }
     }
 
     // ================================================================ hide / show
@@ -4127,12 +4141,9 @@ public partial class MainWindow : Window
     }
 
     private bool _handlePressed;
-    private double _handlePressY;
 
     private void Handle_MouseEnter(object sender, MouseEventArgs e)
     {
-        // Reaching the physical top edge is enough to restore the hidden island.
-        if (_hidden) ShowIsland();
         var ease = new SpringEase { DampingRatio = 0.55 };
         HandlePill.BeginAnimation(WidthProperty, new DoubleAnimation(84, TimeSpan.FromMilliseconds(420)) { EasingFunction = ease });
         HandlePill.BeginAnimation(HeightProperty, new DoubleAnimation(9, TimeSpan.FromMilliseconds(420)) { EasingFunction = ease });
@@ -4151,7 +4162,6 @@ public partial class MainWindow : Window
     private void Handle_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
         _handlePressed = true;
-        _handlePressY = CursorDip().Y;
         Handle.CaptureMouse();
         Handle.MouseLeftButtonUp += HandleUp;
 
@@ -4160,17 +4170,6 @@ public partial class MainWindow : Window
             Handle.MouseLeftButtonUp -= HandleUp;
             Handle.ReleaseMouseCapture();
             if (_handlePressed) { _handlePressed = false; ShowIsland(); }
-        }
-    }
-
-    private void Handle_MouseMove(object sender, MouseEventArgs e)
-    {
-        // pull down to open
-        if (_handlePressed && CursorDip().Y - _handlePressY > 14)
-        {
-            _handlePressed = false;
-            Handle.ReleaseMouseCapture();
-            ShowIsland();
         }
     }
 
@@ -4192,11 +4191,8 @@ public partial class MainWindow : Window
         // or "FPS and load in games" (the two exclude each other, so asking only when the first one is on
         // meant the game pill never appeared for anyone who chose FPS)
         _fullscreenFront = _hwnd != IntPtr.Zero && (_testFullscreen ?? Native.IsFullscreenAppActive(_hwnd));   // also: the island steps aside for the cursor
-        bool fullscreenApp = (_settings.HideInFullscreen || _settings.GameStats) && _fullscreenFront;
-        // game mode: keep a tiny stats pill instead of hiding completely
-        bool game = _demoGame || (fullscreenApp && _settings.GameStats && IsGameWindow(fg));
-        // with the FPS switch on, a full-screen program that isn't a game (a browser video, a slideshow) gets "hide in full screen", which the FPS switch stands in for
-        bool fullscreen = fullscreenApp && (_settings.HideInFullscreen || (_settings.GameStats && !game));
+        // Full-screen apps do not hide the island. GameStats may still switch to the compact game pill.
+        bool game = _demoGame || (_settings.GameStats && _fullscreenFront && IsGameWindow(fg));
         if (game != _gameMode)
         {
             _gameMode = game;
@@ -4204,7 +4200,7 @@ public partial class MainWindow : Window
             if (_mode == Mode.Compact) MorphTo(TargetSize(Mode.Compact));
         }
         // also hide in front of the programs chosen in Settings (exe names)
-        bool fs = (fullscreen && !game) || IsHiddenApp(fg) || _demoHide;
+        bool fs = IsHiddenApp(fg) || _demoHide;
         SetGameFront(game || _fullscreenFront && !Native.IsZoomed(fg) && IsGameWindow(fg, onlyListed: false));   // (a maximized window over a hidden taskbar is no game)
         if (fs != _fullscreenHidden)
         {
@@ -4226,7 +4222,7 @@ public partial class MainWindow : Window
             }
         }
         // a menu of ours is open: pulling the island to the very top now would put it over that menu
-        if (!fs && !_dragging && _menusOpen == 0 && !(_gameFront && Native.IsAbove(_hwnd, fg))) Native.KeepTopmost(_hwnd);
+        if (!fs && !_dragging && _menusOpen == 0) Native.KeepTopmost(_hwnd);
         if (!fs) WatchFrontApp(fg);
     }
 

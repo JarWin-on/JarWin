@@ -58,44 +58,12 @@ public partial class MainWindow
     private void BuildHome()
     {
         ActionsGrid.Children.Clear();
-        var chosen = AllActions.Where(a => _settings.Actions.Contains(a.Id)).ToList();
-        var wide = chosen.Where(a => WideActions.Contains(a.Id)).ToList();
-        var round = chosen.Where(a => !WideActions.Contains(a.Id)).ToList();
-        double wideWidth = wide.Count == 0 ? 0 : Math.Floor((568 - 8.0 * wide.Count) / wide.Count);
-        double roundWidth = round.Count == 0 ? 0 : Math.Floor(Math.Min(113, 566.0 / Math.Max(5, round.Count)));
-
-        foreach (var (id, glyph, label) in wide.Concat(round))
-        {
-            var (top, _) = ActionColors.GetValueOrDefault(id, ("#3A9BFF", "#0A6CE0"));
-            var b = new Button
-            {
-                Style = (Style)FindResource(WideActions.Contains(id) ? "WideAction" : "RoundAction"),
-                Tag = glyph,
-                Content = label,
-                Width = WideActions.Contains(id) ? wideWidth : roundWidth,
-            };
-            if (WideActions.Contains(id)) b.Background = ChipBrush(id);
-            else
-            {
-                b.Foreground = TintText(top);
-                b.Background = TintBrush(top, 0x22);
-            }
-            b.Click += (_, _) => _ = RunAction(id);
-            ActionsGrid.Children.Add(b);
-        }
-
-        bool actions = _settings.HomeActions && ActionsGrid.Children.Count > 0;
-        ActionsGrid.Visibility = actions ? Visibility.Visible : Visibility.Collapsed;
-        HomeMusic.Visibility = _settings.HomeMusic ? Visibility.Visible : Visibility.Collapsed;
-        HomeStrips.Visibility = _settings.HomeMusic ? Visibility.Visible : Visibility.Collapsed;
-        HomeStrips.Margin = new Thickness(4, actions ? 6 : 0, 4, 0);
-        HomeApps.Visibility = _settings.HomeApps ? Visibility.Visible : Visibility.Collapsed;
-
-        if (!actions && !_settings.HomeMusic)
-        {
-            HomeStrips.Visibility = Visibility.Visible;
-            HomeMusic.Visibility = Visibility.Visible;
-        }
+        ActionsGrid.Visibility = Visibility.Collapsed;
+        HomeStrips.Visibility = Visibility.Collapsed;
+        HomeMusic.Visibility = Visibility.Collapsed;
+        HomeApps.Visibility = Visibility.Collapsed;
+        ClaudePlanTile.Visibility = Visibility.Collapsed;
+        HomeMissed.Visibility = Visibility.Collapsed;
         Remeasure();
     }
 
