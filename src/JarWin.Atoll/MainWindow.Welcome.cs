@@ -30,13 +30,16 @@ public partial class MainWindow
             return;
         }
         if (_settings.SeenVersion == ver) return;
+        bool isUpgrade = Version.TryParse(_settings.SeenVersion, out var previous) && Updater.Current > previous;
         _settings.SeenVersion = ver;
         _settings.Save();
-        if (WhatsNew(ver).Count == 0) return;
+        // A new JarWin baseline may have a lower version than the inherited Atoll build.
+        // Record that baseline silently; never announce a downgrade as an update.
+        if (!isUpgrade || WhatsNew(ver).Count == 0) return;
         Dispatcher.InvokeAsync(async () =>
         {
             await Task.Delay(4000);   // let the island settle after the update
-            ShowToast("", L.F("Atoll обновился до {0}", ver), L.T("Нажмите — что нового"), () => ShowWhatsNew(ver),
+            ShowToast("", L.F("JarWin обновился до {0}", ver), L.T("Нажмите — что нового"), () => ShowWhatsNew(ver),
                 (Brush)FindResource("AccentBlue"), ms: 9000);
         });
     }
@@ -66,7 +69,7 @@ public partial class MainWindow
         var win = new Window
         {
             WindowStyle = WindowStyle.None, AllowsTransparency = true, Background = Brushes.Transparent, ShowInTaskbar = false, Topmost = true,
-            ResizeMode = ResizeMode.NoResize, SizeToContent = SizeToContent.Height, Width = width + 48, Content = panel, Title = "Atoll",
+            ResizeMode = ResizeMode.NoResize, SizeToContent = SizeToContent.Height, Width = width + 48, Content = panel, Title = "JarWin",
             FontFamily = FontFamily, WindowStartupLocation = WindowStartupLocation.Manual,
         };
         win.SetResourceReference(System.Windows.Controls.Control.ForegroundProperty, "Fg");
@@ -139,7 +142,7 @@ public partial class MainWindow
             }
             if (step == 0)
             {
-                title.Text = L.T("Добро пожаловать в Atoll");
+                title.Text = L.T("Добро пожаловать в JarWin");
                 body.Children.Add(CardText(L.T("Остров уже наверху экрана. Выберите, как он выглядит — поменять можно в любой момент в настройках."), muted: true));
                 var cards = new WrapPanel { Margin = new Thickness(0, 4, 0, 0) };
                 foreach (var id in WelcomeThemes)
@@ -175,7 +178,6 @@ public partial class MainWindow
 
             buttons.Children.Add(dots);
             if (step > 0) buttons.Children.Add(CardButton(L.T("Назад"), "GhostPill", () => { step--; Render(); }));
-            if (step == 2) buttons.Children.Add(CardButton(L.T("Telegram-канал"), "GhostPill", () => SafeShell.OpenUrl(TelegramUrl)));
             buttons.Children.Add(step < 2
                 ? CardButton(L.T("Далее"), "AccentPill", () => { step++; Render(); })
                 : CardButton(L.T("Готово"), "AccentPill", () => { RefreshSettingsPage(); win.Close(); }));
@@ -225,7 +227,7 @@ public partial class MainWindow
     {
         var lines = WhatsNew(version);
         var (win, body, buttons, title) = OpenCard(460);
-        title.Text = L.F("Atoll {0} — что нового", version);
+        title.Text = L.F("JarWin {0} — что нового", version);
         if (lines.Count == 0) body.Children.Add(CardText(L.T("Исправления и мелкие улучшения."), muted: true));
         var list = new StackPanel();
         foreach (var line in lines)
@@ -250,8 +252,7 @@ public partial class MainWindow
             list.Children.Add(row);
         }
         body.Children.Add(new ScrollViewer { Content = list, MaxHeight = 460, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
-        buttons.Children.Add(CardButton(L.T("Telegram-канал"), "GhostPill", () => SafeShell.OpenUrl(TelegramUrl)));
-        if (!AppPackage.IsPackaged) buttons.Children.Add(CardButton(L.T("Все версии"), "GhostPill", () => SafeShell.OpenUrl("https://github.com/Fuwni/dynamic-island-windows/releases")));
+        if (!AppPackage.IsPackaged) buttons.Children.Add(CardButton(L.T("Все версии"), "GhostPill", () => SafeShell.OpenUrl(Updater.ReleasesPage)));
         buttons.Children.Add(CardButton(L.T("Понятно"), "AccentPill", win.Close));
         win.Show();
     }
