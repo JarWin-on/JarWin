@@ -3774,9 +3774,9 @@ public partial class MainWindow : Window
         }
     }
 
-    private RadioButton[] Tabs => [TabHome, TabMusic, TabWeather, TabChat, TabTimer, TabClip, TabNotes, TabCalendar, TabSystem, TabWidgets, TabSettings];
+    private RadioButton[] Tabs => [TabOrganizer, TabMusic, TabWeather, TabClip, TabSystem, TabSettings];
 
-    private FrameworkElement[] AllPages => [HomePage, MusicPage, WeatherPage, ChatPage, TimerPage, ClipPage, NotesPage, CalendarPage, SystemPage, WidgetsPage, SettingsPage];
+    private FrameworkElement[] AllPages => [OrganizerPage, MusicPage, WeatherPage, ClipPage, SystemPage, SettingsPage];
 
     private FrameworkElement CurrentPage
     {
@@ -3934,7 +3934,7 @@ public partial class MainWindow : Window
 
     private void Tab_Checked(object sender, RoutedEventArgs e)
     {
-        if (HomePage == null || TabSettings == null) return; // during InitializeComponent
+        if (OrganizerPage == null || TabSettings == null) return; // during InitializeComponent
         int index = Array.IndexOf(PageTabs.Append(TabSettings).ToArray(), sender as RadioButton);   // in the order the user sees
         double slide = index > _tabIndex ? 26 : index < _tabIndex ? -26 : 0;
         _tabIndex = Math.Max(0, index);
@@ -3953,9 +3953,19 @@ public partial class MainWindow : Window
     }
 
     /// <summary>Lazy work for the tab that just became visible.</summary>
+    private Action? _organizerRefresh;
+
+    private void RenderOrganizerPage()
+    {
+        if (OrganizerPage.Children.Count == 0)
+            _organizerRefresh = OrganizerWidget(OrganizerPage);
+        _organizerRefresh?.Invoke();
+    }
+
     private void OnPageShown()
     {
-        if (TabChat.IsChecked == true) _ = EnsureChatAsync();
+        if (TabOrganizer.IsChecked == true) RenderOrganizerPage();
+        else if (TabChat.IsChecked == true) _ = EnsureChatAsync();
         else if (TabMusic.IsChecked == true) RefreshVolume();
         else if (TabSettings.IsChecked == true) RefreshSettingsPage();
         else if (TabClip.IsChecked == true) RenderClipSection();
@@ -4367,6 +4377,7 @@ public partial class MainWindow : Window
         UpdateLive();
         if (_tickCount % 4 == 0)
         {
+            if (_mode == Mode.Expanded && TabOrganizer.IsChecked == true) _organizerRefresh?.Invoke();
             Measure("slow tick", SlowTick);
             if (_tickCount % 8 == 0) _media.PollLegacy();
             if (_mode == Mode.Expanded && TabMusic.IsChecked == true && !VolumeSlider.IsMouseCaptureWithin) RefreshVolume();
