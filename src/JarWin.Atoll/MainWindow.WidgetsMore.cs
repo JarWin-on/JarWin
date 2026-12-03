@@ -324,7 +324,7 @@ public partial class MainWindow
         void Refresh()
         {
             var items = Todos;
-            var key = string.Join("|", items.Select((t, i) => i + ":" + t.Text));
+            var key = string.Join("|", items.Select((t, i) => i + ":" + t.Id + ":" + t.Text + ":" + IsOrganizerItemPinned(OrganizerTaskWidgetId(t.Id))));
             count.Text = items.Count.ToString();
             if (key == lastKey) return;
             lastKey = key;
@@ -350,6 +350,14 @@ public partial class MainWindow
                 var label = W(item.Text, 13.5);
                 label.TextWrapping = TextWrapping.Wrap;
                 row.Children.Add(label);
+                var pin = Pill(IsOrganizerItemPinned(OrganizerTaskWidgetId(item.Id)) ? L.T("Открепить") : L.T("На стол"), () =>
+                {
+                    ToggleOrganizerDesktopItem(OrganizerTaskWidgetId(item.Id));
+                    lastKey = "";
+                    Refresh();
+                }, null, 66, 26);
+                DockPanel.SetDock(pin, Dock.Right);
+                row.Children.Add(pin);
 
                 check.MouseLeftButtonUp += (_, e) =>
                 {
