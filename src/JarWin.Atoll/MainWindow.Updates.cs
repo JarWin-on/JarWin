@@ -60,9 +60,12 @@ public partial class MainWindow
         var current = Updater.Current.ToString(3);
         if (_update == null)
         {
-            UpdateStatus.Text = Updater.ReleaseFeedAvailable
-                ? L.F("Установлена последняя версия · {0}", current)
-                : L.T("Релизы JarWin пока не опубликованы");
+            UpdateStatus.Text = Updater.ReleaseFeedAvailable switch
+            {
+                true => L.F("Установлена последняя версия · {0}", current),
+                false => L.T("Релизы JarWin пока не опубликованы"),
+                _ => Updater.LastCheckFailed ? L.T("Нет связи с GitHub") : L.T("Проверка обновлений ещё не выполнялась"),
+            };
             UpdateButton.Visibility = Visibility.Collapsed;
             return;
         }
