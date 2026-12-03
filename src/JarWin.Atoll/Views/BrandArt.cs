@@ -4,7 +4,7 @@ using System.Windows.Media;
 namespace DynamicIsland.Views;
 
 /// <summary>
-/// The Atoll mark, drawn in code so it stays sharp at every size: a graphite rounded tile with a
+/// The JarWin mark, drawn in code so it stays sharp at every size: a graphite rounded tile with a
 /// white ring-shaped pill (the atoll) and one warm dot in its lagoon — the island's live activity.
 /// </summary>
 public static class BrandArt
