@@ -766,7 +766,8 @@ public partial class MainWindow
             var icons = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 8) };
             foreach (var id in ids)
             {
-                var k = WidgetKinds.First(x => x.Id == id);
+                var k = WidgetKinds.FirstOrDefault(x => x.Id == id);
+                if (k == null) continue; // presets may outlive widgets removed in a later version
                 var dot = new Border { Width = 24, Height = 24, CornerRadius = new CornerRadius(8), Margin = new Thickness(0, 0, 4, 0), Background = Solid(0xFF, 0xFF, 0xFF, 0x22),
                                        Child = new TextBlock { Text = k.Icon, FontFamily = (FontFamily)FindResource("IconFont"), FontSize = 11, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } };
                 icons.Children.Add(dot);
