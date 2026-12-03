@@ -321,10 +321,6 @@ public sealed class Settings
     public bool WidgetLiveGlass { get; set; } = true;
     public bool WidgetsHidden { get; set; }
     public List<WidgetTodo> WidgetTodos { get; set; } = [];
-    /// <summary>Organizer sections: persistent order, hidden sections and sections pinned against removal.</summary>
-    public List<string> OrganizerSectionOrder { get; set; } = ["tasks", "notes", "timer", "stopwatch"];
-    public List<string> OrganizerHiddenSections { get; set; } = [];
-    public List<string> OrganizerPinnedSections { get; set; } = [];
     public string WaterDay { get; set; } = "";
     public int WaterCount { get; set; }
     public int WaterGoal { get; set; } = 8;
