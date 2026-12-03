@@ -129,7 +129,7 @@ public sealed class FpsMeter : IDisposable
     /// <summary>
     /// Started as administrator once (the same UAC prompt as granting access): adds the user to
     /// "Performance Log Users" for the next sign-in, and meanwhile measures FPS itself and hands the numbers
-    /// to Atoll through a small file — so FPS works at once, without signing out. Ends with Atoll.
+    /// to JarWin through a small file — so FPS works at once, without signing out. Ends with Atoll.
     /// </summary>
     public static void RunHelper(int parentPid)
     {
@@ -138,7 +138,7 @@ public sealed class FpsMeter : IDisposable
         using var meter = new FpsMeter("AtollFpsHelper");
         if (!meter.Start()) { Log.Write($"fps helper: no access (denied={meter.AccessDenied})"); return; }
         Process? parent;
-        try { parent = Process.GetProcessById(parentPid); } catch { Log.Write("fps helper: Atoll is gone"); return; }
+        try { parent = Process.GetProcessById(parentPid); } catch { Log.Write("fps helper: JarWin is gone"); return; }
         Directory.CreateDirectory(Path.GetDirectoryName(HelperFile)!);
         while (!parent.HasExited)
         {
@@ -219,7 +219,7 @@ public sealed class FpsMeter : IDisposable
 
     private static void AddToGroup() => AddToGroup(System.Security.Principal.WindowsIdentity.GetCurrent().User!);
 
-    /// <summary>DynamicIsland.exe --perf-log-users &lt;SID&gt;, started as administrator by <see cref="GrantAccess"/>.</summary>
+    /// <summary>JarWin.exe --perf-log-users &lt;SID&gt;, started as administrator by <see cref="GrantAccess"/>.</summary>
     public static int RunGrant(string[] args)
     {
         try
