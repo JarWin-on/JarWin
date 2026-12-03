@@ -63,7 +63,9 @@ public partial class MainWindow
 
         Note? current = StickyNote.Current(NotesStore.Notes, _settings.StickyNote);
         bool editing = false, filling = false;
-        var pinCurrent = Pill(L.T("На стол"), () =>
+        var save = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
+        Button pinCurrent = null!;
+        pinCurrent = Pill(L.T("На стол"), () =>
         {
             if (current == null) return;
             ToggleOrganizerDesktopItem(OrganizerNoteWidgetId(current.Id));
@@ -71,7 +73,6 @@ public partial class MainWindow
         }, null, 66, 26);
         DockPanel.SetDock(pinCurrent, Dock.Right);
         head.Children.Insert(0, pinCurrent);
-        var save = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
         void Commit()
         {
             save.Stop();
@@ -146,7 +147,7 @@ public partial class MainWindow
             pinCurrent.IsEnabled = current != null;
             if (others == null) return;
             var rest = NotesStore.Notes.Where(n => n != current).ToList();
-            var key = string.Join("\n", rest.Select(n => n.Id + n.Created.Ticks + n.Text + IsOrganizerItemPinned(OrganizerNoteWidgetId(n.Id))));
+            var key = string.Join("\n", rest.Select(n => n.Id.ToString("N") + n.Created.Ticks + n.Text + IsOrganizerItemPinned(OrganizerNoteWidgetId(n.Id))));
             if (key == shown && !force) return;
             shown = key;
             others.Children.Clear();
