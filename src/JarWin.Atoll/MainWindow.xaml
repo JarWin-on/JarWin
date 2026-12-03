@@ -271,7 +271,7 @@
           <v:RubberStack x:Name="TabStrip" Orientation="Horizontal" VerticalAlignment="Center" Rim="True" PillRadius="16">
             <v:RubberStack.RenderTransform><TranslateTransform x:Name="TabStripShift"/></v:RubberStack.RenderTransform>
             <RadioButton x:Name="TabHome" Style="{StaticResource TabButton}" GroupName="Tabs" Content="Главная" Tag="&#xE80F;" IsChecked="True" Checked="Tab_Checked"/>
-            <RadioButton x:Name="TabOrganizer" Style="{StaticResource TabButton}" GroupName="Tabs" Content="Организатор" Tag="&#xE8A9;" Checked="Tab_Checked"/>
+            <RadioButton x:Name="TabOrganizer" Style="{StaticResource TabButton}" GroupName="Tabs" Content="Организатор" Tag="&#xE8A5;" Checked="Tab_Checked"/>
             <RadioButton x:Name="TabMusic" Style="{StaticResource TabButton}" GroupName="Tabs" Content="Музыка" Tag="&#xE8D6;" Checked="Tab_Checked"/>
             <RadioButton x:Name="TabWeather" Style="{StaticResource TabButton}" GroupName="Tabs" Content="Погода" Tag="&#xE706;" Checked="Tab_Checked" Visibility="Collapsed"/>
             <RadioButton x:Name="TabChat" Style="{StaticResource TabButton}" GroupName="Tabs" Content="Чат" Tag="&#xE8BD;" Checked="Tab_Checked" Visibility="Collapsed"/>
@@ -366,10 +366,54 @@
             <!-- ======== MUSIC ======== -->
             <StackPanel x:Name="MusicPage" Width="720" Visibility="Collapsed">
               <DockPanel Margin="0,0,0,10" LastChildFill="True">
-                <Button x:Name="MusicPlaylistsButton" DockPanel.Dock="Right" Style="{StaticResource ToolChip}"
-                        Content="Плейлисты" FontSize="13" FontWeight="SemiBold" Padding="16,10"
-                        MinWidth="132" Height="48" Margin="10,0,0,0" VerticalAlignment="Center"
-                        Click="MusicPlaylists_Click"/>
+                <Border x:Name="MusicPlaylistsPanel" DockPanel.Dock="Right" Style="{StaticResource Tile}"
+                        Width="166" Margin="10,0,0,0" Padding="8" VerticalAlignment="Stretch">
+                  <StackPanel>
+                    <DockPanel Margin="2,0,0,6">
+                      <TextBlock Text="Плейлисты" Style="{StaticResource Caption}" VerticalAlignment="Center"/>
+                      <Button Style="{StaticResource IconButton}" DockPanel.Dock="Right" Width="26" Height="26"
+                              Content="&#xE710;" FontSize="12" ToolTip="Добавить папку как плейлист"
+                              Click="MusicPlaylistAdd_Click"/>
+                    </DockPanel>
+                    <ScrollViewer Height="184" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                                  PanningMode="VerticalOnly" CanContentScroll="False">
+                      <ScrollViewer.Resources>
+                        <Style TargetType="{x:Type ScrollBar}">
+                          <Setter Property="Width" Value="8"/>
+                          <Setter Property="Background" Value="Transparent"/>
+                          <Setter Property="Template">
+                            <Setter.Value>
+                              <ControlTemplate TargetType="{x:Type ScrollBar}">
+                                <Grid Background="Transparent">
+                                  <Track x:Name="PART_Track" IsDirectionReversed="True"
+                                         Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}"
+                                         Value="{TemplateBinding Value}" ViewportSize="{TemplateBinding ViewportSize}"
+                                         Orientation="{TemplateBinding Orientation}">
+                                    <Track.Thumb>
+                                      <Thumb>
+                                        <Thumb.Template>
+                                          <ControlTemplate TargetType="{x:Type Thumb}">
+                                            <Border x:Name="ThumbFace" Background="{DynamicResource Fg3}" CornerRadius="4" Margin="1,0"/>
+                                            <ControlTemplate.Triggers>
+                                              <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="ThumbFace" Property="Background" Value="{DynamicResource Fg2}"/>
+                                              </Trigger>
+                                            </ControlTemplate.Triggers>
+                                          </ControlTemplate>
+                                        </Thumb.Template>
+                                      </Thumb>
+                                    </Track.Thumb>
+                                  </Track>
+                                </Grid>
+                              </ControlTemplate>
+                            </Setter.Value>
+                          </Setter>
+                        </Style>
+                      </ScrollViewer.Resources>
+                      <StackPanel x:Name="MusicPlaylistsList"/>
+                    </ScrollViewer>
+                  </StackPanel>
+                </Border>
                 <Grid>
                   <Grid x:Name="MusicFull"><Border Style="{StaticResource Tile}" Margin="0,0,0,0">
                 <StackPanel>
