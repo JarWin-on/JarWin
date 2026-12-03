@@ -253,7 +253,7 @@ public partial class MainWindow
             var win = new Window
             {
                 WindowStyle = WindowStyle.None, AllowsTransparency = true, Background = Brushes.Transparent, ShowInTaskbar = false, Topmost = true, ShowActivated = false,
-                ResizeMode = ResizeMode.NoResize, Left = a.Left, Top = a.Top, Width = a.Width, Height = a.Height, Content = canvas, Title = "Atoll widget grid", Opacity = 0,
+                ResizeMode = ResizeMode.NoResize, Left = a.Left, Top = a.Top, Width = a.Width, Height = a.Height, Content = canvas, Title = "JarWin widget grid", Opacity = 0,
             };
             win.SourceInitialized += (_, _) =>
             {
@@ -480,7 +480,7 @@ public partial class MainWindow
         var win = new Window
         {
             WindowStyle = WindowStyle.None, AllowsTransparency = true, Background = Brushes.Transparent, ShowInTaskbar = false, Topmost = true,
-            ResizeMode = ResizeMode.NoResize, Content = GlassPanel(sheet, 26), Title = "Atoll widget editor", Width = 340, Height = h, Left = Math.Max(area.Left + 8, x), Top = y,
+            ResizeMode = ResizeMode.NoResize, Content = GlassPanel(sheet, 26), Title = "JarWin widget editor", Width = 340, Height = h, Left = Math.Max(area.Left + 8, x), Top = y,
         };
         self = win;
         win.SourceInitialized += (_, _) => FollowGlassPanel(win);
