@@ -435,7 +435,7 @@ public partial class MainWindow : Window
                     await Task.Delay(900); Shot("3-pill-date-battery");
                     _settings.PillClock = "time"; _settings.PillRight = "weather";
                     await DemoCommand("layoutpage"); await Task.Delay(1800); Shot("4-layout");
-                    _settings.TabOrder = ["TabOrganizer", "TabMusic", "TabClip", "TabSystem"]; _settings.HiddenTabs = ["TabWeather"];
+                    _settings.TabOrder = ["TabHome", "TabOrganizer", "TabMusic", "TabSystem"]; _settings.HiddenTabs = ["TabWeather"];
                     ApplyTabLayout();
                     TabSystem.IsChecked = true; await Task.Delay(2500);
                     ShowTabIcons(true, false); await Task.Delay(600); Shot("5-system-mixer-tabs");
