@@ -30,30 +30,9 @@ public partial class MainWindow
     /// <summary>~30 times a second, from the gaze loop.</summary>
     private void UpdateYield(Native.POINT cursor)
     {
-        // Keep the island interactive over full-screen apps and games. The old "game" branch
-        // deliberately left it click-through for as long as the cursor stayed on the pill.
-        if (!_settings.YieldToCursor || _mode != Mode.Compact || _dragging || _hidden ||
-            _fullscreenHidden || _fullscreenFront || _gameMode || !Island.IsVisible)
-        {
-            if (_yield.Reset()) StopYield(reopen: false);
-            return;
-        }
-        Rect island;
-        try
-        {
-            var tl = Island.PointToScreen(new Point(0, 0));
-            // both corners from the screen: the island's own size setting (80–130 %) counts too
-            island = new Rect(tl, Island.PointToScreen(new Point(Island.ActualWidth, Island.ActualHeight)));
-            island.Inflate(4, 4);
-        }
-        catch (InvalidOperationException) { return; }
-        var p = new Point(cursor.X, cursor.Y);
-        bool inside = island.Contains(p);
-        bool top = inside && p.Y <= System.Windows.Forms.Screen.FromPoint(new System.Drawing.Point(cursor.X, cursor.Y)).Bounds.Top + 1;
-        bool under = inside && (_testWindowUnder ?? WindowUnder(island));
-        int change = _yield.Step(_yieldClock.ElapsedMilliseconds, p, inside, top, under, _gameMode || _fullscreenFront);
-        if (change > 0) StartYield();
-        else if (change < 0) StopYield(reopen: inside);
+        // The island must remain clickable when the pointer reaches it. The former cursor-yield
+        // behavior switched the whole transparent window to WS_EX_TRANSPARENT on hover.
+        if (_yield.Reset()) StopYield(reopen: false);
     }
 
     /// <summary>Another program's window (not the desktop, not the taskbar, not ours) lies under the island.</summary>
