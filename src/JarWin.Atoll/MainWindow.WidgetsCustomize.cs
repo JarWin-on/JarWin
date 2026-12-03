@@ -214,20 +214,24 @@ public partial class MainWindow
         bool first = true;
         foreach (var (a, g) in Grids())
         {
-            var canvas = new Canvas { Width = a.Width, Height = a.Height, Background = new SolidColorBrush(Color.FromArgb(0x40, 0, 0, 0)) };
             double cr = Math.Round(WidgetCard.Radius * g.Spec.Cell / g.Spec.Span(2));
-            for (int c = 0; c < g.Cols; c++)
-                for (int r = 0; r < g.Rows; r++)
-                {
-                    var cell = new Rectangle
-                    {
-                        Width = g.Spec.Cell, Height = g.Spec.Cell, RadiusX = cr, RadiusY = cr, IsHitTestVisible = false,
-                        Stroke = new SolidColorBrush(Color.FromArgb(0x1C, 0xFF, 0xFF, 0xFF)), StrokeThickness = 1,
-                        Fill = new SolidColorBrush(Color.FromArgb(0x08, 0xFF, 0xFF, 0xFF)),
-                    };
-                    Canvas.SetLeft(cell, g.X0 - a.Left + c * g.Spec.Step); Canvas.SetTop(cell, g.Y0 - a.Top + r * g.Spec.Step);
-                    canvas.Children.Add(cell);
-                }
+            var cellGeometry = new RectangleGeometry(new Rect(0, 0, g.Spec.Cell, g.Spec.Cell), cr, cr);
+            var cellDrawing = new GeometryDrawing(
+                new SolidColorBrush(Color.FromArgb(0x08, 0xFF, 0xFF, 0xFF)),
+                new Pen(new SolidColorBrush(Color.FromArgb(0x1C, 0xFF, 0xFF, 0xFF)), 1),
+                cellGeometry);
+            var gridBrush = new DrawingBrush(cellDrawing)
+            {
+                TileMode = TileMode.Tile,
+                Viewport = new Rect(0, 0, g.Spec.Step, g.Spec.Step),
+                ViewportUnits = BrushMappingMode.Absolute,
+                Viewbox = new Rect(0, 0, g.Spec.Step, g.Spec.Step),
+                ViewboxUnits = BrushMappingMode.Absolute,
+                Stretch = Stretch.Fill,
+                Transform = new TranslateTransform(g.X0 - a.Left, g.Y0 - a.Top),
+            };
+            gridBrush.Freeze();
+            var canvas = new Canvas { Width = a.Width, Height = a.Height, Background = gridBrush };
             var target = new Border
             {
                 CornerRadius = new CornerRadius(WidgetCard.Radius), BorderThickness = new Thickness(2), Visibility = Visibility.Collapsed, IsHitTestVisible = false,
