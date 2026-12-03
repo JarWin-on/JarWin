@@ -1056,7 +1056,6 @@ public partial class MainWindow
         "water" => WaterWidget(body, wash),
 
         "volume" => VolumeWidget(body, wash),
-        "launcher" => LauncherWidget(body, _buildSize == WidgetSize.Large ? 16 : 8),
         "photos" => PhotosWidget(body, wash, big: false),
         "moon" => MoonWidget(body),
         "month" => MonthWidget(body),
