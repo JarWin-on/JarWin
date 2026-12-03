@@ -4,9 +4,9 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
-using JarWin.Atoll.Services;
+using DynamicIsland.Services;
 
-namespace JarWin.Atoll.Views;
+namespace DynamicIsland.Views;
 
 /// <summary>
 /// A row (or column) of radio buttons with one rubber pill under the chosen one (after designbookmark's Rubber

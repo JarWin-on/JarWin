@@ -4,9 +4,9 @@ using System.Text;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
-using JarWin.Atoll.Services;
+using DynamicIsland.Services;
 
-namespace JarWin.Atoll.Views;
+namespace DynamicIsland.Views;
 
 /// <summary>
 /// iOS 26-style colour split: red and blue channels slide apart for a split second, like a misaligned print.
@@ -75,7 +75,7 @@ float4 main(float2 uv : TEXCOORD) : COLOR
             }
             catch (Exception e)
             {
-                System.Diagnostics.Trace.WriteLine("chromatic shader: " + e.Message);
+                Log.Write("chromatic shader: " + e.Message);
             }
         }
         return _shader == null ? null : new ChromaticEffect(_shader);

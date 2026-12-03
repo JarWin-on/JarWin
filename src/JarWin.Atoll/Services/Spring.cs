@@ -1,4 +1,4 @@
-namespace JarWin.Atoll.Services;
+namespace DynamicIsland.Services;
 
 /// <summary>
 /// Critically-ish damped spring. Gives the island its soft, "liquid" morph:

@@ -1,11 +1,11 @@
-using System.IO;
+﻿using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows.Threading;
 
-namespace JarWin.Atoll.Services;
+namespace DynamicIsland.Services;
 
 /// <summary>
-/// Original Atoll Magnification API capture path: a picture of the screen WITHOUT one window (the island),
+/// A picture of the screen WITHOUT one window (the island), taken through the Windows Magnification API:
 /// its filter list leaves chosen windows out of what it draws. Unlike hiding the window from all capture,
 /// the island stays visible to screenshots, recordings and screen sharing — and the glass still sees
 /// what is behind it. The magnifier lives on a thread of its own, so a grab never holds the island's UI
@@ -13,7 +13,7 @@ namespace JarWin.Atoll.Services;
 /// </summary>
 public static class MagCapture
 {
-    private static readonly MagNative.MagScalingCallback Callback = OnImage;   // kept alive for as long as the process runs
+    private static readonly Native.MagScalingCallback Callback = OnImage;   // kept alive for as long as the process runs
     private static readonly object StartLock = new();
     private static volatile Dispatcher? _thread;
     private static volatile bool _failed;
@@ -34,7 +34,7 @@ public static class MagCapture
     // marker is written before the first grab and removed after a few good ones or on a normal exit. Still there
     // at the next start means the last run died in here: the magnifier stays off (solid glass while the island
     // is visible to capture) until the user asks to try again on the Check page.
-    private static string GuardDir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "JarWin", "Atoll");
+    private static string GuardDir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DynamicIsland");
     private static string PendingFile => Path.Combine(GuardDir, "magnifier.pending");
     private static string DisabledFile => Path.Combine(GuardDir, "magnifier.disabled");
     private const int GoodGrabsToTrust = 20;
@@ -58,7 +58,7 @@ public static class MagCapture
             {
                 File.WriteAllText(DisabledFile, "Atoll died inside the Magnification API; the glass uses no magnifier until this file is gone.");
                 File.Delete(PendingFile);
-                System.Diagnostics.Trace.WriteLine("glass (magnifier): the last run died inside it — switched off");
+                Log.Write("glass (magnifier): the last run died inside it — switched off");
             }
             if (File.Exists(DisabledFile))
             {
@@ -70,7 +70,7 @@ public static class MagCapture
             Directory.CreateDirectory(GuardDir);
             File.WriteAllText(PendingFile, DateTime.UtcNow.ToString("o"));
         }
-        catch (Exception e) { System.Diagnostics.Trace.WriteLine("glass (magnifier): guard: " + e.Message); }   // no guard is better than no glass
+        catch (Exception e) { Log.Write("glass (magnifier): guard: " + e.Message); }   // no guard is better than no glass
         return true;
     }
 
@@ -79,14 +79,14 @@ public static class MagCapture
     {
         if (!UseGuard) return;
         try { File.Delete(PendingFile); }
-        catch (Exception e) { System.Diagnostics.Trace.WriteLine("glass (magnifier): guard: " + e.Message); }
+        catch (Exception e) { Log.Write("glass (magnifier): guard: " + e.Message); }
     }
 
     /// <summary>The Check page's "Try again": the magnifier is allowed once more (guarded the same way).</summary>
     public static void TryAgain()
     {
         try { File.Delete(DisabledFile); }
-        catch (Exception e) { System.Diagnostics.Trace.WriteLine("glass (magnifier): guard: " + e.Message); }
+        catch (Exception e) { Log.Write("glass (magnifier): guard: " + e.Message); }
         CrashedBefore = false;
         _guardChecked = false;
         _failed = false;
@@ -144,11 +144,11 @@ public static class MagCapture
     {
         _failed = true;
         _works = 0;
-        if (why != _lastProblem) System.Diagnostics.Trace.WriteLine("glass (magnifier): " + why);
+        if (why != _lastProblem) Log.Write("glass (magnifier): " + why);
         _lastProblem = why;
     }
 
-    private static bool OnImage(IntPtr hwnd, IntPtr src, MagNative.MAGIMAGEHEADER h, IntPtr dst, MagNative.MAGIMAGEHEADER dh, MagNative.RECT unclipped, MagNative.RECT clipped, IntPtr dirty)
+    private static bool OnImage(IntPtr hwnd, IntPtr src, Native.MAGIMAGEHEADER h, IntPtr dst, Native.MAGIMAGEHEADER dh, Native.RECT unclipped, Native.RECT clipped, IntPtr dirty)
     {
         try
         {
@@ -162,7 +162,7 @@ public static class MagCapture
         }
         catch (Exception e)
         {
-            if (_lastProblem != e.Message) System.Diagnostics.Trace.WriteLine("glass (magnifier): picture: " + e.Message);
+            if (_lastProblem != e.Message) Log.Write("glass (magnifier): picture: " + e.Message);
             _lastProblem = e.Message;
         }
         return true;
@@ -178,66 +178,32 @@ public static class MagCapture
     {
         if (!_initialized)
         {
-            if (!MagNative.MagInitialize()) { Fail("MagInitialize failed"); return false; }
+            if (!Native.MagInitialize()) { Fail("MagInitialize failed"); return false; }
             _initialized = true;
         }
-        if (_mag != IntPtr.Zero && !MagNative.IsWindow(_mag)) { _mag = _host = IntPtr.Zero; }
+        if (_mag != IntPtr.Zero && !Native.IsWindow(_mag)) { _mag = _host = IntPtr.Zero; }
         if (_mag == IntPtr.Zero || w > _magW || h > _magH)
         {
-            if (_host != IntPtr.Zero) MagNative.DestroyWindow(_host);   // the magnifier is its child: it goes too
+            if (_host != IntPtr.Zero) Native.DestroyWindow(_host);   // the magnifier is its child: it goes too
             _host = _mag = _excluded = IntPtr.Zero;
             // a little room to grow (the island opens wider than it folds), in steps of 64 pixels
             static int Room(int need, int was) => Math.Max(was, (need * 5 / 4 + 63) / 64 * 64);
             _magW = Room(w, _magW);
             _magH = Room(h, _magH);
-            var inst = MagNative.GetModuleHandle(null);
-            _host = MagNative.CreateWindowEx(MagNative.WS_EX_LAYERED, "Static", "AtollGlassHost", MagNative.WS_POPUP, 0, 0, 0, 0, IntPtr.Zero, IntPtr.Zero, inst, IntPtr.Zero);
+            var inst = Native.GetModuleHandle(null);
+            _host = Native.CreateWindowEx(Native.WS_EX_LAYERED, "Static", "AtollGlassHost", Native.WS_POPUP, 0, 0, 0, 0, IntPtr.Zero, IntPtr.Zero, inst, IntPtr.Zero);
             if (_host == IntPtr.Zero) { Fail("no host window (" + Marshal.GetLastWin32Error() + ")"); return false; }
-            _mag = MagNative.CreateWindowEx(0, "Magnifier", "AtollGlass", MagNative.WS_CHILD | MagNative.WS_VISIBLE, 0, 0, _magW, _magH, _host, IntPtr.Zero, inst, IntPtr.Zero);
+            _mag = Native.CreateWindowEx(0, "Magnifier", "AtollGlass", Native.WS_CHILD | Native.WS_VISIBLE, 0, 0, _magW, _magH, _host, IntPtr.Zero, inst, IntPtr.Zero);
             if (_mag == IntPtr.Zero) { Fail("no magnifier window (" + Marshal.GetLastWin32Error() + ")"); return false; }
-            if (!MagNative.MagSetImageScalingCallback(_mag, Callback)) { Fail("MagSetImageScalingCallback failed"); return false; }
-            System.Diagnostics.Trace.WriteLine($"glass (magnifier): window {_magW}x{_magH}");
+            if (!Native.MagSetImageScalingCallback(_mag, Callback)) { Fail("MagSetImageScalingCallback failed"); return false; }
+            Log.Write($"glass (magnifier): window {_magW}x{_magH}");
         }
         if (_excluded != exclude)
         {
-            if (!MagNative.MagSetWindowFilterList(_mag, MagNative.MW_FILTERMODE_EXCLUDE, 1, [exclude])) { Fail("MagSetWindowFilterList failed"); return false; }
+            if (!Native.MagSetWindowFilterList(_mag, Native.MW_FILTERMODE_EXCLUDE, 1, [exclude])) { Fail("MagSetWindowFilterList failed"); return false; }
             _excluded = exclude;
         }
         return true;
-    }
-
-    /// <summary>Releases the native magnifier window and its dedicated dispatcher thread.</summary>
-    public static void Shutdown()
-    {
-        var thread = _thread;
-        if (thread == null) return;
-
-        try
-        {
-            // Queue native cleanup rather than synchronously waiting on the UI thread:
-            // a driver callback must never make closing the island hang.
-            thread.BeginInvoke(DispatcherPriority.Send, new Action(() =>
-            {
-                try
-                {
-                    if (_host != IntPtr.Zero) MagNative.DestroyWindow(_host);
-                    _host = _mag = _excluded = IntPtr.Zero;
-                    _magW = _magH = 0;
-                }
-                finally
-                {
-                    thread.BeginInvokeShutdown(DispatcherPriority.Send);
-                }
-            }));
-        }
-        catch (Exception e)
-        {
-            System.Diagnostics.Trace.WriteLine("glass (magnifier) shutdown: " + e.Message);
-        }
-        finally
-        {
-            _thread = null;
-        }
     }
 
     private static byte[]? CaptureHere(IntPtr exclude, System.Drawing.Rectangle r, int w, int h, byte[]? buffer)
@@ -250,7 +216,7 @@ public static class MagCapture
             if (!Ensure(exclude, r.Width, r.Height)) return null;
             _got = false;
             _wantW = r.Width; _wantH = r.Height;
-            if (!MagNative.MagSetWindowSource(_mag, new MagNative.RECT { Left = r.Left, Top = r.Top, Right = r.Right, Bottom = r.Bottom })) { Fail("MagSetWindowSource failed"); return null; }
+            if (!Native.MagSetWindowSource(_mag, new Native.RECT { Left = r.Left, Top = r.Top, Right = r.Right, Bottom = r.Bottom })) { Fail("MagSetWindowSource failed"); return null; }
             if (!_got || _full == null) { Fail("this Windows gives no picture"); return null; }
             _works = 1;
             if (++_goodGrabs == GoodGrabsToTrust) MarkClean();

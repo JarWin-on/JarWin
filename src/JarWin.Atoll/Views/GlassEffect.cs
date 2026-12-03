@@ -3,9 +3,9 @@ using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
 using System.Windows.Media.Media3D;
-using JarWin.Atoll.Services;
+using DynamicIsland.Services;
 
-namespace JarWin.Atoll.Views;
+namespace DynamicIsland.Views;
 
 /// <summary>
 /// Liquid glass over the blurred desktop picture: near the rim the glass is a thick lens that bends the picture
@@ -124,7 +124,7 @@ float4 main(float2 uv : TEXCOORD) : COLOR
                 ps.SetStreamSource(new MemoryStream(ChromaticEffect.Compile(Hlsl, "main", "ps_3_0")));
                 _shader = ps;
             }
-            catch (Exception e) { System.Diagnostics.Trace.WriteLine("glass shader: " + e.Message); }
+            catch (Exception e) { Log.Write("glass shader: " + e.Message); }
         }
         return _shader == null ? null : new GlassEffect(_shader);
     }
