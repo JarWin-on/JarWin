@@ -109,7 +109,7 @@ public partial class MainWindow
             if (pageMode && section.Id is "timer" or "stopwatch")
             {
                 var desktopId = section.Id == "timer" ? OrganizerTimerWidgetId : OrganizerStopwatchWidgetId;
-                var pin = Pill(IsOrganizerItemPinned(desktopId) ? L.T("Убрать с экрана") : L.T("На рабочий стол"), () =>
+                var pin = Pill(IsOrganizerItemPinned(desktopId) ? L.T("Убрать с экрана") : L.T("На экран"), () =>
                 {
                     ToggleOrganizerDesktopItem(desktopId);
                     RenderOrganizerPage(rebuild: true);
