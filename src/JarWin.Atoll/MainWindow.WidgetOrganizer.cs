@@ -5,7 +5,7 @@ namespace DynamicIsland;
 
 public partial class MainWindow
 {
-    /// <summary>One home for personal organization: tasks, reminders, notes and time tools.</summary>
+    /// <summary>One home for personal organization: tasks, reminders, notes, a timer and a stopwatch.</summary>
     private Action OrganizerWidget(Grid body)
     {
         var root = new Grid();
@@ -24,35 +24,21 @@ public partial class MainWindow
         void Add(string title, Func<Grid, Action> build)
         {
             var page = new Grid { Margin = new Thickness(8, 8, 8, 4) };
-            var tick = build(page);
-            updates.Add(tick);
+            updates.Add(build(page));
             tabs.Items.Add(new TabItem { Header = L.T(title), Content = page });
         }
 
         Add("Задачи", page => TodoWidget(page, compact: false));
         Add("Напоминания", RemindersWidget);
         Add("Заметки", NotesWidget);
-        Add("Таймер", page =>
-        {
-            var inner = new TabControl();
-            var timerPage = new Grid { Margin = new Thickness(8) };
-            var countdownPage = new Grid { Margin = new Thickness(8) };
-            var timerTick = TimerTab(timerPage);
-            var countdownTick = CountdownEditor(countdownPage, new Border());
-            inner.Items.Add(new TabItem { Header = L.T("Обычный таймер"), Content = timerPage });
-            inner.Items.Add(new TabItem { Header = L.T("До события"), Content = countdownPage });
-            page.Children.Add(inner);
-            return () => { timerTick(); countdownTick(); };
-        });
+        Add("Таймер", TimerTab);
         Add("Секундомер", page => StopwatchWidget(page, big: true));
 
+        // Keep every section's live view current, including running timers when another tab is open.
         return () =>
         {
-            if (tabs.SelectedContent is Grid selected)
-            {
-                int index = tabs.SelectedIndex;
-                if (index >= 0 && index < updates.Count) updates[index]();
-            }
+            foreach (var update in updates)
+                update();
         };
     }
 }
