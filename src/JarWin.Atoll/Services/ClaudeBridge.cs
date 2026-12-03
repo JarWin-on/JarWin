@@ -159,7 +159,7 @@ public sealed class ClaudeBridge
                     if (behavior is "allow" or "deny")
                     {
                         var decision = new JsonObject { ["behavior"] = behavior };
-                        if (behavior == "deny") decision["message"] = "The user denied this from Atoll.";
+                        if (behavior == "deny") decision["message"] = "The user denied this from JarWin.";
                         response = new JsonObject
                         {
                             ["hookSpecificOutput"] = new JsonObject
