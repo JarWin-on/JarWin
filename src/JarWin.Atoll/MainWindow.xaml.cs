@@ -427,7 +427,7 @@ public partial class MainWindow : Window
                     await Task.Delay(900); Shot("3-pill-date-battery");
                     _settings.PillClock = "time"; _settings.PillRight = "weather";
                     await DemoCommand("layoutpage"); await Task.Delay(1800); Shot("4-layout");
-                    _settings.TabOrder = ["TabOrganizer", "TabNotes", "TabMusic", "TabTimer", "TabClip", "TabSystem"]; _settings.HiddenTabs = ["TabChat", "TabCalendar", "TabWeather"];
+                    _settings.TabOrder = ["TabOrganizer", "TabMusic", "TabClip", "TabSystem"]; _settings.HiddenTabs = ["TabWeather"];
                     ApplyTabLayout();
                     TabSystem.IsChecked = true; await Task.Delay(2500);
                     ShowTabIcons(true, false); await Task.Delay(600); Shot("5-system-mixer-tabs");
@@ -3086,7 +3086,7 @@ public partial class MainWindow : Window
                             else
                             {
                                 if (page == "home") { HomeMissed.Clear(); for (int i = 0; i < 3; i++) HomeMissed.Add(new("", null, "Card " + i, "a message with some text in it", DateTime.Now, null)); }
-                                (page == "timer" ? TabTimer : page == "home" ? TabOrganizer : TabSettings).IsChecked = true;
+                                (page == "timer" || page == "home" ? TabOrganizer : TabSettings).IsChecked = true;
                                 _pinnedOpen = true; Expand();
                             }
                             await Task.Delay(1800);
@@ -3935,6 +3935,11 @@ public partial class MainWindow : Window
     private void Tab_Checked(object sender, RoutedEventArgs e)
     {
         if (OrganizerPage == null || TabSettings == null) return; // during InitializeComponent
+        if (sender == TabHome || sender == TabChat || sender == TabTimer || sender == TabNotes || sender == TabCalendar || sender == TabWidgets)
+        {
+            TabOrganizer.IsChecked = true;
+            return;
+        }
         int index = Array.IndexOf(PageTabs.Append(TabSettings).ToArray(), sender as RadioButton);   // in the order the user sees
         double slide = index > _tabIndex ? 26 : index < _tabIndex ? -26 : 0;
         _tabIndex = Math.Max(0, index);
