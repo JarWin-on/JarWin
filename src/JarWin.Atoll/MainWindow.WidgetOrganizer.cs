@@ -9,25 +9,23 @@ namespace DynamicIsland;
 
 public partial class MainWindow
 {
-    /// <summary>One continuous organizer surface: tasks, notes, timer and stopwatch.</summary>
+    /// <summary>One continuous Organizer page; it grows with its content like the original Atoll pages.</summary>
     private Action OrganizerWidget(Grid body)
     {
         bool pageMode = Window.GetWindow(body) is not DesktopWidgetWindow;
         var stack = new StackPanel();
-        var scroll = new ScrollViewer
-        {
-            Content = stack,
-            MaxHeight = 540,
-            VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-            HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
-            CanContentScroll = false
-        };
-        body.Children.Add(scroll);
+        body.Children.Add(stack);
 
         var sections = new (string Id, string Title, Func<Grid, Action> Build, double Height)[]
         {
             ("tasks", L.T("Задачи"), page => TodoWidget(page, compact: false), 120),
-            ("notes", L.T("Заметки"), NotesWidget, 150),
+            ("notes", L.T("Заметки"), page =>
+            {
+                var previous = _buildSize;
+                _buildSize = WidgetSize.Large;
+                try { return NotesWidget(page); }
+                finally { _buildSize = previous; }
+            }, 150),
             ("timer", L.T("Таймер"), OrganizerTimerWidget, 110),
             ("stopwatch", L.T("Секундомер"), page => StopwatchWidget(page, big: true), 120),
         };
@@ -35,33 +33,41 @@ public partial class MainWindow
 
         foreach (var section in sections)
         {
+            var content = new Grid { MinHeight = section.Height };
+            var inner = new StackPanel();
+            var heading = new TextBlock
+            {
+                Text = section.Title,
+                FontSize = 12.5,
+                FontWeight = FontWeights.SemiBold,
+                Margin = new Thickness(0, 0, 0, 10)
+            };
+            heading.SetResourceReference(TextBlock.ForegroundProperty, "Fg2");
+            inner.Children.Add(heading);
+            inner.Children.Add(content);
             var panel = new Border
             {
-                CornerRadius = new CornerRadius(16),
-                Padding = new Thickness(12),
+                Style = (Style)FindResource("Tile"),
                 Margin = new Thickness(0, 0, 0, 10),
+                Child = inner
             };
-            panel.SetResourceReference(Border.BackgroundProperty, "WFill");
-            var root = new StackPanel();
-            var header = new DockPanel { Margin = new Thickness(0, 0, 0, 8) };
-            var label = W(section.Title, 12.5, FontWeights.SemiBold, Dim);
-            DockPanel.SetDock(label, Dock.Left);
-            header.Children.Add(label);
+
             if (pageMode && section.Id is "timer" or "stopwatch")
             {
                 var desktopId = section.Id == "timer" ? OrganizerTimerWidgetId : OrganizerStopwatchWidgetId;
-                var desktopPin = Pill(IsOrganizerItemPinned(desktopId) ? L.T("Убрать с экрана") : L.T("На рабочий стол"), () =>
+                var pin = Pill(IsOrganizerItemPinned(desktopId) ? L.T("Убрать с экрана") : L.T("На рабочий стол"), () =>
                 {
                     ToggleOrganizerDesktopItem(desktopId);
                     RenderOrganizerPage(rebuild: true);
                 }, null, double.NaN, 26);
-                DockPanel.SetDock(desktopPin, Dock.Right);
-                header.Children.Add(desktopPin);
+                var header = new DockPanel { Margin = new Thickness(0, 0, 0, 8) };
+                DockPanel.SetDock(pin, Dock.Right);
+                header.Children.Add(pin);
+                header.Children.Add(heading);
+                inner.Children.Remove(heading);
+                inner.Children.Insert(0, header);
             }
-            root.Children.Add(header);
-            var content = new Grid { MinHeight = section.Height };
-            root.Children.Add(content);
-            panel.Child = root;
+
             stack.Children.Add(panel);
             updates.Add(section.Build(content));
         }
