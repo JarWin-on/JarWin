@@ -61,9 +61,9 @@ public partial class MainWindow
         var toolsGrid = new UniformGrid { Columns = 3, Rows = 1 };
         foreach (var (id, label, glyph, tint) in new[]
         {
-            ("region", L.T("Захват"), "\\uE7A8", Color.FromRgb(0xFF, 0x9F, 0x0A)),
-            ("ocr", L.T("Распознать"), "\\uE8D2", Color.FromRgb(0x0A, 0x84, 0xFF)),
-            ("qr", L.T("QR-код"), "\\uED14", Color.FromRgb(0x30, 0xD1, 0x58))
+            ("region", L.T("Захват"), "\uE7A8", Color.FromRgb(0xFF, 0x9F, 0x0A)),
+            ("ocr", L.T("Распознать"), "\uE8D2", Color.FromRgb(0x0A, 0x84, 0xFF)),
+            ("qr", L.T("QR-код"), "\uED14", Color.FromRgb(0x30, 0xD1, 0x58))
         })
         {
             var accent = new SolidColorBrush(tint);
@@ -103,15 +103,15 @@ public partial class MainWindow
 
         var sections = new (string Id, string Title, string Glyph, Func<Grid, Action> Build, double Height)[]
         {
-            ("notes", L.T("Заметки"), "\\uE70B", page =>
+            ("notes", L.T("Заметки"), "\uE70B", page =>
             {
                 var previous = _buildSize;
                 _buildSize = WidgetSize.Large;
                 try { return NotesWidget(page); }
                 finally { _buildSize = previous; }
             }, 150),
-            ("timer", L.T("Таймер"), "\\uE916", OrganizerTimerWidget, 110),
-            ("stopwatch", L.T("Секундомер"), "\\uE121", page => StopwatchWidget(page, big: true), 120),
+            ("timer", L.T("Таймер"), "\uE916", OrganizerTimerWidget, 110),
+            ("stopwatch", L.T("Секундомер"), "\uE121", page => StopwatchWidget(page, big: true), 120),
         };
         var updates = new List<Action>();
         var cards = new Grid { Margin = new Thickness(0, 0, 0, 4) };
