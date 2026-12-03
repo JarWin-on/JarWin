@@ -350,7 +350,7 @@ public sealed class MediaService
         catch (Exception ex) { Log.Write("media: previous: " + ex.GetType().Name + ": " + ex.Message); }
     }
 
-    /// <summary>Atoll's own player: Windows media controls can't move it, so a seek goes to it directly.</summary>
+    /// <summary>JarWin's own player: Windows media controls can't move it, so a seek goes to it directly.</summary>
     public Func<TimeSpan, bool>? OwnSeek { get; set; }
 
     public async Task Seek(TimeSpan position)
@@ -365,7 +365,7 @@ public sealed class MediaService
         try { if (_session != null) await _session.TryChangePlaybackPositionAsync(position.Ticks); } catch (Exception ex) { Log.Write("media: seek: " + ex.GetType().Name + ": " + ex.Message); }
     }
 
-    /// <summary>The service open in Atoll's own player window: Windows only sees "msedgewebview2.exe".</summary>
+    /// <summary>The service open in JarWin's own player window: Windows only sees "msedgewebview2.exe".</summary>
     public static string WebPlayerName { get; set; } = "";
 
     /// <summary>Pause this app's session, whichever one the island shows.</summary>
@@ -379,14 +379,14 @@ public sealed class MediaService
         catch (Exception ex) { Log.Write("media: pause: " + ex.GetType().Name + ": " + ex.Message); }
     }
 
-    /// <summary>The session of Atoll's own player (radio, files).</summary>
-    public static bool IsOwn(string aumid) => aumid.Contains("DynamicIsland", StringComparison.OrdinalIgnoreCase);
+    /// <summary>The session of JarWin's own player (radio, files).</summary>
+    public static bool IsOwn(string aumid) => aumid.Contains("JarWin", StringComparison.OrdinalIgnoreCase) || aumid.Contains("DynamicIsland", StringComparison.OrdinalIgnoreCase);
 
     public static string PrettyAppName(string aumid)
     {
         if (string.IsNullOrEmpty(aumid)) return "";
         if (aumid.StartsWith("msedgewebview2", StringComparison.OrdinalIgnoreCase) && WebPlayerName.Length > 0) return WebPlayerName;
-        if (IsOwn(aumid)) return "Atoll";
+        if (IsOwn(aumid)) return "JarWin";
         // the Yandex Music app ("ru.yandex.desktop.music") and its old Store version ("A025C540.Yandex.Music_…!App")
         if (aumid.Contains("yandex", StringComparison.OrdinalIgnoreCase) && aumid.Contains("music", StringComparison.OrdinalIgnoreCase))
             return L.T("Яндекс Музыка");
