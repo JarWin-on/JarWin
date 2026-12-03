@@ -48,6 +48,23 @@ public partial class MainWindow
 
     private void MusicFailed() => ShowToast("\uE783", L.T("Не удалось включить"), L.T("Проверьте выбранный аудиофайл"));
 
+    /// <summary>Changes the internal music source; retained for tests and future source providers.</summary>
+    private void PickMusicSource(string id)
+    {
+        _musicSource = MusicPlayers.ById(id);
+        _settings.MusicSource = id;
+        _settings.Save();
+        _musicFullView = false;
+        _musicSubfolder = "";
+        ClearMusicResults();
+        if (_musicSource.IsSite)
+        {
+            if (_musicSite == _musicSource) ShowMusicPart();
+            else _ = OpenMusicSiteAsync(_musicSource, _musicSource.Home);
+        }
+        else _ = SearchMusicAsync();
+    }
+
     /// <summary>The site with a one-line player, or the full player with what was found under it.</summary>
     private void ShowMusicPart()
     {
