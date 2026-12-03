@@ -60,7 +60,9 @@ public partial class MainWindow
         var current = Updater.Current.ToString(3);
         if (_update == null)
         {
-            UpdateStatus.Text = L.F("Установлена последняя версия · {0}", current);
+            UpdateStatus.Text = Updater.ReleaseFeedAvailable
+                ? L.F("Установлена последняя версия · {0}", current)
+                : L.T("Релизы JarWin пока не опубликованы");
             UpdateButton.Visibility = Visibility.Collapsed;
             return;
         }
@@ -84,7 +86,7 @@ public partial class MainWindow
         var progress = new Progress<double>(p => UpdateStatus.Text = L.F("Скачиваю обновление… {0:0}%", p * 100));
         try
         {
-            ShowToast("", L.F("Скачиваю Atoll {0}…", _update.Version.ToString(3)), null);
+            ShowToast("", L.F("Скачиваю JarWin {0}…", _update.Version.ToString(3)), null);
             var setup = await Updater.DownloadAsync(_update, progress);
             UpdateStatus.Text = L.T("Устанавливаю…");
             Updater.Install(setup);   // the installer closes the island and starts the new version
