@@ -21,62 +21,97 @@ public partial class MainWindow
             CanContentScroll = false,
             MaxHeight = 560
         };
-        var stack = new StackPanel();
-        scroll.Content = stack;
+        var layout = new StackPanel { Margin = new Thickness(2, 2, 2, 8) };
+        scroll.Content = layout;
         body.Children.Add(scroll);
 
+        // Page heading: a clear visual start, separate from the tools and workspace.
+        var heading = new StackPanel { Margin = new Thickness(2, 0, 2, 14) };
+        var title = new TextBlock
+        {
+            Text = L.T("Организатор"),
+            FontSize = 21,
+            FontWeight = FontWeights.SemiBold,
+            FontFamily = Display,
+            Margin = new Thickness(0, 0, 0, 3)
+        };
+        title.SetResourceReference(TextBlock.ForegroundProperty, "WFg");
+        var subtitle = W(L.T("Заметки и инструменты на каждый день"), 11.5, null, Dim);
+        heading.Children.Add(title);
+        heading.Children.Add(subtitle);
+        layout.Children.Add(heading);
+
+        // Actions are presented as three distinct compact tiles rather than a row of identical buttons.
         var toolsPanel = new Border
         {
             Style = (Style)FindResource("Tile"),
-            Background = new SolidColorBrush(Color.FromArgb(0x16, 0xFF, 0x9F, 0x0A)),
-            BorderBrush = new SolidColorBrush(Color.FromArgb(0x42, 0xFF, 0x9F, 0x0A)),
+            Background = new SolidColorBrush(Color.FromArgb(0x12, 0x8A, 0x9A, 0xB8)),
+            BorderBrush = new SolidColorBrush(Color.FromArgb(0x28, 0xB8, 0xC7, 0xE0)),
             BorderThickness = new Thickness(1),
-            Margin = new Thickness(0, 0, 0, 10),
-            Padding = new Thickness(12)
+            Padding = new Thickness(10),
+            Margin = new Thickness(0, 0, 0, 12)
         };
         var toolsStack = new StackPanel();
-        var toolsTitle = new TextBlock
-        {
-            Text = L.T("Инструменты"),
-            Style = (Style)FindResource("Caption"),
-            Margin = new Thickness(0, 0, 0, 8)
-        };
-        toolsStack.Children.Add(toolsTitle);
-        var tools = new WrapPanel { Margin = new Thickness(-4, -2, -4, -4) };
+        var toolsHeading = new DockPanel { Margin = new Thickness(2, 0, 2, 8) };
+        var toolsTitle = W(L.T("БЫСТРЫЕ ИНСТРУМЕНТЫ"), 10, FontWeights.Bold, Dim);
+        toolsTitle.VerticalAlignment = VerticalAlignment.Center;
+        toolsHeading.Children.Add(toolsTitle);
+        toolsStack.Children.Add(toolsHeading);
+
+        var toolsGrid = new UniformGrid { Columns = 3, Rows = 1 };
         foreach (var (id, label, glyph, tint) in new[]
         {
-            ("region", L.T("Вырезать область"), "\uE7A8", Acc(0xFF, 0x9F, 0x0A)),
-            ("ocr", L.T("Текст с картинки"), "\uE8D2", Acc(0x0A, 0x84, 0xFF)),
-            ("qr", L.T("QR-код"), "\uED14", Acc(0x30, 0xD1, 0x58))
+            ("region", L.T("Захват"), "\\uE7A8", Color.FromRgb(0xFF, 0x9F, 0x0A)),
+            ("ocr", L.T("Распознать"), "\\uE8D2", Color.FromRgb(0x0A, 0x84, 0xFF)),
+            ("qr", L.T("QR-код"), "\\uED14", Color.FromRgb(0x30, 0xD1, 0x58))
         })
         {
-            var button = new Button
+            var accent = new SolidColorBrush(tint);
+            var iconTile = new Border
             {
-                Style = (Style)FindResource("WideAction"),
-                Tag = glyph,
-                Background = tint,
-                Content = label,
-                Width = 174,
-                Margin = new Thickness(4)
+                Width = 34,
+                Height = 34,
+                CornerRadius = new CornerRadius(11),
+                Background = new SolidColorBrush(Color.FromArgb(0x25, tint.R, tint.G, tint.B)),
+                Child = Glyph(glyph, 16, accent),
+                HorizontalAlignment = HorizontalAlignment.Center,
+                Margin = new Thickness(0, 0, 0, 7)
             };
-            button.Click += async (_, _) => await RunAction(id);
-            tools.Children.Add(button);
+            var tileContent = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center };
+            tileContent.Children.Add(iconTile);
+            var tileLabel = W(label, 10.5, FontWeights.SemiBold);
+            tileLabel.TextAlignment = TextAlignment.Center;
+            tileLabel.TextWrapping = TextWrapping.Wrap;
+            tileContent.Children.Add(tileLabel);
+            var action = new Button
+            {
+                Content = tileContent,
+                Background = new SolidColorBrush(Color.FromArgb(0x0D, tint.R, tint.G, tint.B)),
+                BorderBrush = new SolidColorBrush(Color.FromArgb(0x35, tint.R, tint.G, tint.B)),
+                BorderThickness = new Thickness(1),
+                Padding = new Thickness(4, 9, 4, 9),
+                Margin = new Thickness(3, 0, 3, 0),
+                Cursor = Cursors.Hand,
+                Focusable = false
+            };
+            action.Click += async (_, _) => await RunAction(id);
+            toolsGrid.Children.Add(action);
         }
-        toolsStack.Children.Add(tools);
+        toolsStack.Children.Add(toolsGrid);
         toolsPanel.Child = toolsStack;
-        stack.Children.Add(toolsPanel);
+        layout.Children.Add(toolsPanel);
 
-        var sections = new (string Id, string Title, Func<Grid, Action> Build, double Height)[]
+        var sections = new (string Id, string Title, string Glyph, Func<Grid, Action> Build, double Height)[]
         {
-            ("notes", L.T("Заметки"), page =>
+            ("notes", L.T("Заметки"), "\\uE70B", page =>
             {
                 var previous = _buildSize;
                 _buildSize = WidgetSize.Large;
                 try { return NotesWidget(page); }
                 finally { _buildSize = previous; }
             }, 150),
-            ("timer", L.T("Таймер"), OrganizerTimerWidget, 110),
-            ("stopwatch", L.T("Секундомер"), page => StopwatchWidget(page, big: true), 120),
+            ("timer", L.T("Таймер"), "\\uE916", OrganizerTimerWidget, 110),
+            ("stopwatch", L.T("Секундомер"), "\\uE121", page => StopwatchWidget(page, big: true), 120),
         };
         var updates = new List<Action>();
         var cards = new Grid { Margin = new Thickness(0, 0, 0, 4) };
@@ -84,7 +119,7 @@ public partial class MainWindow
         cards.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         cards.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         cards.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        stack.Children.Add(cards);
+        layout.Children.Add(cards);
 
         foreach (var section in sections)
         {
@@ -97,54 +132,53 @@ public partial class MainWindow
                 _ => Color.FromRgb(0x30, 0xD1, 0x58)
             };
             var sectionBrush = new SolidColorBrush(sectionColor);
-            var accentLine = new Border
+            var sectionHeader = new DockPanel { Margin = new Thickness(0, 0, 0, 10) };
+            var iconBadge = new Border
             {
-                Height = 3,
-                Width = 34,
-                CornerRadius = new CornerRadius(2),
-                Background = sectionBrush,
-                HorizontalAlignment = HorizontalAlignment.Left,
-                Margin = new Thickness(0, 0, 0, 9)
+                Width = 27,
+                Height = 27,
+                CornerRadius = new CornerRadius(9),
+                Background = new SolidColorBrush(Color.FromArgb(0x24, sectionColor.R, sectionColor.G, sectionColor.B)),
+                Margin = new Thickness(0, 0, 8, 0),
+                Child = Glyph(section.Glyph, 13, sectionBrush)
             };
-            inner.Children.Add(accentLine);
-            var heading = new TextBlock
-            {
-                Text = section.Title,
-                Style = (Style)FindResource("Caption"),
-                Foreground = sectionBrush,
-                Margin = new Thickness(0, 0, 0, 10),
-                VerticalAlignment = VerticalAlignment.Center
-            };
-            inner.Children.Add(heading);
-            inner.Children.Add(content);
-            var panel = new Border
-            {
-                Style = (Style)FindResource("Tile"),
-                Background = new SolidColorBrush(Color.FromArgb(0x12, sectionColor.R, sectionColor.G, sectionColor.B)),
-                BorderBrush = new SolidColorBrush(Color.FromArgb(0x38, sectionColor.R, sectionColor.G, sectionColor.B)),
-                BorderThickness = new Thickness(1),
-                Padding = new Thickness(14),
-                Margin = section.Id == "notes" ? new Thickness(0, 0, 0, 10)
-                    : section.Id == "timer" ? new Thickness(0, 0, 6, 0)
-                    : new Thickness(6, 0, 0, 0),
-                Child = inner
-            };
+            DockPanel.SetDock(iconBadge, Dock.Left);
+            sectionHeader.Children.Add(iconBadge);
+            var headingText = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+            headingText.Children.Add(W(section.Title, 12.5, FontWeights.SemiBold, sectionBrush));
+            headingText.Children.Add(W(section.Id == "notes" ? L.T("Быстрые записи") :
+                section.Id == "timer" ? L.T("Обратный отсчёт") : L.T("Измерение времени"), 9.5, null, Dim));
+            headingText.VerticalAlignment = VerticalAlignment.Center;
 
             if (pageMode && section.Id is "timer" or "stopwatch")
             {
                 var desktopId = section.Id == "timer" ? OrganizerTimerWidgetId : OrganizerStopwatchWidgetId;
-                var pin = Pill(IsOrganizerItemPinned(desktopId) ? L.T("Убрать с экрана") : L.T("На экран"), () =>
+                var pin = Pill(IsOrganizerItemPinned(desktopId) ? L.T("Убрать") : L.T("На экран"), () =>
                 {
                     ToggleOrganizerDesktopItem(desktopId);
                     RenderOrganizerPage(rebuild: true);
-                }, null, double.NaN, 26);
-                var header = new DockPanel { Margin = new Thickness(0, 0, 0, 8) };
+                }, null, double.NaN, 25);
+                pin.Margin = new Thickness(4, 0, 0, 0);
                 DockPanel.SetDock(pin, Dock.Right);
-                inner.Children.Remove(heading);
-                header.Children.Add(pin);
-                header.Children.Add(heading);
-                inner.Children.Insert(0, header);
+                sectionHeader.Children.Add(pin);
             }
+            sectionHeader.Children.Add(headingText);
+            inner.Children.Add(sectionHeader);
+            inner.Children.Add(content);
+
+            var panel = new Border
+            {
+                Style = (Style)FindResource("Tile"),
+                Background = new SolidColorBrush(Color.FromArgb(section.Id == "notes" ? (byte)0x16 : (byte)0x12,
+                    sectionColor.R, sectionColor.G, sectionColor.B)),
+                BorderBrush = new SolidColorBrush(Color.FromArgb(0x42, sectionColor.R, sectionColor.G, sectionColor.B)),
+                BorderThickness = new Thickness(1),
+                Padding = new Thickness(13),
+                Margin = section.Id == "notes" ? new Thickness(0, 0, 0, 10)
+                    : section.Id == "timer" ? new Thickness(0, 0, 5, 0)
+                    : new Thickness(5, 0, 0, 0),
+                Child = inner
+            };
 
             int cardRow = section.Id == "notes" ? 0 : 1;
             int cardColumn = section.Id == "stopwatch" ? 1 : 0;
