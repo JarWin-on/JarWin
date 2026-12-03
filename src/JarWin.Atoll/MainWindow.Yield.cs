@@ -16,7 +16,6 @@ public partial class MainWindow
 {
     private const int WS_EX_TRANSPARENT = 0x20;
     private readonly CursorYield _yield = new();
-    private readonly Stopwatch _yieldClock = Stopwatch.StartNew();
     private bool _fullscreenFront;
     private bool? _testWindowUnder;   // tests: pretend another program's window is (or isn't) under the island
     private bool _testFrontApps;      // tests: the front program comes from the test, not from Windows
@@ -43,14 +42,6 @@ public partial class MainWindow
         if (Native.ClassName(fg) is "Progman" or "WorkerW" or "Shell_TrayWnd" or "Shell_SecondaryTrayWnd") return false;
         if (!Native.GetWindowRect(fg, out var r)) return false;
         return new Rect(r.Left, r.Top, r.Right - r.Left, r.Bottom - r.Top).IntersectsWith(island);
-    }
-
-    private void StartYield()
-    {
-        Release();
-        Unsquish(0);
-        ClickThrough(true);
-        Fade(Root, 0.12, 150, 0);
     }
 
     private void StopYield(bool reopen)
