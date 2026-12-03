@@ -23,7 +23,9 @@ public partial class MainWindow
     // ------------------------------------------------------------------ sizes
 
     /// <summary>The sizes a widget looks good in (S, M, L).</summary>
-    private static string SizesOf(WidgetKind k) => k.Id switch
+    private static string SizesOf(WidgetKind k) => k.Id.StartsWith("organizer-", StringComparison.Ordinal)
+        ? (k.Id == "organizer-stopwatch" ? "ML" : "SM")
+        : k.Id switch
     {
         "music" => "SML", "weather" => "SML", "clock" => "SL", "calendar" => "SM", "month" => "ML", "worldclock" => "ML",
         "sun" => "SM", "photos" => "SML", "notes" => "SML", "todo" or "reminders" or "clipboard" or "launcher" or "top" => "ML",
@@ -291,7 +293,8 @@ public partial class MainWindow
     /// <summary>While the corner is dragged: the allowed size nearest to it lights up on the grid.</summary>
     private void ResizingWidget(DesktopWidgetWindow w, Point cursor)
     {
-        var kind = WidgetKinds.First(k => k.Id == w.Id);
+        var kind = WidgetKindFor(w.Id);
+        if (kind == null) return;
         var letters = SizesOf(kind);
         if (letters.Length < 2) return;
         var sizes = letters.Select(c => { var (sw, sh) = SizeOf(FromLetter(c)); return new Size(sw, sh); }).ToList();
@@ -305,8 +308,8 @@ public partial class MainWindow
         ShowGridGhost(null);
         if (_resizeTo is not { } letter) return;
         _resizeTo = null;
-        var kind = WidgetKinds.First(k => k.Id == w.Id);
-        if (letter == Letter(SizeFor(kind))) return;
+        var kind = WidgetKindFor(w.Id);
+        if (kind == null || letter == Letter(SizeFor(kind))) return;
         _settings.WidgetSizeOf[w.Id] = letter.ToString();
         RebuildWidget(w.Id);
     }
