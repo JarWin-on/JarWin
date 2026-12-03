@@ -129,7 +129,7 @@ public sealed class FpsMeter : IDisposable
     /// <summary>
     /// Started as administrator once (the same UAC prompt as granting access): adds the user to
     /// "Performance Log Users" for the next sign-in, and meanwhile measures FPS itself and hands the numbers
-    /// to JarWin through a small file — so FPS works at once, without signing out. Ends with Atoll.
+    /// to JarWin through a small file — so FPS works at once, without signing out. Ends with JarWin.
     /// </summary>
     public static void RunHelper(int parentPid)
     {
