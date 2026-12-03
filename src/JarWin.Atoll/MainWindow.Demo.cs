@@ -156,15 +156,6 @@ public partial class MainWindow
         await Task.Delay(1200);
         Snap(folder, "toast");
 
-        // command bar
-        CmdBarBox.Text = "таймер 25";
-        SetMode(Mode.Command);
-        await Task.Delay(1400);
-        Snap(folder, "command");
-        CmdBarBox.Text = "";
-        SetMode(Mode.Compact);
-        await Task.Delay(600);
-
         // the colour split, caught mid-way through opening
         TabHome.IsChecked = true;
         Expand();

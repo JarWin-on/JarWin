@@ -15,7 +15,7 @@ namespace DynamicIsland;
 /// <summary>Core: island states, spring morph, floating drag / swipe-to-hide, fullscreen hiding, hotkeys, tray, toasts.</summary>
 public partial class MainWindow : Window
 {
-    private enum Mode { Compact, Expanded, Toast, Claude, Drop, Command }
+    private enum Mode { Compact, Expanded, Toast, Claude, Drop }
 
     /// <summary>Floating pill keeps a small gap; docked it grows straight out of the screen edge.</summary>
     private double IslandTopMargin => _settings.Docked ? 0 : 8;
@@ -101,7 +101,6 @@ public partial class MainWindow : Window
         {
             // Another application became active: fold the island, but leave the selected page untouched.
             if (_mode == Mode.Expanded) _collapseDelay.Start();
-            if (_mode == Mode.Command) CloseCommandBar();
         };
         Loaded += async (_, _) => await OnLoadedAsync(args);
         Closing += (_, e) =>
@@ -1015,20 +1014,6 @@ public partial class MainWindow : Window
                     Log.Write($"livecheck: clear all under the cursor: island {Island.Height:0} px, {HomeMissed.Count} cards, mode {_mode} -> {(Island.Height >= before - 1 && _mode == Mode.Expanded ? "ok" : "FAIL")}");
                     HomeMissed.TestHover(false); await Task.Delay(900);
                     Log.Write($"livecheck: cursor left the stack: island {Island.Height:0} px (shrank once: {(Island.Height < before - 1 ? "ok" : "FAIL")}), stack {HomeMissed.Visibility}");
-                    // A2: each choice registered at once, the others let go (Ctrl+Shift+Space is the probe: free unless chosen)
-                    var keys = _settings.CommandHotkey;
-                    foreach (var k in CommandHotkeys.Select(h => h.Name).Append(""))
-                    {
-                        _settings.CommandHotkey = k;
-                        bool ok = RegisterCommandHotkey();
-                        bool probeFree = Native.RegisterHotKey(IntPtr.Zero, 99, Native.MOD_CONTROL | 0x4 | Native.MOD_NOREPEAT, 0x20);
-                        if (probeFree) Native.UnregisterHotKey(IntPtr.Zero, 99);
-                        bool want = k != "Ctrl+Shift+Space";
-                        Log.Write($"livecheck: command bar shortcut '{(k == "" ? "off" : k)}': registered={ok}, Ctrl+Shift+Space free for others={probeFree} -> {(probeFree == want ? "ok" : "FAIL")}");
-                    }
-                    _settings.CommandHotkey = keys; RegisterCommandHotkey();
-                    Application.Current.Shutdown();
-                    return;
                 }
                 if (action == "stacktest")   // test: the notification stack — folded, fanned out, a card swiped away and one sprung back; pictures of the stack only (demo items, with --cover)
                 {
@@ -3162,39 +3147,8 @@ public partial class MainWindow : Window
         foreach (var (id, vk, name) in new[] { (1, 0x49u, "I"), (2, 0x54u, "T"), (3, 0x53u, "S") })
             if (!Native.RegisterHotKey(_hwnd, id, mods, vk))
                 Log.Write($"Ctrl+Alt+{name} is taken by another program");
-        RegisterCommandHotkey();
         RegisterOpenHotkey();
     }
-
-    // ---------------------------------------------------------------- the command bar's shortcut
-
-    public static readonly (string Name, uint Mods, uint Vk)[] CommandHotkeys =
-    [
-        ("Alt+Space", Native.MOD_ALT, 0x20),
-        ("Ctrl+Alt+Space", Native.MOD_CONTROL | Native.MOD_ALT, 0x20),
-        ("Ctrl+Shift+Space", Native.MOD_CONTROL | 0x4, 0x20),
-    ];
-
-    /// <summary>
-    /// Registers the command bar's shortcut; false when another program already owns it. Alt+Space (the default)
-    /// also takes Ctrl+Alt+Space, as before 2.0.1, in case another launcher already owns Alt+Space.
-    /// </summary>
-    private bool _commandKeyBackupOnly;
-
-    private bool RegisterCommandHotkey()
-    {
-        if (_hwnd == IntPtr.Zero) return true;
-        Native.UnregisterHotKey(_hwnd, 5);
-        Native.UnregisterHotKey(_hwnd, 6);
-        var hk = CommandHotkeys.FirstOrDefault(h => h.Name == _settings.CommandHotkey);
-        if (hk.Name == null) return true;   // off
-        bool ok = Native.RegisterHotKey(_hwnd, 5, hk.Mods | Native.MOD_NOREPEAT, hk.Vk);
-        if (!ok) Log.Write($"{hk.Name} is taken by another program");
-        bool backup = hk.Name == "Alt+Space" && Native.RegisterHotKey(_hwnd, 6, Native.MOD_CONTROL | Native.MOD_ALT | Native.MOD_NOREPEAT, 0x20);
-        _commandKeyBackupOnly = !ok && backup;   // the settings say so instead of a general hint
-        return ok || backup;
-    }
-
 
     // ---------------------------------------------------------------- open / fold the island from the keyboard
 
@@ -3253,7 +3207,6 @@ public partial class MainWindow : Window
                 case 1: ToggleHidden(); break;
                 case 2: ToggleTheme(); break;
                 case 3: _ = RunAction("region"); break;
-                case 5 or 6: ToggleCommandBar(); break;
                 case 7: ToggleOpenFromKeyboard(); break;
             }
             handled = true;
@@ -3664,11 +3617,6 @@ public partial class MainWindow : Window
                 ClaudeView.Measure(new Size(ClaudeView.Width, double.PositiveInfinity));
                 return new Size(ClaudeView.Width + 32, ClaudeView.DesiredSize.Height + 30);
             }
-            case Mode.Command:
-            {
-                CommandView.Measure(new Size(CommandView.Width, double.PositiveInfinity));
-                return new Size(CommandView.Width + 32, CommandView.DesiredSize.Height + 26);
-            }
             case Mode.Drop:
             {
                 DropView.Measure(new Size(DropView.Width, double.PositiveInfinity));
@@ -3698,7 +3646,6 @@ public partial class MainWindow : Window
             [Mode.Toast] = ToastView,
             [Mode.Claude] = ClaudeView,
             [Mode.Drop] = DropView,
-            [Mode.Command] = CommandView,
         };
 
         foreach (var (m, view) in views)
@@ -3729,7 +3676,7 @@ public partial class MainWindow : Window
 
     private void Expand()
     {
-        if (_hidden || _mode is Mode.Claude or Mode.Drop or Mode.Command) return;
+        if (_hidden || _mode is Mode.Claude or Mode.Drop) return;
         _collapseDelay.Stop();
         ClearUnread();
         SetMode(Mode.Expanded);
@@ -3907,7 +3854,7 @@ public partial class MainWindow : Window
         while (d != null)
         {
             if (d is ButtonBase or TextBoxBase or Slider or ScrollBar or InkCanvas) return true;
-            if (d is FrameworkElement fe && fe.Name is "ChatHost" or "MusicWebHost" or "MusicResults" or "ShelfList" or "CommandResults") return true;
+            if (d is FrameworkElement fe && fe.Name is "ChatHost" or "MusicWebHost" or "MusicResults" or "ShelfList") return true;
             d = d is Visual or System.Windows.Media.Media3D.Visual3D ? VisualTreeHelper.GetParent(d) : LogicalTreeHelper.GetParent(d);
         }
         return false;

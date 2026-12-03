@@ -135,8 +135,6 @@ public sealed class Settings
     public List<string> HideInApps { get; set; } = [];
     /// <summary>Shortcut that opens / folds the island: "Ctrl+Alt+O", "Ctrl+Alt+A", "Alt+Q", "Ctrl+Shift+Space" or "" (off).</summary>
     public string OpenHotkey { get; set; } = "Ctrl+Alt+O";
-    /// <summary>Shortcut of the command bar: "Alt+Space" (with Ctrl+Alt+Space), "Ctrl+Alt+Space", "Ctrl+Shift+Space" or "" (off).</summary>
-    public string CommandHotkey { get; set; } = "Alt+Space";
     /// <summary>After a screenshot: false = open the editor, true = save it and copy it, only a short notice.</summary>
     public bool ScreenshotQuick { get; set; }
     /// <summary>Show the saved picture in File Explorer.</summary>

@@ -220,22 +220,7 @@
         </Grid>
 
         <!-- ================= COMMAND BAR (Alt+Space) ================= -->
-        <Grid x:Name="CommandView" Width="560" Margin="16,12,16,14" VerticalAlignment="Top" Visibility="Collapsed" Opacity="0">
-          <StackPanel>
-            <Grid Height="38">
-              <TextBlock Text="&#xE721;" FontFamily="{StaticResource IconFont}" FontSize="16"
-                         Foreground="{DynamicResource Fg3}" VerticalAlignment="Center" Margin="6,0,0,0"/>
-              <TextBlock x:Name="CommandHint" Text="Приложение, 2+2, таймер 10, напомни…, > команда"
-                         Foreground="{DynamicResource Fg3}" FontSize="15" Margin="36,0,0,0"
-                         IsHitTestVisible="False" VerticalAlignment="Center"/>
-              <TextBox x:Name="CmdBarBox" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource Fg}"
-                       CaretBrush="{DynamicResource Fg}" SelectionBrush="{DynamicResource AccentBlue}" FontSize="16"
-                       Margin="33,0,4,0" VerticalContentAlignment="Center"
-                       TextChanged="CmdBarBox_TextChanged" PreviewKeyDown="CmdBarBox_PreviewKeyDown"/>
-            </Grid>
-            <StackPanel x:Name="CommandResults" Margin="0,6,0,0"/>
-          </StackPanel>
-        </Grid>
+        
 
         <!-- ================= FILE DROP ================= -->
         <Grid x:Name="DropView" Width="500" Margin="16,14,16,16" VerticalAlignment="Top" Visibility="Collapsed" Opacity="0">
@@ -1239,14 +1224,7 @@
                         <TextBlock x:Name="OpenHotkeyStatus" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,2,0,0"/>
                       </StackPanel>
                     </DockPanel>
-                    <DockPanel Margin="0,0,0,10">
-                      <ComboBox x:Name="CommandHotkeyBox" DockPanel.Dock="Right" Style="{StaticResource SoftCombo}" Width="200"
-                                SelectionChanged="CommandHotkey_Changed"/>
-                      <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="Командная строка клавишами" FontSize="13"/>
-                        <TextBlock x:Name="CommandHotkeyStatus" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,2,0,0"/>
-                      </StackPanel>
-                    </DockPanel>
+                    
 
                     <CheckBox x:Name="LiteSwitch" Style="{StaticResource Switch}" Click="Lite_Click" ToolTip="Без стекла, свечения и эффектов: заметно меньше нагрузка" Content="Облегчённая графика для слабых ПК"/>
                     <v:CopyButton x:Name="PerfReportButton" Style="{StaticResource GhostPill}" HorizontalAlignment="Left" Padding="12,6" Margin="0,0,0,10"
