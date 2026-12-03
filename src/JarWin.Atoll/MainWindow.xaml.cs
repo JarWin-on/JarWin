@@ -182,7 +182,7 @@ public partial class MainWindow : Window
                     "music" => TabMusic, "weather" => TabWeather, "chat" => TabChat,
                     "timer" => TabTimer, "clip" => TabClip, "notes" => TabNotes,
                     "calendar" => TabCalendar, "system" => TabSystem, "widgets" => TabWidgets,
-                    "settings" => TabSettings, _ => TabHome,
+                    "settings" => TabSettings, _ => TabOrganizer,
                 };
                 tab.IsChecked = true;
             }
@@ -231,7 +231,7 @@ public partial class MainWindow : Window
                     string State() => $"frost covers={_frostCovers}, body alpha={((LinearGradientBrush)IslandShape.Fill).GradientStops[1].Color.A}, bottom alpha={((LinearGradientBrush)IslandShape.Fill).GradientStops[3].Color.A}";
                     await Task.Delay(5000);
                     Log.Write("glass: folded, settled: " + State());
-                    TabHome.IsChecked = true; _pinnedOpen = true; Expand();
+                    TabOrganizer.IsChecked = true; _pinnedOpen = true; Expand();
                     await Task.Delay(60);
                     Log.Write("glass: opening: " + State());
                     await Task.Delay(1500);
@@ -292,7 +292,7 @@ public partial class MainWindow : Window
                     Settings.ReadOnly = true;
                     var dir = args.ElementAtOrDefault(r + 2) ?? System.IO.Path.GetTempPath();
                     _settings.ExpandOnHover = false;
-                    TabHome.IsChecked = true; _pinnedOpen = true; Expand();
+                    TabOrganizer.IsChecked = true; _pinnedOpen = true; Expand();
                     await Task.Delay(2500);
                     var tl = Island.PointToScreen(new Point(0, 0));
                     var br = Island.PointToScreen(new Point(Island.ActualWidth, Island.ActualHeight));
@@ -427,7 +427,7 @@ public partial class MainWindow : Window
                     await Task.Delay(900); Shot("3-pill-date-battery");
                     _settings.PillClock = "time"; _settings.PillRight = "weather";
                     await DemoCommand("layoutpage"); await Task.Delay(1800); Shot("4-layout");
-                    _settings.TabOrder = ["TabHome", "TabNotes", "TabMusic", "TabTimer", "TabClip", "TabSystem"]; _settings.HiddenTabs = ["TabChat", "TabCalendar", "TabWeather"];
+                    _settings.TabOrder = ["TabOrganizer", "TabNotes", "TabMusic", "TabTimer", "TabClip", "TabSystem"]; _settings.HiddenTabs = ["TabChat", "TabCalendar", "TabWeather"];
                     ApplyTabLayout();
                     TabSystem.IsChecked = true; await Task.Delay(2500);
                     ShowTabIcons(true, false); await Task.Delay(600); Shot("5-system-mixer-tabs");
@@ -527,7 +527,7 @@ public partial class MainWindow : Window
                     int flips = 0; bool was = _callShown;
                     async Task Watch(int ms) { for (int i = 0; i < ms / 20; i++) { await Task.Delay(20); UpdateDiscordPill(); if (_callShown != was) { flips++; was = _callShown; if (flips <= 6) Log.Write($"bugfix:   flip -> {_callShown}: mode={_mode}, target w={_w.Target:0.0}, root={Root.ActualWidth:0.0}, pill={_callPill!.DesiredSize.Width:0.0}, scale={UiScale}"); } } }
                     Log.Write($"bugfix: call island shown while folded={_callShown}");
-                    foreach (var tab in new[] { TabHome, TabSettings, TabSystem })
+                    foreach (var tab in new[] { TabOrganizer, TabSettings, TabSystem })
                     {
                         flips = 0;
                         tab.IsChecked = true; _pinnedOpen = true; Expand();
@@ -654,7 +654,7 @@ public partial class MainWindow : Window
                     await Task.Delay(1200); Shot("1-square-noshadow-seconds");
                     _settings.Roundness = 45; _settings.ShowShadow = true; _settings.ClockSeconds = false; _settings.Clock12 = false; _settings.Font = "Georgia"; ApplyLook(); OnTick();
                     await Task.Delay(1200); Shot("2-round45-georgia");
-                    TabHome.IsChecked = true; _pinnedOpen = true; Expand(); await Task.Delay(1800); Shot("3-open-round45-georgia");
+                    TabOrganizer.IsChecked = true; _pinnedOpen = true; Expand(); await Task.Delay(1800); Shot("3-open-round45-georgia");
                     _settings.Roundness = 100; _settings.Font = ""; ApplyLook();
                     await DemoCommand("layoutpage"); await Task.Delay(1800); Shot("4-layout-top");
                     SettingsScroll.ScrollToVerticalOffset(330); await Task.Delay(700); Shot("5-layout-look");
@@ -915,7 +915,7 @@ public partial class MainWindow : Window
                     _settings.ExpandOnHover = false;
                     await Task.Delay(3000);
                     for (int i = 0; i < 5; i++) HomeMissed.Add(new("\uE916", null, "Card " + i, "a message with some text in it", DateTime.Now, null));
-                    _pinnedOpen = true; Expand(); TabHome.IsChecked = true; await Task.Delay(1200);
+                    _pinnedOpen = true; Expand(); TabOrganizer.IsChecked = true; await Task.Delay(1200);
                     var frames = new List<(double T, double H, Mode M)>();
                     var sw = System.Diagnostics.Stopwatch.StartNew();
                     void OnFrame(object? s, EventArgs e) => frames.Add((sw.Elapsed.TotalMilliseconds, Island.Height, _mode));
@@ -959,7 +959,7 @@ public partial class MainWindow : Window
                     await Click(); await Task.Delay(900);
                     Log.Write($"stackmouse: close the last one: {Since(tl)}, {HomeMissed.Count} left");
                     double ta = sw.Elapsed.TotalMilliseconds;
-                    await MoveTo(Screen(TabHome, 0.5, 0.5), 10); await Task.Delay(1200);
+                    await MoveTo(Screen(TabOrganizer, 0.5, 0.5), 10); await Task.Delay(1200);
                     Log.Write($"stackmouse: cursor up to the tabs: {Since(ta)}");
                     CompositionTarget.Rendering -= OnFrame;
                     Application.Current.Shutdown();
@@ -1002,7 +1002,7 @@ public partial class MainWindow : Window
                     ShowTabIcons(false, animate: true); await Task.Delay(600); Report("hover, mouse left");
                     _settings.HiddenTabs = hidden; ApplyTabLayout(); _settings.TabIcons = mode; ApplyTabIconsMode();
                     // A7: five cards, closed one by one under the cursor, then Clear all; the island must neither fold nor shrink
-                    TabHome.IsChecked = true; await Task.Delay(400);
+                    TabOrganizer.IsChecked = true; await Task.Delay(400);
                     for (int i = 0; i < 5; i++) HomeMissed.Add(new("", null, "Card " + i, "body", DateTime.Now, null));
                     HomeMissed.TestHover(true); await Task.Delay(900);
                     double before = Island.Height;
@@ -1223,7 +1223,7 @@ public partial class MainWindow : Window
                     _settings.DockApps.Clear();   // the pictures show none of the user's own apps (settings are read-only here)
                     await Task.Delay(3500);
                     _pinnedOpen = true; Expand(); await Task.Delay(600);
-                    TabHome.IsChecked = true; BuildApps(); await Task.Delay(1500);
+                    TabOrganizer.IsChecked = true; BuildApps(); await Task.Delay(1500);
                     var g = _goo!;
                     void Shot(string what)
                     {
@@ -1330,7 +1330,7 @@ public partial class MainWindow : Window
                     Island.IsHitTestVisible = false; _settings.ExpandOnHover = false;
                     await Task.Delay(3500);
                     _pinnedOpen = true; Expand(); await Task.Delay(600);
-                    TabHome.IsChecked = true; ShowTabIcons(true, animate: false); await Task.Delay(1200);
+                    TabOrganizer.IsChecked = true; ShowTabIcons(true, animate: false); await Task.Delay(1200);
                     int shot = 0;
                     void Shot(FrameworkElement el, string what)
                     {
@@ -1368,7 +1368,7 @@ public partial class MainWindow : Window
                     var s2 = TabStrip.TestState;
                     Log.Write($"rubbertest: 60 ms into a move right: leading (right) edge went {s2.To - s1.To:0.0} px, trailing (left) edge {s2.From - s1.From:0.0} px");
                     await Task.Delay(1500);
-                    TabHome.IsChecked = true; await Task.Delay(1500);
+                    TabOrganizer.IsChecked = true; await Task.Delay(1500);
                     await Move(TabStrip, TabSystem, "tabs-right", TabArea);
                     await Move(TabStrip, TabMusic, "tabs-left", TabArea);
                     TabSettings.IsChecked = true; await Task.Delay(1200);
@@ -1477,7 +1477,7 @@ public partial class MainWindow : Window
                                   $"shown height down to {shownLow:0.0}, volume up to {maxGive * 100:0.0}%, press down to {minPress / 100:0.000}, settled={_w.IsSettled && _h.IsSettled && _press.IsSettled}, {frame} frames");
                     }
                     ResetCosts();
-                    await Record("open", () => { TabHome.IsChecked = true; _pinnedOpen = true; Expand(); }, shots: true);
+                    await Record("open", () => { TabOrganizer.IsChecked = true; _pinnedOpen = true; Expand(); }, shots: true);
                     await Record("close", () => { _pinnedOpen = false; SetMode(Mode.Compact); }, shots: true);
                     await Record("toast", () => ShowToast("\uE73E", "JarWin", L.T("Готово")), shots: false);
                     Log.Write("morphtest: " + TopCostsReport().Replace(Environment.NewLine, " | "));
@@ -2602,7 +2602,7 @@ public partial class MainWindow : Window
                     Settings.ReadOnly = true;
                     var dir = args.ElementAtOrDefault(r + 2) ?? System.IO.Path.GetTempPath();
                     _settings.ExpandOnHover = false; _settings.Glass = false; _settings.CaptureHidden = false; ApplyCaptureExclusion(); ApplyGlass();
-                    TabHome.IsChecked = true; _pinnedOpen = true; Expand();
+                    TabOrganizer.IsChecked = true; _pinnedOpen = true; Expand();
                     await Task.Delay(2500);
                     var tl = Island.PointToScreen(new Point(0, 0));
                     var br = Island.PointToScreen(new Point(Island.ActualWidth, Island.ActualHeight));
@@ -2629,7 +2629,7 @@ public partial class MainWindow : Window
                     _settings.ExpandOnHover = false; _settings.Glass = true; _settings.CaptureHidden = false; ApplyCaptureExclusion(); ApplyGlass();
                     foreach (var open in new[] { false, true })
                     {
-                        if (open) { TabHome.IsChecked = true; _pinnedOpen = true; Expand(); }
+                        if (open) { TabOrganizer.IsChecked = true; _pinnedOpen = true; Expand(); }
                         await Task.Delay(3000);
                         ResetCosts();
                         await Task.Delay(30000);
@@ -3001,7 +3001,7 @@ public partial class MainWindow : Window
                     {
                     SetMode(Mode.Compact);
                     await Phase("folded", 10);
-                    TabHome.IsChecked = true; _pinnedOpen = true; Expand();
+                    TabOrganizer.IsChecked = true; _pinnedOpen = true; Expand();
                     await Phase("open", 10);
                     var gaps = new List<double>(); TimeSpan last = default;
                     EventHandler onFrame = (_, e2) => { var t = ((RenderingEventArgs)e2).RenderingTime; if (_rendering && last != default && t != last) gaps.Add((t - last).TotalMilliseconds); last = t; };
@@ -3010,7 +3010,7 @@ public partial class MainWindow : Window
                     CompositionTarget.Rendering += onFrame;
                     for (int i = 0; i < 2; i++)
                     {
-                        TabHome.IsChecked = true; _pinnedOpen = true; Expand(); await Task.Delay(900);
+                        TabOrganizer.IsChecked = true; _pinnedOpen = true; Expand(); await Task.Delay(900);
                         _pinnedOpen = false; SetMode(Mode.Compact); await Task.Delay(900);
                     }
                     CompositionTarget.Rendering -= onFrame;
@@ -3023,7 +3023,7 @@ public partial class MainWindow : Window
                     if (!dragOnly)
                     {
                     await Phase("folded over motion", 10);
-                    TabHome.IsChecked = true; _pinnedOpen = true; Expand();
+                    TabOrganizer.IsChecked = true; _pinnedOpen = true; Expand();
                     await Phase("open over motion", 10);
                     }
                     // dragging the folded pill over the stripes, back and forth (a made-up cursor): does the glass stay on?
@@ -3086,7 +3086,7 @@ public partial class MainWindow : Window
                             else
                             {
                                 if (page == "home") { HomeMissed.Clear(); for (int i = 0; i < 3; i++) HomeMissed.Add(new("", null, "Card " + i, "a message with some text in it", DateTime.Now, null)); }
-                                (page == "timer" ? TabTimer : page == "home" ? TabHome : TabSettings).IsChecked = true;
+                                (page == "timer" ? TabTimer : page == "home" ? TabOrganizer : TabSettings).IsChecked = true;
                                 _pinnedOpen = true; Expand();
                             }
                             await Task.Delay(1800);
@@ -3119,7 +3119,7 @@ public partial class MainWindow : Window
                     await Task.Delay(4000);
                     for (int i = 0; i < 3; i++)
                     {
-                        TabHome.IsChecked = true; _pinnedOpen = true; Expand(); await Task.Delay(900);
+                        TabOrganizer.IsChecked = true; _pinnedOpen = true; Expand(); await Task.Delay(900);
                         _pinnedOpen = false; SetMode(Mode.Compact); await Task.Delay(900);
                     }
                     Log.Write("perfreport: " + Environment.NewLine + PerfReport());
@@ -3137,7 +3137,7 @@ public partial class MainWindow : Window
                         CompositionTarget.Rendering += onFrame;
                         for (int i = 0; i < 4; i++)
                         {
-                            TabHome.IsChecked = true; _pinnedOpen = true; Expand(); await Task.Delay(900);
+                            TabOrganizer.IsChecked = true; _pinnedOpen = true; Expand(); await Task.Delay(900);
                             _pinnedOpen = false; SetMode(Mode.Compact); await Task.Delay(900);
                         }
                         CompositionTarget.Rendering -= onFrame;
@@ -3168,7 +3168,7 @@ public partial class MainWindow : Window
                         CompositionTarget.Rendering += onFrame;
                         for (int i = 0; i < 5; i++)
                         {
-                            TabHome.IsChecked = true; _pinnedOpen = true; Expand(); await Task.Delay(900);
+                            TabOrganizer.IsChecked = true; _pinnedOpen = true; Expand(); await Task.Delay(900);
                             _pinnedOpen = false; SetMode(Mode.Compact); await Task.Delay(900);
                         }
                         CompositionTarget.Rendering -= onFrame;
