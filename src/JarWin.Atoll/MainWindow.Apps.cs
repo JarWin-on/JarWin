@@ -19,6 +19,7 @@ namespace DynamicIsland;
 /// </summary>
 public partial class MainWindow
 {
+    private readonly AppIndex _apps = new();
     private readonly Dictionary<string, (Border Dot, string? Exe)> _appDots = new(StringComparer.OrdinalIgnoreCase);
     private readonly DispatcherTimer _appsTimer = new() { Interval = TimeSpan.FromSeconds(3) };
     private const double AppIcon = 38;

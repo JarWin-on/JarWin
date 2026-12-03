@@ -103,18 +103,6 @@ public partial class MainWindow
                 ShowToast("", parts[0], parts.Length > 1 ? parts[1] : null, null,
                     new SolidColorBrush(Color.FromRgb(0x2A, 0xAB, 0xEE)), ms: 3600);
                 break;
-            case "cmd":
-                if (arg == "off") { CmdBarBox.Text = ""; SetMode(Mode.Compact); break; }
-                CmdBarBox.Text = "";
-                OpenCommandBar();
-                await Task.Delay(450);
-                foreach (var ch in arg)
-                {
-                    CmdBarBox.Text += ch;
-                    CmdBarBox.CaretIndex = CmdBarBox.Text.Length;
-                    await Task.Delay(95 + Random.Shared.Next(70));
-                }
-                break;
             case "char":
                 _settings.Character = arg;
                 Character.Kind = arg;

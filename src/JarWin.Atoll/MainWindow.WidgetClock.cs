@@ -400,4 +400,13 @@ public partial class MainWindow
         if (_timer.Kind == TimerKind.Pomodoro && !_timer.Active) _timer.SetKind(TimerKind.Pomodoro);   // a stopped pomodoro takes the new length
         if (!Settings.ReadOnly) _settings.Save();
     }
+    /// <summary>Starts a short timer from a widget preset.</summary>
+    private void StartQuickTimer(TimeSpan span)
+    {
+        _timer.SetKind(TimerKind.Timer);
+        _timer.SetDuration(span);
+        _timer.Start();
+        RenderTimer();
+    }
+
 }
