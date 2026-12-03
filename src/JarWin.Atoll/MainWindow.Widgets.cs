@@ -52,7 +52,7 @@ public partial class MainWindow
         new("sun", L.T("Солнце"), L.T("Восход, закат и долгота дня"), WidgetSize.Small, GMain, ""),
         new("photos", L.T("Фото"), L.T("Ваши снимки из папки «Изображения», по очереди"), WidgetSize.Medium, GMain, ""),
 
-        new("organizer", L.T("Организатор"), L.T("Задачи, напоминания, заметки, таймер и секундомер"), WidgetSize.Large, GDo, ""),
+        new("organizer", L.T("Организатор"), L.T("Задачи, напоминания, заметки, таймер и секундомер в одном окне"), WidgetSize.Large, GDo, ""),
 
         new("volume", L.T("Громкость приложений"), L.T("Отдельная громкость каждого приложения с аудиосессией"), WidgetSize.Large, GTools, "", Expands: false),
 
@@ -1184,147 +1184,12 @@ public partial class MainWindow
         };
     }
 
-    private Action TimerWidget(Grid body)
-    {
-        var accent = Acc(0xFF, 0x9F, 0x0A);
-        var (ring, set) = RingGauge(64, 6, AccC(Color.FromRgb(0xFF, 0x9F, 0x0A)));
-        ring.HorizontalAlignment = HorizontalAlignment.Left; ring.VerticalAlignment = VerticalAlignment.Top;
-        var mainIcon = Glyph("", 16, accent); mainIcon.HorizontalAlignment = HorizontalAlignment.Center;
-        ring.Children.Add(mainIcon);
-        ring.Background = Brushes.Transparent;
-        ring.Cursor = Cursors.Hand;
-        ring.MouseLeftButtonUp += (_, e) => { e.Handled = true; if (_widgetsEditing) return; if (_timer.Running) _timer.Pause(); else if (_timer.Active) _timer.Start(); else StartQuickTimer(TimeSpan.FromMinutes(5)); };
-        var display = W("", 24, FontWeights.Light, null, big: true); display.HorizontalAlignment = HorizontalAlignment.Right; display.VerticalAlignment = VerticalAlignment.Top; display.Margin = new Thickness(0, 14, 0, 0);
-        var quick = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Bottom };
-        foreach (var m in new[] { 5, 10, 25 }) quick.Children.Add(Pill(m.ToString(), () => StartQuickTimer(TimeSpan.FromMinutes(m)), null, 36, 28));
-        body.Children.Add(ring); body.Children.Add(display); body.Children.Add(quick);
-        return () =>
-        {
-            display.Text = _timer.Active ? _timer.Display : "";
-            set(_timer.Active ? Math.Max(0.02, _timer.Progress) : 0);
-            mainIcon.Text = _timer.Running ? "" : "";
-        };
-    }
-
     private bool _buildBig => _buildSize == WidgetSize.Large;
-
-    private Action RemindersWidget(Grid body)
-    {
-        bool big = _buildBig;
-        var accent = Acc(0x0A, 0x84, 0xFF);
-        var head = new DockPanel();
-        var count = W("", 28, FontWeights.Light, accent, big: true); DockPanel.SetDock(count, Dock.Right); count.Margin = new Thickness(0, -8, 0, 0);
-        head.Children.Add(count); head.Children.Add(Caption("", L.T("Напоминания"), accent));
-        var list = new StackPanel { Margin = new Thickness(0, 4, 0, 0) };
-        var s = new StackPanel(); s.Children.Add(head); s.Children.Add(list);
-        body.Children.Add(s);
-        string last = "-";
-        return () =>
-        {
-            var now = DateTime.Now;
-            var items = _calendar.Upcoming(big ? 7 : 2).Where(e => e.AllDay || e.Start > now.AddMinutes(-5)).Take(big ? 7 : 3).ToList();
-            var key = string.Join("|", items.Select(e => e.Title + e.Start.Ticks));
-            if (key == last) return;
-            last = key;
-            count.Text = items.Count.ToString();
-            list.Children.Clear();
-            if (items.Count == 0) list.Children.Add(W(L.T("Ничего не запланировано"), 13, null, Dim));
-            foreach (var e in items)
-            {
-                var row = new DockPanel { Margin = new Thickness(0, 0, 0, 7) };
-                var dot = new Ellipse { Width = 14, Height = 14, Stroke = accent, StrokeThickness = 1.6, Margin = new Thickness(0, 0, 9, 0), VerticalAlignment = VerticalAlignment.Center };
-                var when = W(e.AllDay ? L.T("весь день") : e.Start.Date == now.Date ? e.Start.ToString("HH:mm") : e.Start.ToString("ddd HH:mm", Loc.Culture), 11.5, null, Dim);
-                DockPanel.SetDock(dot, Dock.Left); DockPanel.SetDock(when, Dock.Right); when.Margin = new Thickness(8, 0, 0, 0);
-                row.Children.Add(dot); row.Children.Add(when); row.Children.Add(W(e.Title, 13));
-                list.Children.Add(row);
-            }
-        };
-    }
-
-    private Action ClipboardWidget(Grid body)
-    {
-        bool big = _buildSize == WidgetSize.Large;
-        var accent = Solid(0x64, 0xD2, 0xFF);
-        var head = Caption("", L.T("Буфер обмена"), accent);
-        var list = new StackPanel { Margin = new Thickness(0, 8, 0, 0) };
-        var s = new StackPanel(); s.Children.Add(head); s.Children.Add(list);
-        body.Children.Add(s);
-        string last = "-";
-        return () =>
-        {
-            var items = _clips.Where(c => !string.IsNullOrWhiteSpace(c.Text)).Take(big ? 7 : 3).ToList();
-            var key = string.Join("|", items.Select(c => c.Text)) + DateTime.Now.ToString("HHmm");
-            if (key == last) return;
-            last = key;
-            list.Children.Clear();
-            if (items.Count == 0) list.Children.Add(W(L.T("Скопируйте что-нибудь"), 13, null, Dim));
-            foreach (var c in items)
-            {
-                var text = c.Text!.Replace('\n', ' ').Trim();
-                var row = new Border { CornerRadius = new CornerRadius(9), Background = Solid(0xFF, 0xFF, 0xFF, 0x1A), Padding = new Thickness(9, 5, 9, 5), Margin = new Thickness(0, 0, 0, 5), Cursor = Cursors.Hand };
-                var line = new DockPanel();
-                var ago = W(Ago(c.At), 11, null, Dim); DockPanel.SetDock(ago, Dock.Right); ago.Margin = new Thickness(8, 0, 0, 0);
-                line.Children.Add(ago); line.Children.Add(W(text, 12.5));
-                row.Child = line;
-                var copy = c.Text;
-                row.MouseLeftButtonUp += (_, e) =>
-                {
-                    e.Handled = true;
-                    if (_widgetsEditing) return;
-                    try { Clipboard.SetText(copy); ShowToast("\uE8C8", L.T("Скопировано"), text.Length > 40 ? text[..40] + "…" : text); }
-                    catch (Exception ex) { Log.Write("widget copy: " + ex.Message); ShowToast("\uE783", L.T("Не получилось скопировать"), L.T("Буфер обмена занят другой программой")); }
-                };
-                list.Children.Add(row);
-            }
-        };
-    }
 
     private static string Ago(DateTime at)
     {
         var d = DateTime.Now - at;
         return d.TotalMinutes < 1 ? L.T("сейчас") : d.TotalHours < 1 ? L.F("{0} мин", (int)d.TotalMinutes) : d.TotalDays < 1 ? L.F("{0} ч", (int)d.TotalHours) : at.ToString("d MMM", Loc.Culture);
-    }
-
-    private Action FocusWidget(Grid body, Border wash)
-    {
-        var moon = new Border { Width = 40, Height = 40, CornerRadius = new CornerRadius(20), Background = Solid(0xFF, 0xFF, 0xFF, 0x22), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Cursor = Cursors.Hand };
-        var moonIcon = Glyph("", 18); moonIcon.HorizontalAlignment = HorizontalAlignment.Center; moon.Child = moonIcon;
-        var state = W("", 15, FontWeights.SemiBold); var until = W("", 11.5, null, Dim);
-        var info = new StackPanel { Margin = new Thickness(0, 48, 0, 0) }; info.Children.Add(state); info.Children.Add(until);
-        var pills = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Bottom };
-        foreach (var (label, min) in new[] { ("30", 30), ("1ч", 60), ("2ч", 120) })
-            pills.Children.Add(Pill(L.T(label), () => { FocusMode.Start(TimeSpan.FromMinutes(min)); _focusByPomodoro = false; }, null, 36, 28));
-        moon.MouseLeftButtonUp += (_, e) => { e.Handled = true; if (_widgetsEditing) return; if (FocusMode.IsOn) FocusMode.End(); else FocusMode.Start(TimeSpan.FromHours(1)); _focusByPomodoro = false; };
-        body.Children.Add(moon); body.Children.Add(info); body.Children.Add(pills);
-        return () =>
-        {
-            bool on = FocusMode.IsOn;
-            wash.Background = on ? new LinearGradientBrush(Color.FromArgb(0x90, 0x5E, 0x5C, 0xE6), Color.FromArgb(0x50, 0xBF, 0x5A, 0xF2), 90) : null;
-            moon.Background = on ? Solid(0xFF, 0xFF, 0xFF) : Solid(0xFF, 0xFF, 0xFF, 0x22);
-            moonIcon.Foreground = on ? Solid(0x5E, 0x5C, 0xE6) : Brushes.White;
-            state.Text = on ? L.T("Не беспокоить") : L.T("Фокус выключен");
-            until.Text = on ? L.F("до {0:HH:mm}", FocusMode.Until) : L.T("уведомления видны");
-            pills.Visibility = on ? Visibility.Collapsed : Visibility.Visible;
-        };
-    }
-
-    private Action ActionsWidget(Grid body)
-    {
-        body.Margin = new Thickness(12);
-        var grid = new UniformGrid { Columns = 2, Rows = 2 };
-        foreach (var (id, glyph, color) in new[] { ("region", "", Color.FromRgb(0x0A, 0x84, 0xFF)), ("record", "", Color.FromRgb(0xFF, 0x45, 0x3A)),
-                                                   ("ocr", "", Color.FromRgb(0xFF, 0x9F, 0x0A)), ("picker", "", Color.FromRgb(0x30, 0xD1, 0x58)) })
-        {
-            var tile = new Border { CornerRadius = new CornerRadius(16), Background = new SolidColorBrush(Color.FromArgb(0x3A, color.R, color.G, color.B)), Margin = new Thickness(3), Cursor = Cursors.Hand };
-            var g = Glyph(glyph, 20, new SolidColorBrush(color)); g.HorizontalAlignment = HorizontalAlignment.Center;
-            tile.Child = g;
-            tile.ToolTip = AllActions.FirstOrDefault(a => a.Id == id).Label;
-            var action = id;
-            tile.MouseLeftButtonUp += (_, e) => { e.Handled = true; if (!_widgetsEditing) _ = RunAction(action); };
-            grid.Children.Add(tile);
-        }
-        body.Children.Add(grid);
-        return () => { };
     }
 
     private Action NetWidget(Grid body)
