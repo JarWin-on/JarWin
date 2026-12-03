@@ -4342,6 +4342,7 @@ public partial class MainWindow : Window
 
     private void OnTick()
     {
+        _timer.Tick();
         _tickCount++;
         UiStep("tick");
         var now = _demoClock ?? DateTime.Now.ToString(ClockFormat, System.Globalization.CultureInfo.InvariantCulture);
