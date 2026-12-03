@@ -372,7 +372,7 @@ public partial class MainWindow
         var widgets = new Button { Style = (Style)FindResource("AccentPill"), Content = L.T("Изменить виджеты"), Padding = new Thickness(14, 7, 14, 7), HorizontalAlignment = HorizontalAlignment.Left };
         widgets.Click += (_, _) => EditWidgets(true);
         host.Children.Add(Tile(L.T("ВИДЖЕТЫ НА РАБОЧЕМ СТОЛЕ"),
-            Hint(L.T("Стеклянные карточки на рабочем столе: музыка, погода, часы, календарь, таймер, заметки, загрузка процессора, видеокарты, памяти, диска и сети. Добавляйте их и двигайте в режиме изменения.")),
+            Hint(L.T("Стеклянные карточки на рабочем столе: музыка, часы, календарь, таймер, заметки, загрузка процессора, видеокарты, памяти, диска и сети. Добавляйте их и двигайте в режиме изменения.")),
             widgets));
 
         // tabs
@@ -467,7 +467,7 @@ public partial class MainWindow
         catch { return -1; }
     }
 
-    /// <summary>The right side of the idle pill: weather, battery or nothing (music's bars take the place while it plays).</summary>
+    /// <summary>The right side of the idle pill: battery or nothing (music's bars take the place while it plays).</summary>
     private void UpdatePillRight()
     {
         bool playing = _lastMedia?.IsPlaying == true;

@@ -945,7 +945,7 @@ public partial class MainWindow : Window
                     Application.Current.Shutdown();
                     return;
                 }
-                if (action == "livecheck")   // test (2.0.1): page dots vs tab icons, closing cards under the cursor, the command bar's shortcut (nothing is saved)
+                if (action == "livecheck")   // test (2.0.1): page dots vs tab icons and closing cards under the cursor (nothing is saved)
                 {
                     Settings.ReadOnly = true;
                     Island.IsHitTestVisible = false; _settings.ExpandOnHover = false;
@@ -3089,7 +3089,7 @@ public partial class MainWindow : Window
     {
         if (_shutDown) return;
         _shutDown = true;
-        for (int id = 1; id <= 7; id++) Native.UnregisterHotKey(_hwnd, id);
+        foreach (int id in new[] { 1, 2, 3, 7 }) Native.UnregisterHotKey(_hwnd, id);
         Native.RemoveClipboardFormatListener(_hwnd);
         _sideToast?.Close();
         ShutdownChat();

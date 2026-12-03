@@ -163,12 +163,12 @@ public partial class MainWindow
                 body.Children.Add(Toggle(L.T("Прятать в играх и полноэкранном режиме"), _settings.HideInFullscreen, v => { _settings.HideInFullscreen = v; if (v) _settings.GameStats = false; }));
                 if (!AppPackage.IsPackaged)
                     body.Children.Add(Toggle(L.T("Запускать вместе с Windows"), Autostart.IsEnabled, v => Autostart.Set(v)));
-                body.Children.Add(CardText(L.T("Музыка, таймер, погода и заметки работают сразу — их включать не нужно."), muted: true));
+                body.Children.Add(CardText(L.T("Музыка, таймер и заметки работают сразу — их включать не нужно."), muted: true));
             }
             else
             {
                 title.Text = L.T("Как им пользоваться");
-                Row("", L.T("Наведите курсор"), L.T("Остров раскроется: музыка, погода, таймер, буфер, заметки, настройки."));
+                Row("", L.T("Наведите курсор"), L.T("Остров раскроется: музыка, таймер, буфер, заметки, настройки."));
                 Row("", L.T("Смахните вверх — спрячется"), L.T("Вернуть: Ctrl + Alt + I или полоска у края экрана."));
                 Row("", L.T("Перетащите файл на остров"), L.T("Отправить в чат, сжать фото, упаковать в ZIP или положить на полку."));
                 Row("", L.T("Alt + Пробел — строка команд"), L.T("Запуск программ, калькулятор, «таймер 10», «напомни…»."));
