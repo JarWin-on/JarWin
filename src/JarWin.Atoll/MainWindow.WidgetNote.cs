@@ -63,6 +63,14 @@ public partial class MainWindow
 
         Note? current = StickyNote.Current(NotesStore.Notes, _settings.StickyNote);
         bool editing = false, filling = false;
+        var pinCurrent = Pill(L.T("На стол"), () =>
+        {
+            if (current == null) return;
+            ToggleOrganizerDesktopItem(OrganizerNoteWidgetId(current.Id));
+            Refresh(force: true);
+        }, null, 66, 26);
+        DockPanel.SetDock(pinCurrent, Dock.Right);
+        head.Children.Insert(0, pinCurrent);
         var save = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
         void Commit()
         {
@@ -134,9 +142,11 @@ public partial class MainWindow
             var text = current?.Text ?? "";
             if (text != box.Text) { filling = true; box.Text = text; filling = false; }
             hint.Visibility = text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+            pinCurrent.Content = current == null ? L.T("На стол") : IsOrganizerItemPinned(OrganizerNoteWidgetId(current.Id)) ? L.T("Убрать с экрана") : L.T("На стол");
+            pinCurrent.IsEnabled = current != null;
             if (others == null) return;
             var rest = NotesStore.Notes.Where(n => n != current).Take(4).ToList();
-            var key = string.Join("\n", rest.Select(n => n.Created.Ticks + n.Text));
+            var key = string.Join("\n", rest.Select(n => n.Id + n.Created.Ticks + n.Text + IsOrganizerItemPinned(OrganizerNoteWidgetId(n.Id))));
             if (key == shown && !force) return;
             shown = key;
             others.Children.Clear();
@@ -149,6 +159,14 @@ public partial class MainWindow
                 var when = W(n.Created.ToString("d MMM", Loc.Culture), 11, null, Dim); when.Margin = new Thickness(8, 0, 0, 0);
                 var row = new DockPanel { Background = Brushes.Transparent, Cursor = Cursors.Hand, Margin = new Thickness(0, 0, 0, 4) };
                 DockPanel.SetDock(when, Dock.Right); row.Children.Add(when); row.Children.Add(line);
+                var pin = Pill(IsOrganizerItemPinned(OrganizerNoteWidgetId(note.Id)) ? L.T("Убрать") : L.T("На стол"), () =>
+                {
+                    ToggleOrganizerDesktopItem(OrganizerNoteWidgetId(note.Id));
+                    shown = "";
+                    Refresh(force: true);
+                }, null, 62, 24);
+                DockPanel.SetDock(pin, Dock.Right);
+                row.Children.Add(pin);
                 row.MouseLeftButtonDown += (_, e) => { if (_widgetsEditing) return; e.Handled = true; Pick(note); };
                 others.Children.Add(row);
             }
