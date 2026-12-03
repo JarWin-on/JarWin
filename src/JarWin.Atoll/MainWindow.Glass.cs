@@ -90,22 +90,17 @@ public partial class MainWindow
         var c = (FindResource("IslandBg") as SolidColorBrush)?.Color ?? Colors.Black;
         c.A = 255;
         bool expanded = _mode != Mode.Compact;
-        bool photo = PhotoHost.Visibility == Visibility.Visible;
-        // see-through only over a picture: the frost (when it covers the island) or your photo
-        bool overPicture = photo || (IslandGlass && !Lite && _frostCovers);
-        double tint = overPicture && !photo ? Math.Clamp(_settings.GlassTint, 20, 100) / 100.0 : 1;
+        bool overPicture = IslandGlass && !Lite && _frostCovers;
+        double tint = overPicture ? Math.Clamp(_settings.GlassTint, 20, 100) / 100.0 : 1;
         // the folded pill stays readable: never thinner than 80 %
         double body = expanded ? tint : Math.Max(tint, 0.8);
-        // your photo shows through a lighter tint (still dark enough for white text)
-        if (photo) body = expanded ? 0.5 : 0.62;
         double bottom = _settings.BottomFade && overPicture ? body * (expanded ? 0.55 : 0.45) : body;
 
-        // your photo, where there is one, keeps its own tint
-        if (!photo && ClearGlass) { c = LiquidTintColor(c); body = bottom = ClearAlpha(); }
-        if (overPicture && !photo && MatteGlass) { c = LiquidTintColor(c); body = bottom = LiquidAlpha(); }
-        bool pane = !photo && (ClearGlass || overPicture && MatteGlass);
+        if (ClearGlass) { c = LiquidTintColor(c); body = bottom = ClearAlpha(); }
+        if (overPicture && MatteGlass) { c = LiquidTintColor(c); body = bottom = LiquidAlpha(); }
+        bool pane = ClearGlass || overPicture && MatteGlass;
         // liquid glass: one even pane (only a docked one meets the screen edge solid), folded or open
-        bool liquid = overPicture && !photo && LiquidGlass;
+        bool liquid = overPicture && LiquidGlass;
         if (liquid) { c = LiquidTintColor(c); body = bottom = LiquidAlpha(); }
         if (liquid && FrostLens.Effect is Views.GlassEffect lens)
         {
@@ -548,14 +543,11 @@ public partial class MainWindow
         outside.Freeze();
         ShadowHost.Clip = outside;
         FrostHost.Clip = g;
-        PhotoHost.Clip = g;
         Season.Clip = g;
         Season.Outline = g;
         if (Season.Kind == "liquid" && Season.IsVisible) Season.InvalidateVisual();   // its rim light is drawn along this outline
         Season.Width = Math.Max(1, width);
         Season.Height = Math.Max(1, Island.Height);
-        PhotoImage.Width = Math.Max(1, width);
-        PhotoImage.Height = Math.Max(1, Island.Height);
         PlaceFrost(width, Island.Height);
         CaptureFrost();
         AuraHost.Clip = g;

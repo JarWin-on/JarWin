@@ -1229,6 +1229,14 @@ public partial class MainWindow
         };
     }
 
+    private bool _buildBig => _buildSize == WidgetSize.Large;
+
+    private static string Ago(DateTime at)
+    {
+        var d = DateTime.Now - at;
+        return d.TotalMinutes < 1 ? L.T("сейчас") : d.TotalHours < 1 ? L.F("{0} мин", (int)d.TotalMinutes) : d.TotalDays < 1 ? L.F("{0} ч", (int)d.TotalHours) : at.ToString("d MMM", Loc.Culture);
+    }
+
     private Action NetWidget(Grid body)
     {
         var accent = Solid(0x30, 0xD1, 0x58);
