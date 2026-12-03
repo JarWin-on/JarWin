@@ -234,6 +234,8 @@ public partial class MainWindow
         bool changed = false;
         foreach (var id in retired)
             if (_settings.DesktopWidgets.Remove(id)) changed = true;
+        foreach (var id in _settings.DesktopWidgets.Where(IsOrganizerDesktopItem).ToList())
+            if (OrganizerDesktopWidgetKind(id) == null) { _settings.DesktopWidgets.Remove(id); changed = true; }
         if (hadOrganizerContent && !_settings.DesktopWidgets.Contains("organizer"))
         { _settings.DesktopWidgets.Add("organizer"); changed = true; }
         foreach (var id in retired)
@@ -725,7 +727,7 @@ public partial class MainWindow
         w.Card.Card.ContextMenuOpening += (_, _) => FillWidgetMenu(w.Card.Card.ContextMenu, id);
         w.Show();
         if (DesktopWidgetWindow.OnTop) w.Front = true;
-        w.EditMode = _widgetsEditing || IsOrganizerDesktopItem(id);
+        w.EditMode = _widgetsEditing;
         _widgets[id] = w;
         UpdateWidgetGlass(w);
         try { _widgetUpdaters[id](); } catch (Exception e) { Log.Write($"widget {id} first update: {e}"); }
@@ -741,6 +743,12 @@ public partial class MainWindow
             var mi = new MenuItem { Header = header, Icon = new TextBlock { Text = glyph, FontFamily = (FontFamily)FindResource("IconFont"), FontSize = 14 } };
             mi.Click += (_, _) => click();
             return mi;
+        }
+        if (IsOrganizerDesktopItem(id))
+        {
+            menu.Items.Add(Item(L.T("Изменить виджеты…"), "", () => EditWidgets(true)));
+            menu.Items.Add(Item(L.T("Открепить от рабочего стола"), "", () => RemoveWidget(id, undo: false)));
+            return;
         }
         if (kind.Expands)
             menu.Items.Add(_openWidgets.ContainsKey(id) ? Item(L.T("Свернуть"), "\uE73F", () => CollapseWidget(id)) : Item(L.T("Открыть"), "\uE740", () => ExpandWidget(id)));
@@ -768,7 +776,7 @@ public partial class MainWindow
     private void Placed(DesktopWidgetWindow w)
     {
         ShowGridTarget(null);
-        if (!_widgetsEditing) { ShowGridOverlay(false); w.EditMode = IsOrganizerDesktopItem(w.Id); }
+        if (!_widgetsEditing) { ShowGridOverlay(false); w.EditMode = false; }
         var want = w.CardRect;
         if (!OnSomeScreen(want.X, want.Y, want.Width, want.Height)) { var (fx, fy) = FreeSpot(want.Width, want.Height); want = new Rect(fx, fy, want.Width, want.Height); }
         Land(w, want);
