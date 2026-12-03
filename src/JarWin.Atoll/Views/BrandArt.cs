@@ -4,13 +4,13 @@ using System.Windows.Media;
 namespace DynamicIsland.Views;
 
 /// <summary>
-/// The JarWin mark, drawn in code so it stays sharp at every size: a graphite rounded tile with a
-/// white ring-shaped pill (the atoll) and one warm dot in its lagoon — the island's live activity.
+/// JarWin's friendly robot mark, drawn in code so it stays sharp at every size.
+/// The eyes follow the pointer and blink during the intro animation.
 /// </summary>
 public static class BrandArt
 {
-    public static readonly Color Ink = Color.FromRgb(0x06, 0x06, 0x09);
-    public static readonly Color Accent = Color.FromRgb(0xFF, 0x7A, 0x45);
+    public static readonly Color Ink = Color.FromRgb(0x09, 0x0B, 0x10);
+    public static readonly Color Accent = Color.FromRgb(0x20, 0xD9, 0xE8);
     public static readonly Color Orange = Color.FromRgb(0xFF, 0x8A, 0x5B);
     public static readonly Color Pink = Color.FromRgb(0xF0, 0x4E, 0x98);
     public static readonly Color Violet = Color.FromRgb(0x6D, 0x3B, 0xF5);
@@ -18,7 +18,6 @@ public static class BrandArt
 
     private static Geometry Squircle(Rect r)
     {
-        // a superellipse-ish rounded square (continuous corners like on iOS)
         double k = r.Width * 0.5, n = 5.0;
         var g = new StreamGeometry();
         using (var c = g.Open())
@@ -37,42 +36,56 @@ public static class BrandArt
         return g;
     }
 
-    /// <param name="expand">0 = resting ring, 1 = stretched wide (used by the intro animation).</param>
-    /// <param name="blink">0 = round dot, 1 = squashed flat (a "blink" of the live dot).</param>
-    /// <param name="lookX">-1 … 1: where the dot sits inside the lagoon (-0.6 = its resting place on the left).</param>
+    /// <param name="expand">0 = resting face, 1 = a subtle lively stretch.</param>
+    /// <param name="blink">0 = open eyes, 1 = blink.</param>
+    /// <param name="lookX">-1 … 1: horizontal direction of the robot's gaze.</param>
     public static void DrawIcon(DrawingContext dc, Rect r, double expand = 0, double blink = 0, double lookX = -0.6)
     {
         double s = r.Width;
         bool tiny = s < 40;
-        var shape = Squircle(r);
+        double e = Math.Clamp(expand, 0, 1);
+        double b = Math.Clamp(blink, 0, 1);
+        var tile = Squircle(r);
 
-        // tile: soft graphite, lighter at the top, a hairline rim
-        var bg = new LinearGradientBrush(Color.FromRgb(0x22, 0x22, 0x2A), Color.FromRgb(0x0D, 0x0D, 0x11), 90);
+        var bg = new LinearGradientBrush(Color.FromRgb(0x20, 0x26, 0x32), Ink, 90);
         bg.Freeze();
-        dc.DrawGeometry(bg, null, shape);
-        if (!tiny)
-        {
-            dc.PushClip(shape);
-            var sheen = new LinearGradientBrush(Color.FromArgb(0x16, 0xFF, 0xFF, 0xFF), Color.FromArgb(0, 0xFF, 0xFF, 0xFF), 90);
-            dc.DrawRectangle(sheen, null, new Rect(r.X, r.Y, s, s * 0.45));
-            dc.Pop();
-        }
-        dc.DrawGeometry(null, new Pen(new SolidColorBrush(Color.FromArgb(0x24, 0xFF, 0xFF, 0xFF)), Math.Max(0.6, s * 0.008)), shape);
+        dc.DrawGeometry(bg, null, tile);
+        dc.DrawGeometry(null, new Pen(new SolidColorBrush(Color.FromArgb(0x55, Accent.R, Accent.G, Accent.B)), Math.Max(0.7, s * 0.012)), tile);
 
-        // the atoll: a white ring shaped like the island
-        double stroke = s * (tiny ? 0.095 : 0.056);
-        double w = s * (tiny ? 0.70 : 0.60) * (1 + 0.22 * expand);
-        double h = s * (tiny ? 0.36 : 0.26) * (1 + 0.12 * expand);
-        var ring = new Rect(r.X + (s - w) / 2 + stroke / 2, r.Y + (s - h) / 2 + stroke / 2, w - stroke, h - stroke);
-        dc.DrawRoundedRectangle(null, new Pen(Brushes.White, stroke), ring, ring.Height / 2, ring.Height / 2);
+        var cyan = new SolidColorBrush(Accent);
+        cyan.Freeze();
+        var faceFill = new SolidColorBrush(Color.FromRgb(0x17, 0x1A, 0x22));
+        faceFill.Freeze();
 
-        // the live dot in the lagoon
-        double inner = ring.Height - stroke;                     // lagoon height
-        double dr = inner * (tiny ? 0.40 : 0.36);
-        double travel = (ring.Width - stroke - inner) / 2;       // how far the dot may slide from the centre
-        var dot = new Point(ring.X + ring.Width / 2 + lookX * travel, ring.Y + ring.Height / 2);
-        var accent = new SolidColorBrush(Accent);
-        accent.Freeze();
-        dc.DrawEllipse(accent, null, dot, dr, dr * (1 - 0.75 * Math.Clamp(blink, 0, 1)));
+        double cx = r.X + s / 2;
+        double headW = s * (tiny ? 0.66 : 0.62) * (1 + 0.035 * e);
+        double headH = s * (tiny ? 0.56 : 0.54);
+        var head = new Rect(cx - headW / 2, r.Y + s * 0.28, headW, headH);
+
+        // antenna and its glowing tip
+        double antennaTop = r.Y + s * 0.13;
+        dc.DrawLine(new Pen(cyan, Math.Max(1.2, s * 0.035)), new Point(cx, head.Top + s * 0.01), new Point(cx, antennaTop + s * 0.07));
+        dc.DrawEllipse(cyan, null, new Point(cx, antennaTop + s * 0.025), s * 0.045, s * 0.045);
+
+        // small side modules
+        double earW = s * 0.075, earH = s * 0.19;
+        dc.DrawRoundedRectangle(cyan, null, new Rect(head.Left - earW * 0.48, head.Top + headH * 0.37, earW, earH), earW / 2, earW / 2);
+        dc.DrawRoundedRectangle(cyan, null, new Rect(head.Right - earW * 0.52, head.Top + headH * 0.37, earW, earH), earW / 2, earW / 2);
+
+        dc.DrawRoundedRectangle(faceFill, new Pen(cyan, Math.Max(1.1, s * 0.028)), head, s * 0.16, s * 0.16);
+
+        // eyes track the pointer; blinking compresses them without changing their position
+        double eyeX = headW * 0.22;
+        double eyeY = head.Top + headH * 0.39;
+        double gaze = Math.Clamp(lookX, -1, 1) * s * 0.012;
+        double eyeRX = s * (tiny ? 0.055 : 0.052);
+        double eyeRY = Math.Max(s * 0.009, s * 0.052 * (1 - 0.92 * b));
+        dc.DrawEllipse(cyan, null, new Point(cx - eyeX + gaze, eyeY), eyeRX, eyeRY);
+        dc.DrawEllipse(cyan, null, new Point(cx + eyeX + gaze, eyeY), eyeRX, eyeRY);
+
+        // calm, friendly status display
+        var mouth = new Rect(cx - headW * 0.22, head.Top + headH * 0.69, headW * 0.44, s * 0.075);
+        dc.DrawRoundedRectangle(null, new Pen(cyan, Math.Max(1, s * 0.018)), mouth, mouth.Height / 2, mouth.Height / 2);
+        dc.DrawRoundedRectangle(cyan, null, new Rect(mouth.X + mouth.Width * 0.24, mouth.Y + mouth.Height * 0.34, mouth.Width * 0.52, Math.Max(1, mouth.Height * 0.28)), mouth.Height / 4, mouth.Height / 4);
     }
 }
