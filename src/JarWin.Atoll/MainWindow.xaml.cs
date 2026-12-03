@@ -106,9 +106,18 @@ public partial class MainWindow : Window
             if (_mode == Mode.Command) CloseCommandBar();
         };
         Loaded += async (_, _) => await OnLoadedAsync(args);
-        Closing += (_, _) => Shutdown();
+        Closing += (_, e) =>
+        {
+            if (!_exitRequested)
+            {
+                e.Cancel = true;
+                Hide(); // keep the tray process and independent desktop widgets alive
+                return;
+            }
+            Shutdown();
+        };
         // Windows is shutting down / the user signs out: close properly instead of being killed
-        Application.Current.SessionEnding += (_, _) => { if (!_shutDown) Close(); };
+        Application.Current.SessionEnding += (_, _) => { if (!_shutDown) { _exitRequested = true; Close(); } };
     }
 
     [System.Runtime.InteropServices.DllImport("dwmapi.dll")] private static extern int DwmFlush();
@@ -3400,6 +3409,7 @@ public partial class MainWindow : Window
     }
 
     private bool _shutDown;
+    private bool _exitRequested;
 
     private void Shutdown()
     {
@@ -4601,7 +4611,19 @@ public partial class MainWindow : Window
         Activate();
     }
 
-    private void Exit_Click(object sender, RoutedEventArgs e) => Close();
+    private void Exit_Click(object sender, RoutedEventArgs e)
+    {
+        _exitRequested = true;
+        Close();
+    }
+
+    private void RestoreFromTray()
+    {
+        if (!IsVisible) Show();
+        if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
+        if (_hidden) ShowIsland();
+        else Activate();
+    }
 
     // ================================================================ tray
 
@@ -4615,7 +4637,11 @@ public partial class MainWindow : Window
             Visible = true,
             ContextMenuStrip = new Forms.ContextMenuStrip(),
         };
-        _tray.ContextMenuStrip.Items.Add(L.T("Показать / спрятать  (Ctrl+Alt+I)"), null, (_, _) => ToggleHidden());
+        _tray.ContextMenuStrip.Items.Add(L.T("Показать / спрятать  (Ctrl+Alt+I)"), null, (_, _) =>
+        {
+            if (!IsVisible) RestoreFromTray();
+            else ToggleHidden();
+        });
         _tray.ContextMenuStrip.Items.Add(L.T("Скриншот области  (Ctrl+Alt+S)"), null, (_, _) => _ = RunAction("region"));
         _tray.ContextMenuStrip.Items.Add(L.T("Выровнять по центру"), null, (_, _) => AlignIsland());
         _tray.ContextMenuStrip.Items.Add(L.T("Сменить тему  (Ctrl+Alt+T)"), null, (_, _) => ToggleTheme());
@@ -4627,7 +4653,7 @@ public partial class MainWindow : Window
         _tray.ContextMenuStrip.Items.Add(pauseItem);
         _tray.ContextMenuStrip.Items.Add(L.T("Настройки"), null, (_, _) => OpenTab(TabSettings));
         _tray.ContextMenuStrip.Items.Add(new Forms.ToolStripSeparator());
-        _tray.ContextMenuStrip.Items.Add(L.T("Выход"), null, (_, _) => Close());
-        _tray.MouseClick += (_, a) => { if (a.Button == Forms.MouseButtons.Left) ToggleHidden(); };
+        _tray.ContextMenuStrip.Items.Add(L.T("Выход"), null, (_, _) => { _exitRequested = true; Close(); });
+        _tray.MouseClick += (_, a) => { if (a.Button == Forms.MouseButtons.Left) { if (!IsVisible) RestoreFromTray(); else ToggleHidden(); } };
     }
 }
