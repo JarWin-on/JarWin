@@ -460,12 +460,38 @@ public partial class MainWindow
         var (w, h) = SizeOf(k.Size);
         var card = new WidgetCard(w, h);
         card.Apply(WidgetThemeOf(k.Id), glass ? GlassKind.Live : GlassKind.Solid, GlassOf(k.Id));
-        var (view, content, wash) = NewWidgetView();
-        card.Body.Children.Add(view);
-        _buildSize = k.Size; _buildAccent = AccentOf(k.Id);
-        try { _galleryUpdaters.Add(BuildWidget(k.Id, content, wash)); }
-        catch (Exception e) { Log.Write($"widget preview {k.Id}: {e}"); }
-        finally { _buildAccent = null; }
+        // Lightweight gallery cards avoid creating live services, timers and hardware polling for every preview.
+        var preview = new Grid { Margin = new Thickness(16, 14, 16, 14) };
+        var previewStack = new StackPanel { VerticalAlignment = VerticalAlignment.Stretch };
+        var accent = AccentOf(k.Id) is { } custom ? new SolidColorBrush(custom) : new SolidColorBrush(Color.FromRgb(0x40, 0xC8, 0xE0));
+        var heading = new StackPanel { Orientation = Orientation.Horizontal };
+        heading.Children.Add(Glyph(k.Icon, 14, accent));
+        var previewTitle = W(k.Name, 12.5, FontWeights.SemiBold);
+        previewTitle.Margin = new Thickness(7, 0, 0, 0);
+        heading.Children.Add(previewTitle);
+        previewStack.Children.Add(heading);
+        string sample = k.Id switch
+        {
+            "clock" => DateTime.Now.ToString("HH:mm", Loc.Culture),
+            "calendar" => DateTime.Now.Day.ToString(Loc.Culture),
+            "weather" => "18°",
+            "music" => L.T("Сейчас играет"),
+            "organizer" => L.T("Заметки · Таймер · Секундомер"),
+            "system" => "CPU  ·  GPU  ·  RAM",
+            "worldclock" => "12:45   17:45   21:45",
+            "photos" => L.T("Ваши фотографии"),
+            "volume" => L.T("Громкость приложений"),
+            _ => k.About,
+        };
+        var value = W(sample, 21, FontWeights.Light, null, big: true);
+        value.Margin = new Thickness(0, 12, 0, 5);
+        value.TextWrapping = TextWrapping.Wrap;
+        previewStack.Children.Add(value);
+        var hint = W(k.About, 10.5, null, Dim);
+        hint.TextWrapping = TextWrapping.Wrap;
+        previewStack.Children.Add(hint);
+        preview.Children.Add(previewStack);
+        card.Body.Children.Add(preview);
         var visual = card.Card;
         visual.LayoutTransform = new ScaleTransform(scale, scale);
 
