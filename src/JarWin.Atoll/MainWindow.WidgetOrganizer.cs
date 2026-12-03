@@ -99,9 +99,9 @@ public partial class MainWindow
                 }, null, double.NaN, 26);
                 var header = new DockPanel { Margin = new Thickness(0, 0, 0, 8) };
                 DockPanel.SetDock(pin, Dock.Right);
+                inner.Children.Remove(heading);
                 header.Children.Add(pin);
                 header.Children.Add(heading);
-                inner.Children.Remove(heading);
                 inner.Children.Insert(0, header);
             }
 
