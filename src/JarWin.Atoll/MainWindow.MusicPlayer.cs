@@ -163,7 +163,14 @@ public partial class MainWindow
         if (dialog.ShowDialog() != true) return;
 
         string folder;
-        try { folder = Path.GetFullPath(dialog.FolderName).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar); }
+        try
+        {
+            var selected = Path.GetFullPath(dialog.FolderName);
+            var root = Path.GetPathRoot(selected);
+            folder = root != null && string.Equals(selected.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar),
+                root.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar), StringComparison.OrdinalIgnoreCase)
+                ? root : selected.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        }
         catch (Exception ex)
         {
             Log.Write("music: playlist path: " + ex.GetType().Name + ": " + ex.Message);
