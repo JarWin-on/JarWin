@@ -3139,6 +3139,8 @@ public partial class MainWindow : Window
 #if DEBUG   // tests, pictures and demo videos: not in the release build
         if (snap >= 0)
             _ = RunSnapshotsAsync(snap + 1 < args.Length ? args[snap + 1] : System.IO.Path.Combine(AppContext.BaseDirectory, "snapshots"));
+        int brand = Array.IndexOf(args, "--brand");
+        if (brand >= 0) _ = RunBrandAsync(args.ElementAtOrDefault(brand + 1) ?? "brand");
 #endif
 
         await SafelyAsync("media", InitMediaAsync);
