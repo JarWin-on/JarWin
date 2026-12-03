@@ -15,7 +15,7 @@ namespace DynamicIsland.Services;
 /// </summary>
 public static class Updater
 {
-    public const string Repo = "Fuwni/dynamic-island-windows";
+    public const string Repo = "JarWin-on/JarWin.Atoll";
     public static string ReleasesPage => $"https://github.com/{Repo}/releases/latest";
 
     public sealed record UpdateInfo(Version Version, string Tag, string? SetupUrl, long SetupSize, string? Sha256, string PageUrl);
@@ -25,7 +25,7 @@ public static class Updater
     private static HttpClient CreateClient()
     {
         var http = new HttpClient { Timeout = TimeSpan.FromMinutes(10) };
-        http.DefaultRequestHeaders.UserAgent.ParseAdd("Atoll-Updater");   // GitHub requires a user agent; nothing personal in it
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("JarWin-Updater");   // GitHub requires a user agent; no personal data is sent
         http.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
         return http;
     }
@@ -34,8 +34,8 @@ public static class Updater
     {
         get
         {
-            // ATOLL_FAKE_VERSION=1.0.0 pretends to be an older build (for testing the updater)
-            if (Version.TryParse(Environment.GetEnvironmentVariable("ATOLL_FAKE_VERSION"), out var fake)) return fake;
+            // JARWIN_FAKE_VERSION=1.0.0 pretends to be an older build (for testing the updater)
+            if (Version.TryParse(Environment.GetEnvironmentVariable("JARWIN_FAKE_VERSION"), out var fake)) return fake;
             var v = Assembly.GetExecutingAssembly().GetName().Version ?? new Version(0, 0);
             return new Version(v.Major, v.Minor, Math.Max(0, v.Build));
         }
@@ -44,10 +44,24 @@ public static class Updater
     /// <summary>True when this copy was installed with the setup (so it can update itself).</summary>
     public static bool CanSelfUpdate => Uninstaller.InstalledUninstaller != null && !Uninstaller.IsDevBuild;
 
-    /// <summary>The newer release, or null when this is the latest.</summary>
+    /// <summary>Whether the JarWin repository has a published latest release.</summary>
+    public static bool ReleaseFeedAvailable { get; private set; }
+
+    /// <summary>The newer release, or null when this is the latest or no JarWin release exists yet.</summary>
     public static async Task<UpdateInfo?> CheckAsync(CancellationToken ct = default)
     {
-        return Parse(await Http.GetStringAsync($"https://api.github.com/repos/{Repo}/releases/latest", ct), Current);
+        try
+        {
+            var json = await Http.GetStringAsync($"https://api.github.com/repos/{Repo}/releases/latest", ct);
+            ReleaseFeedAvailable = true;
+            return Parse(json, Current);
+        }
+        catch (HttpRequestException ex) when (ex.StatusCode == System.Net.HttpStatusCode.NotFound)
+        {
+            // A repository without a published release returns 404 from GitHub's /releases/latest endpoint.
+            ReleaseFeedAvailable = false;
+            return null;
+        }
     }
 
     /// <summary>GitHub's answer about the latest release: the update, or null when it is not newer than <paramref name="current"/>.</summary>
@@ -87,7 +101,7 @@ public static class Updater
         if (string.IsNullOrWhiteSpace(info.Sha256) || info.Sha256.Length != 64)
             throw new InvalidOperationException("This release has no checksum to verify the installer with");
 
-        var path = Path.Combine(Path.GetTempPath(), $"Atoll-{info.Version}-setup.exe");
+        var path = Path.Combine(Path.GetTempPath(), $"JarWin-{info.Version}-setup.exe");
         using (var resp = await Http.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, ct))
         {
             resp.EnsureSuccessStatusCode();
