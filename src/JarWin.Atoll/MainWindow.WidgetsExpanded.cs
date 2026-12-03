@@ -17,20 +17,9 @@ public partial class MainWindow
     {
         "music" => MusicBig(body, wash),
         "weather" => WeatherBig(body, wash),
-        "calendar" or "month" => MonthWidget(body, big: true),
-        "notes" => NotesBig(body),
-        "todo" => TodoWidget(body, compact: false),
-        "clipboard" => ClipboardBig(body),
-        "reminders" => RemindersBig(body),
-        "system" => SystemBig(body),
-        "top" => TopWidget(body, 10),
-        "timer" => TimerOpen(body),
-        "stopwatch" => StopwatchWidget(body, big: true),
-        "worldclock" => WorldClockBig(body),
-        "photos" => PhotosWidget(body, wash, big: true),
-        "launcher" => LauncherWidget(body, 30),
-        "countdown" => CountdownEditor(body, wash),
-        _ => BuildWidget(id, body, wash),
+        "calendar" or "month" => MonthWidget(body, big: true),        "system" => SystemBig(body),
+        "top" => TopWidget(body, 10),        "worldclock" => WorldClockBig(body),
+        "photos" => PhotosWidget(body, wash, big: true),        _ => BuildWidget(id, body, wash),
     };
 
     /// <summary>Puts several parts under each other, each in its own grid; refreshes them all.</summary>
