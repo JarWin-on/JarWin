@@ -31,8 +31,8 @@ public partial class MainWindow
             return;
         }
 
-        _settings.DesktopWidgets.Add(id);
-        _settings.WidgetsHidden = false;
+        if (_settings.WidgetsHidden) SetWidgetsHidden(false);
+        if (!_settings.DesktopWidgets.Contains(id)) _settings.DesktopWidgets.Add(id);
         ShowWidget(id);
         _settings.Save();
         _widgetTimer.Start();
