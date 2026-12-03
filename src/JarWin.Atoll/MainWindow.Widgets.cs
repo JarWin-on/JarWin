@@ -91,6 +91,9 @@ public partial class MainWindow
     private bool HasBattery => BatteryPercent() >= 0;
     private IEnumerable<WidgetKind> OfferedWidgets => WidgetKinds.Where(k => k.Id != "battery" || HasBattery);
 
+    private WidgetKind? WidgetKindFor(string id) =>
+        WidgetKinds.FirstOrDefault(k => k.Id == id) ?? OrganizerDesktopWidgetKind(id);
+
     /// <summary>Live glass behind the widgets (not in Lite mode, not in demo pictures: they can't show it).</summary>
     private bool WidgetGlass => !Lite && _settings.WidgetLiveGlass && !Settings.ReadOnly && !Motion.NoTransparency;
 
@@ -612,7 +615,7 @@ public partial class MainWindow
 
     private void AddWidget(string id, bool pop = true)
     {
-        if (_widgets.ContainsKey(id) || WidgetKinds.All(k => k.Id != id)) return;
+        if (_widgets.ContainsKey(id) || WidgetKindFor(id) == null) return;
         if (!_settings.DesktopWidgets.Contains(id)) _settings.DesktopWidgets.Add(id);
         _settings.WidgetsHidden = false;
         ShowWidget(id);
@@ -651,7 +654,7 @@ public partial class MainWindow
     {
         if (undo && _widgets.ContainsKey(id) && !Settings.ReadOnly)
         {
-            var name = WidgetKinds.FirstOrDefault(k => k.Id == id)?.Name ?? id;
+            var name = WidgetKindFor(id)?.Name ?? id;
             ShowToast("\uE7A7", L.F("«{0}» убран", name), L.T("Нажмите, чтобы вернуть"), () => { AddWidget(id); RefreshGallery(); }, ms: 5000);
         }
         _openWidgets.Remove(id);
@@ -675,7 +678,7 @@ public partial class MainWindow
 
     private void ShowWidget(string id)
     {
-        var kind = WidgetKinds.FirstOrDefault(k => k.Id == id);
+        var kind = WidgetKindFor(id);
         if (kind == null || _widgets.ContainsKey(id)) return;
         var size = SizeFor(kind);
         var (cw, ch) = SizeOf(size);
@@ -711,7 +714,7 @@ public partial class MainWindow
         w.Moved += Placed;
         w.DragStarted += win => { _widgetEditor?.Close(); if (!_widgetsEditing) ShowGridOverlay(true); win.Front = true; ShowGridTarget(win); };
         w.Dragging += ShowGridTarget;
-        w.EditClicked += win => ShowWidgetEditor(win.Id);
+        w.EditClicked += win => { if (!IsOrganizerDesktopItem(win.Id)) ShowWidgetEditor(win.Id); };
         w.AltHeld += _ => EditWidgets(true);
         w.Resizing += ResizingWidget;
         w.Resized += ResizedWidget;
@@ -722,7 +725,7 @@ public partial class MainWindow
         w.Card.Card.ContextMenuOpening += (_, _) => FillWidgetMenu(w.Card.Card.ContextMenu, id);
         w.Show();
         if (DesktopWidgetWindow.OnTop) w.Front = true;
-        w.EditMode = _widgetsEditing;
+        w.EditMode = _widgetsEditing || IsOrganizerDesktopItem(id);
         _widgets[id] = w;
         UpdateWidgetGlass(w);
         try { _widgetUpdaters[id](); } catch (Exception e) { Log.Write($"widget {id} first update: {e}"); }
@@ -732,7 +735,7 @@ public partial class MainWindow
     private void FillWidgetMenu(ContextMenu menu, string id)
     {
         menu.Items.Clear();
-        var kind = WidgetKinds.First(k => k.Id == id);
+        var kind = WidgetKindFor(id) ?? throw new InvalidOperationException("Unknown widget: " + id);
         MenuItem Item(string header, string glyph, Action click)
         {
             var mi = new MenuItem { Header = header, Icon = new TextBlock { Text = glyph, FontFamily = (FontFamily)FindResource("IconFont"), FontSize = 14 } };
@@ -758,14 +761,14 @@ public partial class MainWindow
         }
         menu.Items.Add(new Separator());
         menu.Items.Add(Item(L.T("Изменить виджеты…"), "", () => EditWidgets(true, gallery: true)));
-        menu.Items.Add(Item(L.T("Убрать виджет"), "", () => RemoveWidget(id)));
+        menu.Items.Add(Item(IsOrganizerDesktopItem(id) ? L.T("Открепить от рабочего стола") : L.T("Убрать виджет"), "", () => RemoveWidget(id)));
     }
 
     /// <summary>Dropped: onto the widget grid (like icons on a home screen), kept on screen, remembered.</summary>
     private void Placed(DesktopWidgetWindow w)
     {
         ShowGridTarget(null);
-        if (!_widgetsEditing) { ShowGridOverlay(false); w.EditMode = false; }
+        if (!_widgetsEditing) { ShowGridOverlay(false); w.EditMode = IsOrganizerDesktopItem(w.Id); }
         var want = w.CardRect;
         if (!OnSomeScreen(want.X, want.Y, want.Width, want.Height)) { var (fx, fy) = FreeSpot(want.Width, want.Height); want = new Rect(fx, fy, want.Width, want.Height); }
         Land(w, want);
@@ -1048,30 +1051,32 @@ public partial class MainWindow
     private static string Bytes(double b) => b >= 1 << 30 ? $"{b / (1 << 30):0.0} GB" : b >= 1 << 20 ? $"{b / (1 << 20):0.0} MB" : $"{b / 1024:0} KB";
 
     /// <summary>Builds the widget into body (wash = its colour layer); returns what refreshes it every second.</summary>
-    private Action BuildWidget(string id, Grid body, Border wash) => id switch
+    private Action BuildWidget(string id, Grid body, Border wash)
     {
-        "worldclock" when _buildSize == WidgetSize.Large => WorldClockBig(body),
-        "month" when _buildSize == WidgetSize.Large => MonthWidget(body, big: true),
-        "music" => MusicWidget(body, wash),
-        "weather" => WeatherWidget(body, wash),
-        "clock" => ClockWidget(body),
-        "calendar" => CalendarWidget(body),
-        "worldclock" => WorldClockWidget(body),
-        "sun" => SunWidget(body, wash),
-        "organizer" => OrganizerWidget(body),
-        "system" => SystemWidget(body),
-        "net" => NetWidget(body),
-
-        "water" => WaterWidget(body, wash),
-
-        "volume" => VolumeWidget(body, wash),
-        "photos" => PhotosWidget(body, wash, big: false),
-        "moon" => MoonWidget(body),
-        "month" => MonthWidget(body),
-        "top" => TopWidget(body, _buildSize == WidgetSize.Large ? 8 : 4),
-        "breathe" => BreatheWidget(body, wash),
-        _ => LevelWidget(id, body, wash),
-    };
+        if (IsOrganizerDesktopItem(id)) return OrganizerDesktopItemWidget(id, body);
+        return id switch
+        {
+            "worldclock" when _buildSize == WidgetSize.Large => WorldClockBig(body),
+            "month" when _buildSize == WidgetSize.Large => MonthWidget(body, big: true),
+            "music" => MusicWidget(body, wash),
+            "weather" => WeatherWidget(body, wash),
+            "clock" => ClockWidget(body),
+            "calendar" => CalendarWidget(body),
+            "worldclock" => WorldClockWidget(body),
+            "sun" => SunWidget(body, wash),
+            "organizer" => OrganizerWidget(body),
+            "system" => SystemWidget(body),
+            "net" => NetWidget(body),
+            "water" => WaterWidget(body, wash),
+            "volume" => VolumeWidget(body, wash),
+            "photos" => PhotosWidget(body, wash, big: false),
+            "moon" => MoonWidget(body),
+            "month" => MonthWidget(body),
+            "top" => TopWidget(body, _buildSize == WidgetSize.Large ? 8 : 4),
+            "breathe" => BreatheWidget(body, wash),
+            _ => LevelWidget(id, body, wash),
+        };
+    }
 
     // ------------------------------------------------------------------ the widgets
 
