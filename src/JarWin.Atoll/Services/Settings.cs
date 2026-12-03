@@ -227,7 +227,6 @@ public sealed class Settings
     // Home tab, "build it yourself"
     public bool HomeActions { get; set; } = true;
     public bool HomeMusic { get; set; } = true;
-    public bool HomeWeather { get; set; } = true;
     public List<string> Actions { get; set; } = ["region", "ocr", "qr"];
 
     // actions

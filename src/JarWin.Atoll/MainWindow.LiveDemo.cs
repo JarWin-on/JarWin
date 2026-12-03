@@ -7,7 +7,7 @@ namespace DynamicIsland;
 
 /// <summary>
 /// "--live-demo &lt;command-file&gt;": demo data only (nothing of the user's is shown or saved), but the
-/// island reacts to the REAL mouse, so a screen recording looks like ordinary use. Things that
+/// island reacts to the REAL mouse, so automated demos look like ordinary use. Things that
 /// normally come from outside (a Discord call, a message, a finished download, Claude Code asking)
 /// are triggered by lines appended to the command file:
 ///   idle on|off · music · timer &lt;min&gt; · timer off · download · discord on|off · message &lt;who&gt;|&lt;text&gt;

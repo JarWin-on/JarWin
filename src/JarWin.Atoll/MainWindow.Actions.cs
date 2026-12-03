@@ -87,15 +87,12 @@ public partial class MainWindow
         bool actions = _settings.HomeActions && ActionsGrid.Children.Count > 0;
         ActionsGrid.Visibility = actions ? Visibility.Visible : Visibility.Collapsed;
         HomeMusic.Visibility = _settings.HomeMusic ? Visibility.Visible : Visibility.Collapsed;
-        const bool showHomeWeather = false;
-        HomeWeather.Visibility = Visibility.Collapsed;
         HomeStrips.Visibility = _settings.HomeMusic ? Visibility.Visible : Visibility.Collapsed;
         HomeStrips.Margin = new Thickness(4, actions ? 6 : 0, 4, 0);
         HomeApps.Visibility = _settings.HomeApps ? Visibility.Visible : Visibility.Collapsed;
 
         if (!actions && !_settings.HomeMusic)
         {
-            // never leave Home empty
             HomeStrips.Visibility = Visibility.Visible;
             HomeMusic.Visibility = Visibility.Visible;
         }

@@ -223,7 +223,6 @@ public partial class MainWindow
         ColorBox.Text = _settings.IslandColor;
         HomeActionsChip.IsChecked = _settings.HomeActions;
         HomeMusicChip.IsChecked = _settings.HomeMusic;
-        HomeWeatherChip.IsChecked = _settings.HomeWeather;
         HomeAppsChip.IsChecked = _settings.HomeApps;
         HoverSwitch.IsChecked = _settings.ExpandOnHover;
         YieldSwitch.IsChecked = _settings.YieldToCursor;
@@ -295,7 +294,6 @@ public partial class MainWindow
     {
         _settings.HomeActions = HomeActionsChip.IsChecked == true;
         _settings.HomeMusic = HomeMusicChip.IsChecked == true;
-        _settings.HomeWeather = HomeWeatherChip.IsChecked == true;
         _settings.HomeApps = HomeAppsChip.IsChecked == true;
         _settings.Save();
         BuildHome();

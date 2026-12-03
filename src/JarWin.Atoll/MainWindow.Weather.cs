@@ -42,7 +42,6 @@ public partial class MainWindow
             if (place == null)
             {
                 WeatherStatus.Text = string.IsNullOrWhiteSpace(_settings.City) ? L.T("Впишите город и нажмите Enter") : L.T("Город не найден");
-                HomeWDesc.Text = L.T("Укажите город");
                 _weatherRefresh.Interval = TimeSpan.FromMinutes(15);
                 return;
             }
@@ -63,7 +62,6 @@ public partial class MainWindow
             var retry = TimeSpan.FromSeconds(Math.Min(60, 5 * Math.Pow(2, Math.Min(4, _weatherFailures - 1))));
             _weatherRefresh.Interval = retry;
             WeatherStatus.Text = L.F("Нет связи, повторю через {0} с", (int)retry.TotalSeconds);
-            if (!_weatherLoaded) HomeWDesc.Text = L.F("{0} · жду сеть…", _settings.City);
         }
     }
 
@@ -80,10 +78,9 @@ public partial class MainWindow
             ? (Brush)FindResource("Warm")
             : new SolidColorBrush(Color.FromRgb(0xA8, 0xC4, 0xE0));
 
-        CompactWeatherIcon.Text = HomeWIcon.Text = NowIcon.Text = glyph;
-        CompactWeatherIcon.Foreground = HomeWIcon.Foreground = NowIcon.Foreground = iconBrush;
-        CompactTemp.Text = HomeWTemp.Text = NowTemp.Text = Deg(w.Temp);
-        HomeWDesc.Text = $"{desc} · {w.Place}";
+        CompactWeatherIcon.Text = NowIcon.Text = glyph;
+        CompactWeatherIcon.Foreground = NowIcon.Foreground = iconBrush;
+        CompactTemp.Text = NowTemp.Text = Deg(w.Temp);
 
         NowPlace.Text = w.Place.ToUpperInvariant();
         NowDesc.Text = desc;
@@ -164,8 +161,5 @@ public partial class MainWindow
         await RefreshWeatherAsync();
     }
 
-    private void HomeWeather_Click(object sender, MouseButtonEventArgs e)
-    {
-        if (!_justDragged) TabWeather.IsChecked = true;
-    }
+
 }
