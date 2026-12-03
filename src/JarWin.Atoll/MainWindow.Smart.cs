@@ -18,7 +18,7 @@ public partial class MainWindow
 
     // ------------------------------------------------------------------ open on the right tab
 
-    private DateTime _closedAt = DateTime.MinValue, _copiedAt = DateTime.MinValue;
+    private DateTime _closedAt = DateTime.MinValue;
 
     /// <summary>The user opens the folded island (hover or click): pick the tab, then open.</summary>
     private void OpenSmart()
@@ -39,7 +39,6 @@ public partial class MainWindow
         // what's going on right now
         if (_timer.Active) Add(TabTimer, _timer.Running ? 3.2 : 2.2);
         if (_discordInCall) Add(TabSystem, 2.4);
-        if ((DateTime.Now - _copiedAt).TotalSeconds < 25) Add(TabClip, 2.6);
         if (_lastMedia?.IsPlaying == true) Add(TabMusic, 1.4);
 
         // habits: the tabs opened most at this hour (and the hours around it)
