@@ -447,14 +447,18 @@
               </Border>
 
               <!-- music played by JarWin itself: where from, the search, what was found -->
-              <Border Background="{DynamicResource TileBg}" CornerRadius="15" Padding="3" Margin="0,10,0,0">
+              <DockPanel Margin="0,8,0,0" LastChildFill="False">
+                <Button x:Name="MusicPlaylistsButton" Style="{StaticResource ToolChip}" Content="Плейлисты"
+                        FontSize="13" FontWeight="SemiBold" Padding="18,9" MinWidth="132" Height="40"
+                        HorizontalAlignment="Right" Click="MusicPlaylists_Click"/>
+              </DockPanel>
+              <Border Background="{DynamicResource TileBg}" CornerRadius="15" Padding="3" Margin="0,8,0,0">
                 <WrapPanel x:Name="MusicChips" HorizontalAlignment="Center"/>
               </Border>
               <DockPanel Margin="0,8,0,0">
                 <Button x:Name="MusicBackButton" Style="{StaticResource IconButton}" Content="&#xE72B;" FontSize="13" Width="32" Height="32"
                         Margin="0,0,6,0" ToolTip="Назад" Click="MusicBack_Click" Visibility="Collapsed"/>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="8,0,0,0">
-                  <Button x:Name="MusicPlaylistsButton" Style="{StaticResource ToolChip}" Content="Плейлисты" Click="MusicPlaylists_Click"/>
                   <Button x:Name="MusicFolderButton" Style="{StaticResource IconButton}" Content="&#xE8B7;" FontSize="13" Width="32" Height="32"
                           Margin="6,0,0,0" ToolTip="Выберите папку с музыкой" Click="MusicFolder_Click" Visibility="Collapsed"/>
                   <Button x:Name="MusicViewButton" Style="{StaticResource IconButton}" Content="&#xE70E;" FontSize="13" Width="32" Height="32"
