@@ -385,8 +385,9 @@ public partial class MainWindow
         var count = W("0", 28, FontWeights.Light, accent, big: true);
         DockPanel.SetDock(count, Dock.Right);
         head.Children.Add(count);
-        head.Children.Add(Caption("\\uE762", L.T("Задачи"), accent));
+        head.Children.Add(Caption("\uE762", L.T("Задачи"), accent));
 
+        string lastKey = "";
         var (box, input) = Field(L.T("Новая задача — Enter, чтобы добавить"));
         box.Margin = new Thickness(0, 10, 0, 10);
         input.KeyDown += (_, e) =>
@@ -403,7 +404,6 @@ public partial class MainWindow
         var list = new StackPanel();
         var scroll = new ScrollViewer { Content = list, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
         body.Children.Add(new StackPanel { Children = { head, box, scroll } });
-        string lastKey = "";
 
         void Refresh()
         {
@@ -547,7 +547,7 @@ public partial class MainWindow
     private Action VolumeWidget(Grid body, Border wash)
     {
         body.Background = Brushes.Transparent;
-        var title = Caption("\\uE767", L.T("Громкость приложений"), Acc(0x64, 0xD2, 0xFF));
+        var title = Caption("\uE767", L.T("Громкость приложений"), Acc(0x64, 0xD2, 0xFF));
         var list = new StackPanel();
         var scroll = new ScrollViewer { Content = list, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
         body.Children.Add(new StackPanel { Children = { title, scroll } });
