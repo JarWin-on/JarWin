@@ -142,13 +142,11 @@
             </StackPanel>
             <Border x:Name="MiniArt" Width="22" Height="22" CornerRadius="7" Margin="6,0,0,0" Background="{DynamicResource ChipBg}"
                     Visibility="Collapsed"/>
-            <Ellipse x:Name="RecDot" Width="10" Height="10" Fill="{DynamicResource Danger}" Visibility="Collapsed"/>
           </StackPanel>
 
           <TextBlock x:Name="CompactTime" Grid.Column="1" Text="00:00" FontSize="13" FontWeight="SemiBold"
                      HorizontalAlignment="Center" VerticalAlignment="Center"
                      MaxWidth="300" TextTrimming="CharacterEllipsis"/>
-          <!-- karaoke: the line being sung, whole (the island sizes itself to it) -->
 
 
           <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0">
@@ -1310,17 +1308,11 @@
                   <StackPanel Tag="Действия|&#xE756;" Visibility="Collapsed">
                 <Border Style="{StaticResource Tile}" Margin="0,0,0,10">
                   <StackPanel>
-                    <TextBlock Text="Команда для кнопки «Команда»" Margin="0,0,0,6"/>
-                    <TextBox x:Name="CommandBox" Style="{StaticResource SoftBox}" Height="30" LostFocus="CommandBox_LostFocus"/>
-                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,0">
                       <TextBlock Text="Переводить на язык" VerticalAlignment="Center" Margin="0,0,10,0"/>
                       <TextBox x:Name="TranslateBox" Style="{StaticResource SoftBox}" Width="60" Height="30" LostFocus="TranslateBox_LostFocus"/>
                       <TextBlock Style="{StaticResource Muted}" Text="ru, en, uk, de…" VerticalAlignment="Center" Margin="10,0,0,0"/>
                     </StackPanel>
-                    <CheckBox x:Name="RecSysSwitch" Style="{StaticResource Switch}" Margin="0,10,0,4" Click="RecordAudio_Click" Content="Запись экрана: звук компьютера"/>
-                    <CheckBox x:Name="RecMicSwitch" Style="{StaticResource Switch}" Click="RecordAudio_Click" Content="Запись экрана: микрофон"/>
-                    <TextBlock Style="{StaticResource Muted}" FontSize="11" Margin="0,6,0,0" TextWrapping="Wrap"
-                               Text="Ctrl+Alt+S — скриншот области · Ctrl+Alt+R — запись · Ctrl+Alt+I — показать/спрятать · Ctrl+Alt+Space — командная строка"/>
                   </StackPanel>
                 </Border>
                   </StackPanel>

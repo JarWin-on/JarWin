@@ -162,7 +162,6 @@ public partial class MainWindow : Window
         Safely("look", ApplyLook);
         Safely("island size", ApplyIslandScale);
         Safely("claude", InitClaude);
-        Safely("recording", InitRecording);
         Safely("extras", InitExtras);
 
         OnTick();
@@ -3136,11 +3135,6 @@ public partial class MainWindow : Window
                 if (action == "kick") { Kick(6); Squish(0.92); await Task.Delay(120); Unsquish(3); return; }
                 if (action == "timer") { _timer.SetKind(TimerKind.Timer); _timer.SetDuration(TimeSpan.FromMinutes(secs > 0 ? secs : 5)); _timer.Start(); return; }
                 _ = RunAction(action);
-                if (action == "record" && secs > 0)
-                {
-                    await Task.Delay(secs * 1000);
-                    _ = RunAction(action);
-                }
             });
         }
 #endif
@@ -3297,7 +3291,6 @@ public partial class MainWindow : Window
         _fps.Dispose();
         ShutdownControlCenter(); // taskbar and desktop icons come back
         if (_tray != null) { _tray.Visible = false; _tray.Dispose(); }
-        if (_recording.IsRecording) _recording.Stop();
     }
 
     // ================================================================ position
@@ -4255,17 +4248,8 @@ public partial class MainWindow : Window
         UiStep("tick");
         var now = _demoClock ?? DateTime.Now.ToString(ClockFormat, System.Globalization.CultureInfo.InvariantCulture);
         ExpandedTime.Text = now;
-        if (_recording.IsRecording)
-        {
-            var t = DateTime.Now - _recording.StartedAt;
-            CompactTime.Text = $"{(int)t.TotalMinutes:00}:{t.Seconds:00}";
-            CompactTime.Foreground = (Brush)FindResource("Danger");
-        }
-        else
-        {
-            CompactTime.Text = PillClockText(now);
-            CompactTime.SetResourceReference(TextBlock.ForegroundProperty, "Fg");
-        }
+        CompactTime.Text = PillClockText(now);
+        CompactTime.SetResourceReference(TextBlock.ForegroundProperty, "Fg");
 
         UpdateProgress();
         KeepRepeating();
@@ -4284,10 +4268,9 @@ public partial class MainWindow : Window
     private void UpdateEyesVisibility()
     {
         bool playing = _lastMedia?.IsPlaying == true;
-        bool showArt = playing && _lastMedia?.Art != null && !_recording.IsRecording;
-        RecDot.Visibility = _recording.IsRecording ? Visibility.Visible : Visibility.Collapsed;
+        bool showArt = playing && _lastMedia?.Art != null;
         MiniArt.Visibility = showArt ? Visibility.Visible : Visibility.Collapsed;
-        Eyes.Visibility = !_recording.IsRecording ? Visibility.Visible : Visibility.Collapsed; // the character stays next to the cover
+        Eyes.Visibility = Visibility.Visible;
         EqBars.Visibility = playing ? Visibility.Visible : Visibility.Collapsed;
         UpdatePillRight();
     }

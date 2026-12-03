@@ -228,11 +228,9 @@ public sealed class Settings
     public bool HomeActions { get; set; } = true;
     public bool HomeMusic { get; set; } = true;
     public bool HomeWeather { get; set; } = true;
-    public List<string> Actions { get; set; } =
-        ["region", "full", "ocr", "qr", "picker", "cleantext", "record", "command"];
+    public List<string> Actions { get; set; } = ["region", "ocr", "qr"];
 
     // actions
-    public string Command { get; set; } = "";
     public string TranslateTo { get; set; } = "";
     /// <summary>Where "Translate" goes: the chosen language, or the interface language when not set.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
@@ -248,8 +246,6 @@ public sealed class Settings
     public bool CleanDesktop { get; set; }
     public bool TaskbarWasAutoHide { get; set; }
     public bool IconsWereVisible { get; set; } = true;
-    public bool RecordSystemAudio { get; set; } = true;
-    public bool RecordMicrophone { get; set; } = true;
 
     /// <summary>The source used last in the Music tab (see MusicPlayers).</summary>
     public string MusicSource { get; set; } = "";

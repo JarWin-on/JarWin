@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -8,7 +7,7 @@ using DynamicIsland.Views;
 
 namespace DynamicIsland;
 
-/// <summary>Home tab: quick actions (screenshots, OCR, QR, colour picker, clean text, recording, command).</summary>
+/// <summary>Home tab: region capture, OCR and QR actions.</summary>
 public partial class MainWindow
 {
     // colour of each action's icon chip (iOS Control Centre style)
@@ -34,7 +33,6 @@ public partial class MainWindow
         ("qr", "", L.T("QR-код")),
     ];
 
-    private readonly ScreenRecording _recording = new();
     private bool _busy;
 
     private void InitHome() => BuildHome();
@@ -68,22 +66,19 @@ public partial class MainWindow
 
         foreach (var (id, glyph, label) in wide.Concat(round))
         {
-            bool rec = id == "record" && _recording.IsRecording;
             var (top, _) = ActionColors.GetValueOrDefault(id, ("#3A9BFF", "#0A6CE0"));
             var b = new Button
             {
                 Style = (Style)FindResource(WideActions.Contains(id) ? "WideAction" : "RoundAction"),
-                Tag = rec ? "\uE71A" : glyph,
-                Content = rec ? L.T("Стоп") : label,
+                Tag = glyph,
+                Content = label,
                 Width = WideActions.Contains(id) ? wideWidth : roundWidth,
             };
             if (WideActions.Contains(id)) b.Background = ChipBrush(id);
             else
             {
-                // round: coloured line icon on a quiet circle; recording fills it red
                 b.Foreground = TintText(top);
-                b.Background = rec ? TintBrush("#FF453A", 0xFF) : TintBrush(top, 0x22);
-                if (rec) b.Foreground = Brushes.White;
+                b.Background = TintBrush(top, 0x22);
             }
             b.Click += (_, _) => _ = RunAction(id);
             ActionsGrid.Children.Add(b);
@@ -132,13 +127,8 @@ public partial class MainWindow
             switch (id)
             {
                 case "region": await RegionScreenshotAsync(); break;
-                case "full": await FullScreenshotAsync(); break;
                 case "ocr": await OcrFromScreenAsync(); break;
                 case "qr": await QrFromScreenAsync(); break;
-                case "picker": await PickColorAsync(); break;
-                case "cleantext": CleanClipboard(); break;
-                case "record": ToggleRecording(); break;
-                case "command": RunCommand(); break;
             }
         }
         catch (Exception ex)
@@ -172,31 +162,16 @@ public partial class MainWindow
 
     private async Task RegionScreenshotAsync()
     {
-        // in a game the region picker would take the focus: the whole screen is saved instead
-        if (FullscreenInFront) { await FullScreenshotAsync(); return; }
+        // Region selection cannot be shown over an exclusive full-screen game.
+        if (FullscreenInFront)
+        {
+            ShowToast("", L.T("Выделение недоступно"), L.T("Сверните игру или переключите её в оконный режим."));
+            return;
+        }
         var img = await PickRegionAsync();
         if (img != null) ShotTaken(img);
     }
 
-    private async Task HideForShot()
-    {
-        if (_mode != Mode.Compact) SetMode(Mode.Compact);
-        Root.BeginAnimation(OpacityProperty, null);   // a fade that has ended would hold it visible
-        Root.Opacity = 0;
-        await Task.Delay(160);
-    }
-
-    private async Task FullScreenshotAsync()
-    {
-        bool game = FullscreenInFront;
-        await HideForShot();
-        BitmapSource img;
-        try { img = CaptureService.CaptureMonitorUnderCursor(); }
-        finally { if (!_fullscreenHidden) Root.Opacity = 1; }
-        ShotTaken(img, quick: game);
-    }
-
-    /// <summary>The editor, or (chosen in Settings, or in a game) saved and copied with only the island's notice.</summary>
     private void ShotTaken(BitmapSource img, bool quick = false)
     {
         if (!quick && !_settings.ScreenshotQuick) { new ScreenshotEditor(img).Show(); return; }
@@ -246,94 +221,5 @@ public partial class MainWindow
             link ? () => Services.SafeShell.OpenUrl(text) : null, ms: 4500);
     }
 
-    private async Task PickColorAsync()
-    {
-        var (desktop, _) = await CaptureWithoutIslandAsync();
-        var c = await RegionPicker.PickColorAsync(desktop);
-        if (c is not Color color) return;
-        var hex = $"#{color.R:X2}{color.G:X2}{color.B:X2}";
-        Clipboard.SetText(hex);
-        ShowToast("", L.F("{0} скопирован", hex), $"rgb({color.R}, {color.G}, {color.B})", null, new SolidColorBrush(color));
-    }
 
-    private void CleanClipboard()
-    {
-        if (!Clipboard.ContainsText())
-        {
-            ShowToast("", L.T("В буфере нет текста"), null);
-            return;
-        }
-        var clean = CaptureService.CleanText(Clipboard.GetText());
-        Clipboard.SetText(clean); // plain text only: formatting, links and styles are gone
-        ShowToast("", L.T("Текст очищен"), L.T("Без форматирования, лишних пробелов и невидимых символов"));
-    }
-
-    private void RunCommand()
-    {
-        var cmd = _settings.Command.Trim();
-        if (cmd.Length == 0)
-        {
-            OpenTab(TabSettings);
-            Dispatcher.BeginInvoke(() =>
-            {
-                CommandBox.Focus();
-                CommandBox.BringIntoView();
-            }, System.Windows.Threading.DispatcherPriority.Loaded);
-            return;
-        }
-        try
-        {
-            Process.Start(new ProcessStartInfo("cmd.exe", "/c start \"\" " + cmd)
-            {
-                CreateNoWindow = true,
-                UseShellExecute = false,
-                WorkingDirectory = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
-            });
-            ShowToast("", L.T("Команда запущена"), cmd);
-        }
-        catch (Exception e) { ShowToast("", L.T("Не удалось запустить"), e.Message); }
-    }
-
-    // ------------------------------------------------------------------ recording
-
-    private void InitRecording()
-    {
-        _recording.Finished += (path, error) => Dispatcher.BeginInvoke(() =>
-        {
-            BuildHome();
-            UpdateEyesVisibility();
-            if (_mode == Mode.Compact) MorphTo(TargetSize(Mode.Compact));
-            if (path != null)
-                ShowToast("", L.T("Запись сохранена"), System.IO.Path.GetFileName(path),
-                    () => Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{path}\"") { UseShellExecute = true }), ms: 5000);
-            else
-            {
-                Log.Write("recording failed: " + error);
-                ShowToast("", L.T("Запись не удалась"), error);
-            }
-        });
-    }
-
-    private void ToggleRecording()
-    {
-        if (_recording.IsRecording)
-        {
-            _recording.Stop();
-            return;
-        }
-        _recording.Start(_settings.RecordSystemAudio, _settings.RecordMicrophone);
-        BuildHome();
-        if (_mode != Mode.Compact) SetMode(Mode.Compact);
-        UpdateEyesVisibility();
-        MorphTo(TargetSize(Mode.Compact));
-        var what = (_settings.RecordSystemAudio, _settings.RecordMicrophone) switch
-        {
-            (true, true) => L.T("со звуком и микрофоном"),
-            (true, false) => L.T("со звуком компьютера"),
-            (false, true) => L.T("с микрофоном"),
-            _ => L.T("без звука"),
-        };
-        ShowToast("", L.T("Запись экрана началась"), L.F("{0} · стоп: Ctrl+Alt+R или кнопка на «Главной»", what),
-            null, (Brush)FindResource("Danger"), ms: 2200);
-    }
 }
