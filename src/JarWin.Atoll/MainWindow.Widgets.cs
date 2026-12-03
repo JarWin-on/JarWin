@@ -810,7 +810,8 @@ public partial class MainWindow
         w.Card.Card.ContextMenu = new ContextMenu();
         w.Card.Card.ContextMenuOpening += (_, _) => FillWidgetMenu(w.Card.Card.ContextMenu, id);
         w.Show();
-        if (DesktopWidgetWindow.OnTop) w.Front = true;
+        // Organizer timer and stopwatch are small floating screen widgets, not desktop-only cards.
+        if (DesktopWidgetWindow.OnTop || IsOrganizerDesktopItem(id)) w.Front = true;
         w.EditMode = _widgetsEditing;
         _widgets[id] = w;
         UpdateWidgetGlass(w);
