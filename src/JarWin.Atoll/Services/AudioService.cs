@@ -269,7 +269,6 @@ public sealed class AudioService
             {
                 if (result.Any(r => r.Name.Equals(name, StringComparison.OrdinalIgnoreCase))) continue;
                 result.Add(new AppSound(name, s.SimpleAudioVolume.Volume, s.SimpleAudioVolume.Mute));
-                if (result.Count >= 8) break;
             }
         }
         catch (Exception ex) { Log.Error("audio: app sounds", ex); }
