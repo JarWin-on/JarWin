@@ -45,6 +45,7 @@ public partial class MainWindow
         }
         MusicWebHost.SizeChanged += (_, _) =>
             MusicWebHost.Clip = new RectangleGeometry(new Rect(0, 0, MusicWebHost.ActualWidth, MusicWebHost.ActualHeight), 17, 17);
+        RefreshMusicPlaylists();
         ShowMusicPart();
     }
 
@@ -72,6 +73,7 @@ public partial class MainWindow
     {
         foreach (RadioButton chip in MusicChips.Children) chip.IsChecked = (string)chip.Tag == _musicSource.Id;
         bool site = MusicSiteShown;
+        MusicPlaylistsPanel.Visibility = !site && _musicSource.Id == "files" ? Visibility.Visible : Visibility.Collapsed;
         MusicFull.Visibility = site ? Visibility.Collapsed : Visibility.Visible;
         MusicBar.Visibility = MusicWebFrame.Visibility = site ? Visibility.Visible : Visibility.Collapsed;
         MusicPage.Width = site ? 760 : 720;
@@ -153,32 +155,100 @@ public partial class MainWindow
         RemeasureMusic();
     }
 
-    /// <summary>A site's own playlists page, the liked stations, or the folders of the user's music.</summary>
-    private void MusicPlaylists_Click(object sender, RoutedEventArgs e) => _ = ShowPlaylistsAsync();
-
-    private async Task ShowPlaylistsAsync()
+    /// <summary>Playlists are explicit folders chosen by the user; no automatic playlist discovery.</summary>
+    private void MusicPlaylistAdd_Click(object sender, RoutedEventArgs e)
     {
-        _musicFullView = false;
-        ClearMusicResults();
-        if (_musicSource.IsSite) { await OpenMusicSiteAsync(_musicSource, _musicSource.Playlists); return; }
-        int search = _musicSearch;
-        if (_musicSource.Id == "radio")
+        if (Settings.ReadOnly) return;
+        var dialog = new Microsoft.Win32.OpenFolderDialog { Title = L.T("Выберите папку для нового плейлиста") };
+        if (dialog.ShowDialog() != true) return;
+
+        string folder;
+        try { folder = Path.GetFullPath(dialog.FolderName).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar); }
+        catch (Exception ex)
         {
-            StationRows(_settings.RadioLiked);
-            if (_settings.RadioLiked.Count == 0) MusicNote(L.T("Нажмите ♥ у станции, и она появится здесь"));
+            Log.Write("music: playlist path: " + ex.GetType().Name + ": " + ex.Message);
+            return;
         }
-        else
+        if (!Directory.Exists(folder)) return;
+        if (_settings.MusicPlaylists.Any(p => string.Equals(p, folder, StringComparison.OrdinalIgnoreCase)))
         {
-            var root = _settings.MusicFolder;
-            if (root.Length == 0) { MusicNote(L.T("Выберите папку с музыкой")); return; }
-            List<string> folders = [];
-            try { folders = await Task.Run(() => MusicPlayers.FindFolders(root)); }
-            catch (Exception ex) { Log.Write("music: folders: " + ex.GetType().Name); }
-            if (search != _musicSearch) return;
-            foreach (var f in folders.Prepend(""))
-                MusicRow("\uE8B7", f.Length == 0 ? L.T("Вся папка") : Path.GetRelativePath(root, f), "", () => { _musicSubfolder = f; MusicQuery.Text = ""; _ = SearchMusicAsync(); });
+            ShowToast("\uE8B7", L.T("Плейлист уже добавлен"), Path.GetFileName(folder));
+            return;
         }
-        RemeasureMusic();
+
+        _settings.MusicPlaylists.Add(folder);
+        _settings.Save();
+        RefreshMusicPlaylists();
+    }
+
+    private void RefreshMusicPlaylists()
+    {
+        MusicPlaylistsList.Children.Clear();
+        _settings.MusicPlaylists ??= [];
+        foreach (var folder in _settings.MusicPlaylists.ToList())
+        {
+            string label;
+            try { label = Path.GetFileName(folder.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)); }
+            catch { label = folder; }
+            if (string.IsNullOrWhiteSpace(label)) label = folder;
+
+            var play = new Button
+            {
+                Style = (Style)FindResource("ToolChip"),
+                Content = label,
+                FontSize = 11,
+                Height = 30,
+                Padding = new Thickness(7, 4, 7, 4),
+                Margin = new Thickness(0, 0, 3, 4),
+                HorizontalContentAlignment = HorizontalAlignment.Left,
+                ToolTip = folder,
+                IsEnabled = Directory.Exists(folder)
+            };
+            play.Click += (_, _) =>
+            {
+                if (!Directory.Exists(folder)) return;
+                _musicSource = MusicPlayers.ById("files");
+                _settings.MusicSource = _musicSource.Id;
+                _settings.Save();
+                _musicSubfolder = folder;
+                MusicQuery.Clear();
+                ShowMusicPart();
+                _ = SearchMusicAsync();
+            };
+
+            var remove = new Button
+            {
+                Style = (Style)FindResource("IconButton"),
+                Content = "\uE74D",
+                FontSize = 10,
+                Width = 25,
+                Height = 28,
+                Margin = new Thickness(0, 0, 0, 4),
+                ToolTip = L.T("Убрать плейлист")
+            };
+            remove.Click += (_, _) =>
+            {
+                _settings.MusicPlaylists.Remove(folder);
+                _settings.Save();
+                RefreshMusicPlaylists();
+            };
+
+            var row = new DockPanel { LastChildFill = true };
+            DockPanel.SetDock(remove, Dock.Right);
+            row.Children.Add(remove);
+            row.Children.Add(play);
+            MusicPlaylistsList.Children.Add(row);
+        }
+
+        if (_settings.MusicPlaylists.Count == 0)
+            MusicPlaylistsList.Children.Add(new TextBlock
+            {
+                Text = L.T("Добавьте папку"),
+                Style = (Style)FindResource("Muted"),
+                FontSize = 10.5,
+                TextWrapping = TextWrapping.Wrap,
+                Margin = new Thickness(3, 6, 3, 0)
+            });
     }
 
     private void MusicNote(string text)
