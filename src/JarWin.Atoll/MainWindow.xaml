@@ -498,7 +498,7 @@
                 </DockPanel>
               </Border>
 
-              <!-- music played by Atoll itself: where from, the search, what was found -->
+              <!-- music played by JarWin itself: where from, the search, what was found -->
               <Border Background="{DynamicResource TileBg}" CornerRadius="15" Padding="3" Margin="0,10,0,0">
                 <WrapPanel x:Name="MusicChips" HorizontalAlignment="Center"/>
               </Border>
