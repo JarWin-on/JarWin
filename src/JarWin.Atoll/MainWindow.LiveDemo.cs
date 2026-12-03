@@ -78,7 +78,7 @@ public partial class MainWindow
                 _demoIdle = arg != "off";
                 UpdateMediaUi();
                 break;
-            case "music":   // start the demo song again just before the chorus, so the lyrics roll on cue
+            case "music":   // restart the demo song at a fixed point for repeatable playback
                 _demoMedia = _demoMedia! with { Position = TimeSpan.FromSeconds(58), PositionUpdatedAt = DateTimeOffset.Now, IsPlaying = true };
                 _demoIdle = false;
                 UpdateMediaUi();
