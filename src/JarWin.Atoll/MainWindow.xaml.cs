@@ -1167,7 +1167,7 @@ public partial class MainWindow : Window
                     var dir = args.ElementAtOrDefault(r + 2) ?? System.IO.Path.GetTempPath();
                     Settings.ReadOnly = true;
                     Island.IsHitTestVisible = false; _settings.ExpandOnHover = false;
-                    var work = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "atoll-droptest");
+                    var work = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "jarwin-droptest");
                     if (System.IO.Directory.Exists(work)) System.IO.Directory.Delete(work, true);
                     System.IO.Directory.CreateDirectory(work);
                     var rnd = new Random(7);
