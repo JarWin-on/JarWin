@@ -364,6 +364,8 @@ public partial class MainWindow
                     e.Handled = true;
                     if (_widgetsEditing || Settings.ReadOnly) return;
                     _settings.WidgetTodos.Remove(item);
+                    var pinnedId = OrganizerTaskWidgetId(item.Id);
+                    if (_widgets.ContainsKey(pinnedId)) RemoveWidget(pinnedId, undo: false);
                     _settings.Save();
                     lastKey = "";
                     Refresh();
