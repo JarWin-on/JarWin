@@ -3955,8 +3955,13 @@ public partial class MainWindow : Window
     /// <summary>Lazy work for the tab that just became visible.</summary>
     private Action? _organizerRefresh;
 
-    private void RenderOrganizerPage()
+    private void RenderOrganizerPage(bool rebuild = false)
     {
+        if (rebuild)
+        {
+            OrganizerPage.Children.Clear();
+            _organizerRefresh = null;
+        }
         if (OrganizerPage.Children.Count == 0)
             _organizerRefresh = OrganizerWidget(OrganizerPage);
         _organizerRefresh?.Invoke();
