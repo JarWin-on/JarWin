@@ -30,7 +30,7 @@ public static class MagCapture
 
     // ---- crash guard ----
     // Inside Windows the Magnification API can take the whole process down — no exception, on any thread — and
-    // on some PCs it did so on the first grabs: Atoll 1.8.0 then never stayed open with light graphics off. A
+    // on some PCs it did so on the first grabs: JarWin 1.0.0 then never stayed open with light graphics off. A
     // marker is written before the first grab and removed after a few good ones or on a normal exit. Still there
     // at the next start means the last run died in here: the magnifier stays off (solid glass while the island
     // is visible to capture) until the user asks to try again on the Check page.
@@ -56,7 +56,7 @@ public static class MagCapture
         {
             if (File.Exists(PendingFile))
             {
-                File.WriteAllText(DisabledFile, "Atoll died inside the Magnification API; the glass uses no magnifier until this file is gone.");
+                File.WriteAllText(DisabledFile, "JarWin stopped inside the Magnification API; the glass uses no magnifier until this file is gone.");
                 File.Delete(PendingFile);
                 Log.Write("glass (magnifier): the last run died inside it — switched off");
             }
@@ -132,7 +132,7 @@ public static class MagCapture
                 _thread = Dispatcher.CurrentDispatcher;
                 ready.Set();
                 Dispatcher.Run();
-            }) { IsBackground = true, Name = "Atoll glass" };
+            }) { IsBackground = true, Name = "JarWin glass" };
             t.SetApartmentState(ApartmentState.STA);
             t.Start();
             ready.Wait();
@@ -191,9 +191,9 @@ public static class MagCapture
             _magW = Room(w, _magW);
             _magH = Room(h, _magH);
             var inst = Native.GetModuleHandle(null);
-            _host = Native.CreateWindowEx(Native.WS_EX_LAYERED, "Static", "AtollGlassHost", Native.WS_POPUP, 0, 0, 0, 0, IntPtr.Zero, IntPtr.Zero, inst, IntPtr.Zero);
+            _host = Native.CreateWindowEx(Native.WS_EX_LAYERED, "Static", "JarWinGlassHost", Native.WS_POPUP, 0, 0, 0, 0, IntPtr.Zero, IntPtr.Zero, inst, IntPtr.Zero);
             if (_host == IntPtr.Zero) { Fail("no host window (" + Marshal.GetLastWin32Error() + ")"); return false; }
-            _mag = Native.CreateWindowEx(0, "Magnifier", "AtollGlass", Native.WS_CHILD | Native.WS_VISIBLE, 0, 0, _magW, _magH, _host, IntPtr.Zero, inst, IntPtr.Zero);
+            _mag = Native.CreateWindowEx(0, "Magnifier", "JarWinGlass", Native.WS_CHILD | Native.WS_VISIBLE, 0, 0, _magW, _magH, _host, IntPtr.Zero, inst, IntPtr.Zero);
             if (_mag == IntPtr.Zero) { Fail("no magnifier window (" + Marshal.GetLastWin32Error() + ")"); return false; }
             if (!Native.MagSetImageScalingCallback(_mag, Callback)) { Fail("MagSetImageScalingCallback failed"); return false; }
             Log.Write($"glass (magnifier): window {_magW}x{_magH}");
