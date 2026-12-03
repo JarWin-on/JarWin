@@ -22,14 +22,7 @@ public static class MusicPlayers
 
     public static readonly Player[] All =
     [
-        new("ytmusic", "YouTube Music", "https://music.youtube.com/", "https://music.youtube.com/search?q={0}", "https://music.youtube.com/library/playlists"),
-        new("youtube", "YouTube", "https://www.youtube.com/", "https://www.youtube.com/results?search_query={0}", "https://www.youtube.com/feed/playlists"),
-        new("spotify", "Spotify", "https://open.spotify.com/", "https://open.spotify.com/search/{0}", "https://open.spotify.com/collection/playlists"),
-        new("soundcloud", "SoundCloud", "https://soundcloud.com/", "https://soundcloud.com/search?q={0}", "https://soundcloud.com/you/sets"),
-        new("deezer", "Deezer", "https://www.deezer.com/", "https://www.deezer.com/search/{0}", "https://www.deezer.com/profile/me/playlists"),
-        new("apple", "Apple Music", "https://music.apple.com/", "https://music.apple.com/search?term={0}", "https://music.apple.com/library/all-playlists"),
-        new("radio", "Радио"),
-        new("files", "Свои файлы"),
+        new("files", "Из файлов ПК"),
     ];
 
     /// <summary>Pop-ups that stay in Atoll: the services and their sign-in pages.</summary>

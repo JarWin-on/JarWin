@@ -1606,61 +1606,6 @@ public partial class MainWindow : Window
                     Application.Current.Shutdown();
                     return;
                 }
-                if (action == "karaokecost")   // test: what the karaoke line costs while the song plays and while it is paused (with --cover)
-                {
-                    Settings.ReadOnly = true;
-                    Island.IsHitTestVisible = false; _settings.ExpandOnHover = false; _settings.Karaoke = true;
-                    await Task.Delay(4000);
-                    SetMode(Mode.Compact);
-                    await DemoCommand("music");
-                    foreach (var playing in new[] { true, false })
-                    {
-                        if (!playing) { _demoMedia = _demoMedia! with { Position = _demoMedia.CurrentPosition, PositionUpdatedAt = DateTimeOffset.Now, IsPlaying = false }; UpdateMediaUi(); }
-                        await Task.Delay(3000);
-                        ResetCosts();
-                        await Task.Delay(20000);
-                        Log.Write($"karaokecost: {(playing ? "playing" : "paused")}, line visible={Karaoke.IsVisible}: " + TopCostsReport().Replace(Environment.NewLine, " | "));
-                    }
-                    Application.Current.Shutdown();
-                    return;
-                }
-                if (action == "karaoketest")   // pictures and widths of the karaoke pill as lines change (with --cover)
-                {
-                    var dir = args.ElementAtOrDefault(r + 2) ?? System.IO.Path.GetTempPath();
-                    Island.IsHitTestVisible = false; _settings.ExpandOnHover = false; _settings.Karaoke = true;
-                    await Task.Delay(4000);
-                    SetMode(Mode.Compact);
-                    await DemoCommand("music");
-                    void Shot(string name)
-                    {
-                        var rtb = new RenderTargetBitmap((int)Math.Ceiling(Root.ActualWidth * 2), 180, 192, 192, PixelFormats.Pbgra32);
-                        rtb.Render(Root);
-                        CaptureService.SavePng(rtb, System.IO.Path.Combine(dir, name + ".png"));
-                    }
-                    string seen = Karaoke.Text; int n = 0;
-                    var sw = System.Diagnostics.Stopwatch.StartNew();
-                    while (n < 4 && sw.Elapsed.TotalSeconds < 40)
-                    {
-                        await Task.Delay(15);
-                        if (Karaoke.Text == seen || !Karaoke.IsVisible) continue;
-                        seen = Karaoke.Text; n++;
-                        var widths = new List<string>();
-                        var t0 = System.Diagnostics.Stopwatch.StartNew();
-                        bool early = false, mid = false;
-                        while (t0.ElapsedMilliseconds < 1700)
-                        {
-                            await Task.Delay(20);
-                            long ms = t0.ElapsedMilliseconds;
-                            if (ms % 100 < 22 && ms < 900) widths.Add($"{ms}:{Island.ActualWidth:0}");
-                            if (!early && ms >= 90) { early = true; Shot($"line{n}-a-090ms"); }
-                            if (!mid && ms >= 700) { mid = true; Shot($"line{n}-b-700ms"); }
-                        }
-                        Shot($"line{n}-c-1700ms");
-                        Log.Write($"karaoketest: line {n} ({seen.Length} chars): target {_w.Target:0}, width over time {string.Join(" ", widths)}");
-                    }
-                    Application.Current.Shutdown();
-                    return;
-                }
                 if (action == "voicemenu")   // test: the voice menu opens whole (5 voices, nothing cut)
                 {
                     Settings.ReadOnly = true; _settings.ExpandOnHover = false;
@@ -1724,7 +1669,7 @@ public partial class MainWindow : Window
                     while ((DateTime.Now - t0).TotalSeconds < 12)
                     {
                         var m = _media.Current;
-                        Log.Write($"probe {(DateTime.Now - t0).TotalSeconds:0.00}: {_media.RawTimeline()} | extrapolated={m?.CurrentPosition.TotalSeconds:0.000} playing={m?.IsPlaying} | lyrics clock={LyricsPosition().TotalSeconds:0.000} resyncs={_lyricsClock.Resyncs}");
+                        Log.Write($"probe {(DateTime.Now - t0).TotalSeconds:0.00}: {_media.RawTimeline()} | extrapolated={m?.CurrentPosition.TotalSeconds:0.000} playing={m?.IsPlaying}");
                         await Task.Delay(250);
                     }
                     Application.Current.Shutdown();
@@ -1904,52 +1849,6 @@ public partial class MainWindow : Window
                             ToggleEqPanel(_musicCard!);
                             await Task.Delay(900);
                             await Shot(wallName + "-eq-noapo");
-                            System.IO.File.WriteAllText(System.IO.Path.Combine(dir, "finished.txt"), "ok");
-                            foreach (var w in _widgets.Values.ToList()) w.Close();
-                            backdrop.Close();
-                            Application.Current.Shutdown();
-                            return;
-                        }
-                        if (mode == "lyrics")
-                        {
-                            // made-up words (never a real song's), timed; the large widget alone
-                            string[] words =
-                            [
-                                "Город спит, а мы опять не спим", "Свет фонарей рисует наши тени", "Этой ночью всё неважно, кроме нас",
-                                "И музыка, что тихо в окна льётся", "Пусть утро подождёт ещё немного", "", "Мы говорим без слов, на языке огней",
-                                "И каждый поворот ведёт нас к морю", "Не отпускай, пока горит рассвет", "Пусть утро подождёт ещё немного",
-                            ];
-                            _currentLyrics = new Lyrics(words.Select((w, i) => new LyricLine(TimeSpan.FromSeconds(60 + i * 7), w)).ToList(), true);
-                            _lyricsKey = _lyricsLoaded = "Demo Artist|Ночной город";
-                            _settings.MusicViz = "wave";
-                            _settings.WidgetSizeOf["music"] = "L"; RebuildWidget("music");
-                            var lw = _widgets["music"];
-                            var lg = Grids()[0].Grid;
-                            lw.CardX = lg.X0 + Math.Max(0, lg.Cols / 2 - 2) * Step; lw.CardY = lg.Y0 + Step;
-                            lw.Front = true; UpdateWidgetGlass(lw);
-                            _vizDemo = () => { var b = new float[AudioVisualizer.BandCount]; for (int i = 0; i < b.Length; i++) b[i] = (float)(0.55 * Math.Exp(-i / 14.0) + 0.12); return b; };
-                            TickWidgets();
-                            await Task.Delay(1500);
-                            await Shot(wallName + "-lyrics-line");          // 84 s: the fourth line is being sung
-                            _lastMedia = _lastMedia with { Position = TimeSpan.FromSeconds(104.5), PositionUpdatedAt = DateTimeOffset.Now };
-                            await Task.Delay(1200);
-                            await Shot(wallName + "-lyrics-scrolled");      // three lines on: the text has scrolled
-                            // the sync shift: −0.5 s puts the line that has just started back to the one before
-                            _lastMedia = _lastMedia with { Position = TimeSpan.FromSeconds(102.2), PositionUpdatedAt = DateTimeOffset.Now };
-                            var before = LyricsService.LineAt(_currentLyrics.Lines, LyricsPosition() + TimeSpan.FromMilliseconds(200));
-                            _settings.LyricsOffsetMs = -500;
-                            var after = LyricsService.LineAt(_currentLyrics.Lines, LyricsPosition() + TimeSpan.FromMilliseconds(200));
-                            _settings.LyricsOffsetMs = 0;
-                            Log.Write($"glassshot: lyrics shift −0.5 s at 102.2 s: line {before} -> {after}");
-                            // a song with no words found, and an instrumental
-                            _currentLyrics = null;
-                            TickWidgets();
-                            await Task.Delay(800);
-                            await Shot(wallName + "-lyrics-notfound");
-                            _currentLyrics = new Lyrics([], false, Instrumental: true);
-                            TickWidgets();
-                            await Task.Delay(500);
-                            await Shot(wallName + "-lyrics-instrumental");
                             System.IO.File.WriteAllText(System.IO.Path.Combine(dir, "finished.txt"), "ok");
                             foreach (var w in _widgets.Values.ToList()) w.Close();
                             backdrop.Close();
@@ -3748,8 +3647,7 @@ public partial class MainWindow : Window
             CompactView.Measure(new Size(double.PositiveInfinity, CompactHeight));
             CompactView.Visibility = vis;
             // what the content needs, plus what the user pulled the edge out (or in) by
-            // (a sung line may be long: the island goes as wide as it needs, up to what fits beside the screen centre)
-            double max = Karaoke.Visibility == Visibility.Visible ? 760 : 440;
+            double max = 440;
             return Math.Max(140, Math.Clamp(CompactView.DesiredSize.Width + 8, 200, max) + Math.Clamp(_settings.PillExtra, PillExtraMin, PillExtraMax));
         }
     }
@@ -4373,7 +4271,6 @@ public partial class MainWindow : Window
         KeepRepeating();
         WatchKeyboard();
         Measure("brightness", WatchBrightness);
-        Measure("lyrics line", UpdateLyricLine);
         UpdateLive();
         if (_tickCount % 4 == 0)
         {

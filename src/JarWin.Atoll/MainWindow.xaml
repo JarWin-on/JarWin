@@ -149,7 +149,7 @@
                      HorizontalAlignment="Center" VerticalAlignment="Center"
                      MaxWidth="300" TextTrimming="CharacterEllipsis"/>
           <!-- karaoke: the line being sung, whole (the island sizes itself to it) -->
-          <v:KaraokeView x:Name="Karaoke" Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
+
 
           <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0">
             <!-- who uses the mic / camera right now (like the iOS dots) -->
@@ -456,18 +456,7 @@
 
               <Border Grid.Column="1" Style="{StaticResource Tile}">
                 <Grid>
-                  <StackPanel x:Name="LyricsPanel" VerticalAlignment="Center" Visibility="Collapsed">
-                    <TextBlock x:Name="LyricPrev" FontSize="11.5" Foreground="{DynamicResource Fg3}" TextTrimming="CharacterEllipsis"/>
-                    <TextBlock x:Name="LyricCur" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" MaxHeight="64" Margin="0,8">
-                      <TextBlock.RenderTransform>
-                        <TranslateTransform x:Name="LyricCurShift"/>
-                      </TextBlock.RenderTransform>
-                    </TextBlock>
-                    <TextBlock x:Name="LyricNext" FontSize="12" Foreground="{DynamicResource Fg2}" TextWrapping="Wrap" MaxHeight="34"/>
-                    <TextBlock x:Name="LyricNext2" FontSize="11.5" Foreground="{DynamicResource Fg3}" TextTrimming="CharacterEllipsis" Margin="0,4,0,0"/>
-                  </StackPanel>
-                  <!-- liked tracks (the heart), shown instead of the lyrics -->
-                  <DockPanel x:Name="LikedPanel" Visibility="Collapsed">
+                  <DockPanel x:Name="LikedPanel" Visibility="Visible">
                     <TextBlock DockPanel.Dock="Top" Text="Избранное" Style="{StaticResource Muted}" Margin="0,0,0,6"/>
                     <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="150">
                       <StackPanel x:Name="LikedList"/>
@@ -475,12 +464,6 @@
                   </DockPanel>
                   <Button x:Name="LikedToggle" Style="{StaticResource IconButton}" Content="&#xE728;" FontSize="12" Width="26" Height="26"
                           HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-6,-6,0" ToolTip="Избранное" Click="LikedToggle_Click"/>
-                  <StackPanel x:Name="LyricsEmpty" VerticalAlignment="Center" HorizontalAlignment="Center">
-                    <TextBlock Text="&#xE8D2;" FontFamily="{StaticResource IconFont}" FontSize="20"
-                               Foreground="{DynamicResource Fg3}" HorizontalAlignment="Center"/>
-                    <TextBlock x:Name="LyricsEmptyText" Text="Здесь появятся слова песни" Style="{StaticResource Muted}"
-                               TextAlignment="Center" TextWrapping="Wrap" Margin="0,8,0,0"/>
-                  </StackPanel>
                 </Grid>
               </Border>
               </Grid>
@@ -519,7 +502,7 @@
                 </StackPanel>
                 <Grid>
                   <TextBox x:Name="MusicQuery" Style="{StaticResource SoftBox}" Height="34" KeyDown="MusicQuery_KeyDown" TextChanged="MusicQuery_TextChanged"/>
-                  <TextBlock x:Name="MusicQueryHint" Text="Песня, исполнитель или станция" Style="{StaticResource Muted}" Margin="14,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                  <TextBlock x:Name="MusicQueryHint" Text="Поиск по названию или исполнителю" Style="{StaticResource Muted}" Margin="14,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
                 </Grid>
               </DockPanel>
               <ScrollViewer x:Name="MusicResultsScroll" VerticalScrollBarVisibility="Auto" MaxHeight="190" Margin="0,8,0,0" Visibility="Collapsed">
@@ -1301,7 +1284,6 @@
                                    Text="Поверх игр в «эксклюзивном полноэкранном» режиме ничего показать нельзя — выберите «Оконный без рамки»."/>
                       </StackPanel>
                     </DockPanel>
-                    <CheckBox x:Name="KaraokeSwitch" Style="{StaticResource Switch}" Click="Behavior_Click" Content="Слова песни прямо в острове (караоке)"/>
                     <CheckBox x:Name="NotifySwitch" Style="{StaticResource Switch}" Click="Behavior_Click" Content="Сообщения Telegram, Discord, Viber… на острове"/>
                     <CheckBox x:Name="NotifyAllSwitch" Style="{StaticResource Switch}" Click="Behavior_Click" Content="Уведомления всех приложений, не только мессенджеров"/>
                     <TextBlock x:Name="NotifyHint" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,-4,0,8" Visibility="Collapsed"/>

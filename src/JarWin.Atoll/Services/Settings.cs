@@ -173,7 +173,6 @@ public sealed class Settings
     public bool GameStatsOnlyListed { get; set; }
     /// <summary>Programs (exe names without .exe) that get the FPS pill when <see cref="GameStatsOnlyListed"/> is on.</summary>
     public List<string> GameStatsApps { get; set; } = [];
-    public bool Karaoke { get; set; } = true;
     public bool MirrorNotifications { get; set; } = true;
     public bool MirrorAllApps { get; set; }
     public string CalendarIcs { get; set; } = "";
@@ -330,8 +329,6 @@ public sealed class Settings
     public string WidgetGrid { get; set; } = "A";
     /// <summary>The music widget's visualiser: "wave", "bars", "ring" or "off".</summary>
     public string MusicViz { get; set; } = "wave";
-    /// <summary>Lyrics sync shift, ms (−500…+500, step 50): more = the lines come earlier.</summary>
-    public int LyricsOffsetMs { get; set; }
     /// <summary>Equaliser (through Equalizer APO): 10 bands in dB, ±12.</summary>
     public double[] EqGains { get; set; } = new double[10];
     public bool EqBypass { get; set; }
@@ -406,7 +403,6 @@ public sealed class Settings
         ShowLevels = false;
         ShowProgress = false;
         FollowMonitor = false;
-        Karaoke = false;
         PillExtra = 0;
         Roundness = 100;
         IdleOpacity = 100;

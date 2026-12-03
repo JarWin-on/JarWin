@@ -217,7 +217,6 @@ public partial class MainWindow
         CommandHotkeyStatus.Text = CommandHotkeyHint();
         DonateButton.Visibility = DonateUrl.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         RefreshFpsAccess();
-        KaraokeSwitch.IsChecked = _settings.Karaoke;
         NotifySwitch.IsChecked = _settings.MirrorNotifications;
         RefreshNotifyHint();
         NotifyAllSwitch.IsChecked = _settings.MirrorAllApps;
@@ -340,7 +339,6 @@ public partial class MainWindow
             UpdateGlassFill();
         }
         _settings.ScreenshotReveal = ShotRevealSwitch.IsChecked == true;
-        _settings.Karaoke = KaraokeSwitch.IsChecked == true;
         _settings.MirrorNotifications = NotifySwitch.IsChecked == true;
         RefreshNotifyHint();
         _settings.MirrorAllApps = NotifyAllSwitch.IsChecked == true;

@@ -165,7 +165,6 @@ public partial class MainWindow
                 eqKey.VerticalAlignment = VerticalAlignment.Top; eqKey.Margin = new Thickness(6, 0, 0, 0); eqKey.ToolTip = L.T("Эквалайзер");
                 var head = new DockPanel(); DockPanel.SetDock(artBox, Dock.Left); DockPanel.SetDock(eqKey, Dock.Right);
                 head.Children.Add(artBox); head.Children.Add(eqKey); head.Children.Add(info);
-                var words = NewMusicLyrics(); words.Margin = new Thickness(2, 8, 0, 2);
                 var tl = Timeline(times: true); tl.Margin = new Thickness(0, 2, 0, 0);
                 var c = Controls(42); c.HorizontalAlignment = HorizontalAlignment.Center; c.Margin = new Thickness(0, 2, 0, 0);
                 // the playing app's volume, as a slider
@@ -183,7 +182,7 @@ public partial class MainWindow
                 DockPanel.SetDock(lo, Dock.Left); DockPanel.SetDock(hi, Dock.Right);
                 vol.Children.Add(lo); vol.Children.Add(hi); vol.Children.Add(vtrack);
                 var stack = new Grid();
-                foreach (var (el, star) in new (FrameworkElement, bool)[] { (head, false), (words, true), (tl, false), (c, false), (vol, false) })
+                foreach (var (el, star) in new (FrameworkElement, bool)[] { (head, false), (tl, false), (c, false), (vol, false) })
                 {
                     stack.RowDefinitions.Add(new RowDefinition { Height = star ? new GridLength(1, GridUnitType.Star) : GridLength.Auto });
                     Grid.SetRow(el, stack.RowDefinitions.Count - 1);
@@ -266,7 +265,6 @@ public partial class MainWindow
                 }
             }
             if (root.Tag is Action volumeRefresh) volumeRefresh();
-            if (size == WidgetSize.Large) TickMusicLyrics();
         };
     }
 

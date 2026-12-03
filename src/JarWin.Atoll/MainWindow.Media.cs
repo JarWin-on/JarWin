@@ -12,13 +12,8 @@ public partial class MainWindow
 {
     private readonly MediaService _media = new();
     private readonly AudioService _audio = new();
-    private readonly LyricsService _lyrics = new();
     private MediaSnapshot? _lastMedia;
-    private Lyrics? _currentLyrics;
-    private string _lyricsKey = "";
-    /// <summary>Lyrics follow this clock, not the player's rare and jumpy reports.</summary>
-    private readonly PlaybackClock _lyricsClock = new();
-    private int _lyricIndex = int.MinValue;
+    private string _lastTrackKey = "";
     private bool _eqRunning;
     private bool _volumeUpdating;
 
@@ -115,27 +110,22 @@ public partial class MainWindow
         }
 
         var key = hasTrack ? $"{m!.Artist}\n{m.Title}" : "";
-        if (key != _lyricsKey)
+        if (key != _lastTrackKey)
         {
-            if (_lyricsKey.Length > 0 && key.Length > 0)
+            if (_lastTrackKey.Length > 0 && key.Length > 0)
             {
-                Kick(3.5); // new track
+                Kick(3.5);
                 Character.Cheer();
                 PulseGlow(_albumColor ?? Color.FromRgb(0x30, 0xD1, 0x58));
             }
-            _lyricsKey = key;
-            _currentLyrics = null;
-            _lyricIndex = int.MinValue;
-            ShowLyrics(false, hasTrack ? L.T("Ищу слова…") : L.T("Здесь появятся слова песни"));
-            if (_demoMedia != null) { _currentLyrics = DemoLyrics; _lyricsLoaded = key; ShowLyrics(true, ""); }
-            else if (hasTrack && _player.Radio && MediaService.IsOwn(m!.AppId)) ShowLyrics(false, L.T("Радио: слов нет"));
-            else if (hasTrack) _ = LoadLyricsAsync(m!, key);
+            _lastTrackKey = key;
             if (_mode == Mode.Expanded && TabMusic.IsChecked == true) RefreshVolume();
         }
 
         RefreshMusicExtras();
         UpdateProgress();
-        UpdateLyricLine();
+
+        UpdateProgress();
     }
 
     private void UpdateProgress()
@@ -218,116 +208,5 @@ public partial class MainWindow
         VolumeLabel.Text = (perApp && _lastMedia != null ? _lastMedia.SourceApp : L.T("Общая")) + $" · {Math.Round(e.NewValue * 100)}%";
     }
 
-    // ------------------------------------------------------------------ lyrics
 
-    private async Task LoadLyricsAsync(MediaSnapshot track, string key)
-    {
-        await Task.Delay(400); // duration often arrives a moment after the title
-        if (key != _lyricsKey) return;
-        var duration = _lastMedia?.Duration ?? track.Duration;
-
-        var lyrics = await _lyrics.GetAsync(track.Artist, track.Title, duration, _lastMedia?.Album ?? track.Album);
-        if (key != _lyricsKey) return;
-
-        _currentLyrics = lyrics;
-        _lyricsLoaded = key;
-        _lyricIndex = int.MinValue;
-        ShowLyrics(lyrics is { Lines.Count: > 0 }, lyrics?.Instrumental == true ? L.T("Инструментальная композиция") : L.T("Слова для этой песни не найдены"));
-        UpdateLyricLine();
-    }
-
-    private void ShowLyrics(bool show, string emptyText)
-    {
-        LyricsPanel.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
-        LyricsEmpty.Visibility = show ? Visibility.Collapsed : Visibility.Visible;
-        LyricsEmptyText.Text = emptyText;
-    }
-
-    /// <summary>The key of the track whose lyrics search has finished (found or not).</summary>
-    private string _lyricsLoaded = "";
-
-    /// <summary>Where the lyrics are now: the smooth clock plus the user's sync shift.</summary>
-    private TimeSpan LyricsPosition()
-    {
-        var m = _lastMedia;
-        if (m == null) return TimeSpan.Zero;
-        long now = System.Diagnostics.Stopwatch.GetTimestamp();
-        int resyncs = _lyricsClock.Resyncs;
-        _lyricsClock.Report(_lyricsKey, m.CurrentPosition, m.IsPlaying, now);
-        if (_lyricsClock.Resyncs != resyncs && _currentLyrics?.Synced == true)
-        {
-            // why the words run late after a few songs (2.0.1): what the player said and how far the clock was off
-            var off = _lyricsClock.LastCorrection;
-            Log.Write("lyrics clock: " + (off is { } o
-                ? $"{m.AppId}: corrected by {o.TotalMilliseconds:+0;-0} ms at {m.CurrentPosition.TotalSeconds:0.0} s"
-                : $"{m.AppId}: took {m.CurrentPosition.TotalSeconds:0.0} s ({(m.IsPlaying ? "playing" : "paused")}), the report is {(DateTimeOffset.Now - m.PositionUpdatedAt).TotalSeconds:0.0} s old"));
-        }
-        return _lyricsClock.At(now) + TimeSpan.FromMilliseconds(LyricsShiftMs);
-    }
-
-    /// <summary>The user's shift plus the player's own lateness (browsers report the position late).</summary>
-    private int LyricsShiftMs => _settings.LyricsOffsetMs + PlaybackClock.SourceLeadMs(_lastMedia?.AppId ?? "");
-
-    /// <summary>Jump to a line of the lyrics (the shift is taken back out, so the line starts as it is shown).</summary>
-    private void SeekToLyric(TimeSpan lineTime)
-    {
-        var to = lineTime - TimeSpan.FromMilliseconds(LyricsShiftMs);
-        if (to < TimeSpan.Zero) to = TimeSpan.Zero;
-        if (Settings.ReadOnly || _demoMedia != null) { if (_lastMedia != null) _lastMedia = _lastMedia with { Position = to, PositionUpdatedAt = DateTimeOffset.Now }; }
-        else _ = _media.Seek(to);
-        _lyricsClock.Seeked(to, System.Diagnostics.Stopwatch.GetTimestamp());
-        UpdateLyricLine();
-        TickMusicLyrics();
-    }
-
-    private void UpdateLyricLine()
-    {
-        var lyrics = _currentLyrics;
-        var m = _lastMedia;
-        if (lyrics == null || m == null || lyrics.Lines.Count == 0) return;
-
-        var lines = lyrics.Lines;
-        var at = LyricsPosition();
-        int index;
-        if (lyrics.Synced) index = LyricsService.LineAt(lines, at + TimeSpan.FromMilliseconds(200));
-        else
-        {
-            double frac = m.Duration > TimeSpan.Zero ? at.TotalSeconds / m.Duration.TotalSeconds : 0;
-            index = Math.Clamp((int)(frac * lines.Count), 0, lines.Count - 1);
-        }
-
-        if (lyrics.Synced) Karaoke.Sync(at, m.IsPlaying);
-        if (index == _lyricIndex) return;
-        bool forward = index > _lyricIndex && _lyricIndex != int.MinValue;
-        _lyricIndex = index;
-
-        // the folded island: the new line springs in, and the island springs to its width at that very moment
-        if (lyrics.Synced && index >= 0 && lines[index].Text.Length > 0)
-        {
-            var next = index + 1 < lines.Count ? lines[index + 1].Time : lines[index].Time + TimeSpan.FromSeconds(4);
-            Karaoke.SetLine(lines[index].Text, lines[index].Time, next);
-            if (Karaoke.IsVisible && _mode == Mode.Compact && !_hidden && !_editMode)
-            {
-                CompactView.InvalidateMeasure();   // the line's new width counts now, not after the next layout pass
-                MorphTo(new Size(CompactWidth, CompactHeight));
-                _w.Stiffness = 230; _w.Damping = 19;   // livelier than usual: a little past the size and back
-                Kick(0.7);
-            }
-        }
-
-        string Line(int i) => i >= 0 && i < lines.Count ? (lines[i].Text.Length > 0 ? lines[i].Text : "♪") : "";
-
-        LyricPrev.Text = Line(index - 1);
-        LyricCur.Text = index < 0 ? "♪" : Line(index);
-        LyricNext.Text = Line(index + 1);
-        LyricNext2.Text = Line(index + 2);
-
-        if (forward)
-        {
-            var dur = TimeSpan.FromMilliseconds(260);
-            LyricCur.BeginAnimation(OpacityProperty, new DoubleAnimation(0.15, 1, dur));
-            LyricCurShift.BeginAnimation(TranslateTransform.YProperty,
-                new DoubleAnimation(10, 0, dur) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
-        }
-    }
 }

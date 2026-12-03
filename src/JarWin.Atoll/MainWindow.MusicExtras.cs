@@ -141,7 +141,6 @@ public partial class MainWindow
     {
         bool show = LikedPanel.Visibility != Visibility.Visible;
         LikedPanel.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
-        LyricsPanel.Opacity = LyricsEmpty.Opacity = show ? 0 : 1;
         if (show) BuildLikedList();
     }
 
