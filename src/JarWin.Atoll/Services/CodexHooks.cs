@@ -66,7 +66,7 @@ public static class CodexHooks
                         ["command"] = command,
                         ["commandWindows"] = command,
                         ["timeout"] = evt == "PermissionRequest" ? 120 : 10,
-                        ["statusMessage"] = evt == "PermissionRequest" ? "Asking on the Atoll island" : null,
+                        ["statusMessage"] = evt == "PermissionRequest" ? "Asking on the JarWin island" : null,
                     },
                 },
             });
@@ -111,7 +111,7 @@ public static class CodexHooks
     private static void Save(JsonObject root)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(HooksPath)!);
-        var backup = HooksPath + ".before-atoll";
+        var backup = HooksPath + ".before-jarwin";
         if (File.Exists(HooksPath) && !File.Exists(backup)) File.Copy(HooksPath, backup);
         // drop the nulls (statusMessage on Stop)
         foreach (var evt in Events)
