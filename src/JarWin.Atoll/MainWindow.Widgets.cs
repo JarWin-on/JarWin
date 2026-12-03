@@ -52,7 +52,7 @@ public partial class MainWindow
         new("sun", L.T("Солнце"), L.T("Восход, закат и долгота дня"), WidgetSize.Small, GMain, ""),
         new("photos", L.T("Фото"), L.T("Ваши снимки из папки «Изображения», по очереди"), WidgetSize.Medium, GMain, ""),
 
-        new("organizer", L.T("Организатор"), L.T("Задачи, напоминания, заметки и инструменты времени"), WidgetSize.Large, GDo, ""),
+        new("organizer", L.T("Организатор"), L.T("Задачи, напоминания, заметки, таймер и секундомер"), WidgetSize.Large, GDo, ""),
 
         new("volume", L.T("Громкость приложений"), L.T("Отдельная громкость каждого запущенного приложения"), WidgetSize.Large, GTools, "", Expands: false),
 
@@ -224,7 +224,7 @@ public partial class MainWindow
 
     private void MigrateRemovedWidgets()
     {
-        string[] merged = ["todo", "reminders", "notes", "countdown", "timer", "stopwatch"];
+        string[] merged = ["todo", "reminders", "notes", "timer", "stopwatch"];
         string[] removed = ["focus", "calc", "launcher", "clipboard", "actions"];
         bool hadOrganizerContent = _settings.DesktopWidgets.Any(id => merged.Contains(id, StringComparer.OrdinalIgnoreCase));
         bool changed = false;
