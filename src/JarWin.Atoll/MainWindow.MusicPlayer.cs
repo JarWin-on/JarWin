@@ -88,7 +88,6 @@ public partial class MainWindow
         MusicBackButton.Visibility = On(MusicSiteShown);
         MusicViewButton.Visibility = On(open);
         MusicViewButton.Content = MusicSiteShown ? "\uE70D" : "\uE70E";
-        MusicFolderButton.Visibility = On(_musicSource.Id == "files");
         MusicStopButton.Visibility = On(_musicWeb != null || _player.Open);
     }
 
@@ -319,16 +318,6 @@ public partial class MainWindow
         _musicPlayedAt = DateTime.Now;
         _musicIdleTimer.Start();
         RefreshMusicButtons();
-    }
-
-    private void MusicFolder_Click(object sender, RoutedEventArgs e)
-    {
-        var d = new Microsoft.Win32.OpenFolderDialog { Title = L.T("Выберите папку с музыкой") };
-        if (d.ShowDialog() != true) return;
-        _settings.MusicFolder = d.FolderName;
-        _settings.Save();
-        _musicSubfolder = "";
-        _ = SearchMusicAsync();
     }
 
     private void MusicStop_Click(object sender, RoutedEventArgs e)
