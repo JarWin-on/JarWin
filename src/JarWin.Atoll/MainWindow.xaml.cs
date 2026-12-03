@@ -4187,6 +4187,7 @@ public partial class MainWindow : Window
 
     private void ToggleHidden()
     {
+        if (!IsVisible) { RestoreFromTray(); return; }
         if (_hidden) ShowIsland(); else HideIsland(animate: true);
     }
 
