@@ -315,7 +315,7 @@ public partial class MainWindow
 
     /// <summary>
     /// The gallery: a tall glass panel at the side of the screen (the side with fewer widgets, so it hides as
-    /// little as possible). Every widget is a live preview; a click puts it on the desktop (a tick takes it away
+    /// little as possible). Every widget has a lightweight preview; a click puts it on the desktop (a tick takes it away
     /// again), or drag it out and drop it where it should go. The themes are on top.
     /// </summary>
     private void ShowWidgetGallery(bool slideIn)
@@ -454,13 +454,13 @@ public partial class MainWindow
         Foreground = new SolidColorBrush(Color.FromArgb(0xEE, 0xFF, 0xFF, 0xFF)),
     };
 
-    /// <summary>One preview in the gallery: click toggles it on the desktop, drag drops it where you let go.</summary>
+    /// <summary>A lightweight gallery preview: click toggles it on the desktop, drag drops it where you let go.</summary>
     private FrameworkElement GalleryCell(WidgetKind k, double scale, bool glass)
     {
         var (w, h) = SizeOf(k.Size);
         var card = new WidgetCard(w, h);
         card.Apply(WidgetThemeOf(k.Id), glass ? GlassKind.Live : GlassKind.Solid, GlassOf(k.Id));
-        var (view, content, wash) = NewWidgetView();
+        var (view, content, _) = NewWidgetView();
         // Keep the gallery lightweight: building every real widget here also starts its data
         // collectors and visual trees at once (system/WMI, media, network, weather, etc.).
         // The gallery only needs a visual cue; the full widget is built when the user adds it.
