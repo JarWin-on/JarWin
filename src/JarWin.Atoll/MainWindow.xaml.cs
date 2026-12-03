@@ -4590,7 +4590,7 @@ public partial class MainWindow : Window
         _tray = new Forms.NotifyIcon
         {
             Icon = new System.Drawing.Icon(iconStream, Forms.SystemInformation.SmallIconSize),
-            Text = Settings.Safe ? "Atoll · " + L.T("безопасный режим") : "Atoll",
+            Text = Settings.Safe ? "JarWin · " + L.T("безопасный режим") : "JarWin",
             Visible = true,
             ContextMenuStrip = new Forms.ContextMenuStrip(),
         };
