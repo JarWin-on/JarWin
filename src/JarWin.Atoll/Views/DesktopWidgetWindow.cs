@@ -314,7 +314,7 @@ public sealed class DesktopWidgetWindow : Window
         ResizeMode = ResizeMode.NoResize;
         UseLayoutRounding = true;
         Width = width + 2 * Pad; Height = height + 2 * Pad;
-        Title = "Atoll widget";
+        Title = "JarWin widget";
         Spring = new WindowSpring(this, Pad);
 
         Card = new WidgetCard();
