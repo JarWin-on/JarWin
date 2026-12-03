@@ -889,6 +889,7 @@ public partial class MainWindow
     {
         if (_widgets.Count == 0 && _galleryUpdaters.Count == 0) return;
         _widgetTicks++;
+        _timer.Tick();
         SampleNet();
         if (_widgetTicks % 5 == 0) foreach (var w in _widgets.Values) w.EnsureOwned();
         VizControl();
