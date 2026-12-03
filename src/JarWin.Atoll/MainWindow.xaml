@@ -42,6 +42,7 @@
             RenderTransformOrigin="0.5,0"
             MouseEnter="Island_MouseEnter" MouseLeave="Island_MouseLeave"
             PreviewMouseLeftButtonDown="Island_PreviewMouseLeftButtonDown"
+            PreviewMouseRightButtonDown="Island_PreviewMouseRightButtonDown"
             PreviewMouseMove="Island_PreviewMouseMove"
             PreviewMouseLeftButtonUp="Island_PreviewMouseLeftButtonUp"
             PreviewMouseWheel="Island_PreviewMouseWheel"
@@ -281,7 +282,7 @@
             <RadioButton x:Name="TabNotes" Style="{StaticResource TabButton}" GroupName="Tabs" Content="Заметки" Tag="&#xE70B;" Checked="Tab_Checked" Visibility="Collapsed"/>
             <RadioButton x:Name="TabCalendar" Style="{StaticResource TabButton}" GroupName="Tabs" Content="Календарь" Tag="&#xE787;" Checked="Tab_Checked" Visibility="Collapsed"/>
             <RadioButton x:Name="TabSystem" Style="{StaticResource TabButton}" GroupName="Tabs" Content="Система" Tag="&#xE7FC;" Checked="Tab_Checked"/>
-            <RadioButton x:Name="TabWidgets" Style="{StaticResource TabButton}" GroupName="Tabs" Content="Виджеты" Tag="&#xE8A9;" Checked="Tab_Checked" Visibility="Collapsed"/>
+            <RadioButton x:Name="TabWidgets" Style="{StaticResource TabButton}" GroupName="Tabs" Content="Редактор виджетов" Tag="&#xE8A9;" Checked="Tab_Checked"/>
           </v:RubberStack>
           </Grid>
           <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">

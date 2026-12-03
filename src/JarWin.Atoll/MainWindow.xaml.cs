@@ -3754,9 +3754,9 @@ public partial class MainWindow : Window
         }
     }
 
-    private RadioButton[] Tabs => [TabHome, TabOrganizer, TabMusic, TabWeather, TabSystem, TabSettings];
+    private RadioButton[] Tabs => [TabHome, TabOrganizer, TabMusic, TabWeather, TabSystem, TabWidgets, TabSettings];
 
-    private FrameworkElement[] AllPages => [HomePage, OrganizerPage, MusicPage, WeatherPage, SystemPage, SettingsPage];
+    private FrameworkElement[] AllPages => [HomePage, OrganizerPage, MusicPage, WeatherPage, SystemPage, WidgetsPage, SettingsPage];
 
     private FrameworkElement CurrentPage
     {
@@ -3915,7 +3915,7 @@ public partial class MainWindow : Window
     private void Tab_Checked(object sender, RoutedEventArgs e)
     {
         if (OrganizerPage == null || TabSettings == null) return; // during InitializeComponent
-        if (sender == TabChat || sender == TabTimer || sender == TabNotes || sender == TabCalendar || sender == TabWidgets)
+        if (sender == TabChat || sender == TabTimer || sender == TabNotes || sender == TabCalendar)
         {
             TabOrganizer.IsChecked = true;
             return;
@@ -4153,6 +4153,12 @@ public partial class MainWindow : Window
 
     // ================================================================ hide / show
 
+    private void Island_PreviewMouseRightButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        e.Handled = true;
+        HideIsland(animate: true);
+    }
+
     private void HideIsland_Click(object sender, RoutedEventArgs e) => HideIsland(animate: true);
 
     private void ToggleHidden()
@@ -4209,6 +4215,8 @@ public partial class MainWindow : Window
         _settings.Save();
 
         Handle.Visibility = Visibility.Collapsed;
+        Topmost = true;
+        if (_hwnd != IntPtr.Zero) Native.KeepTopmost(_hwnd);
         if (_settings.PlacePerApp)   // another program may have come to the front meanwhile
         {
             _placeOwner = _frontApp != null && _settings.AppPlaces.ContainsKey(_frontApp) ? _frontApp : null;
@@ -4241,6 +4249,8 @@ public partial class MainWindow : Window
 
     private void Handle_MouseEnter(object sender, MouseEventArgs e)
     {
+        // Reaching the physical top edge is enough to restore the hidden island.
+        if (_hidden) ShowIsland();
         var ease = new SpringEase { DampingRatio = 0.55 };
         HandlePill.BeginAnimation(WidthProperty, new DoubleAnimation(84, TimeSpan.FromMilliseconds(420)) { EasingFunction = ease });
         HandlePill.BeginAnimation(HeightProperty, new DoubleAnimation(9, TimeSpan.FromMilliseconds(420)) { EasingFunction = ease });

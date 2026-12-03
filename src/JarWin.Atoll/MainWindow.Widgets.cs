@@ -330,6 +330,26 @@ public partial class MainWindow
     /// </summary>
     private void ShowWidgetGallery(bool slideIn)
     {
+        try
+        {
+            ShowWidgetGalleryCore(slideIn);
+        }
+        catch (Exception ex)
+        {
+            Log.Write("widget gallery open failed: " + ex);
+            var failed = _widgetBar;
+            _widgetBar = null;
+            _galleryUpdaters.Clear();
+            try { failed?.Close(); } catch (Exception closeError) { Log.Write("widget gallery cleanup: " + closeError.Message); }
+            _widgetsEditing = false;
+            ShowGridOverlay(false);
+            foreach (var widget in _widgets.Values) widget.EditMode = false;
+            ShowToast("", L.T("Не удалось открыть редактор виджетов"), ex.Message, ms: 7000);
+        }
+    }
+
+    private void ShowWidgetGalleryCore(bool slideIn)
+    {
         var old = _widgetBar;
         _widgetBar = null;
         old?.Close();

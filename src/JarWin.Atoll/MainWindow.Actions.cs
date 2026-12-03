@@ -14,9 +14,8 @@ public partial class MainWindow
     // colour of each action's icon chip (iOS Control Centre style)
     private static readonly Dictionary<string, (string Top, string Bottom)> ActionColors = new()
     {
-        ["region"] = ("#3A9BFF", "#0A6CE0"), ["full"] = ("#7B79F7", "#4B49C9"), ["ocr"] = ("#FFB340", "#F08A00"),
-        ["qr"] = ("#4AE06F", "#22B348"), ["picker"] = ("#FF5C7F", "#E0264F"), ["cleantext"] = ("#6FDBFF", "#2BA6D6"),
-        ["record"] = ("#FF6B61", "#E0352B"), ["command"] = ("#A0A0A8", "#6C6C74"),
+        ["region"] = ("#3A9BFF", "#0A6CE0"), ["ocr"] = ("#FFB340", "#F08A00"),
+        ["qr"] = ("#4AE06F", "#22B348"),
     };
 
     private static Brush ChipBrush(string id)
@@ -31,13 +30,8 @@ public partial class MainWindow
     public static readonly (string Id, string Glyph, string Label)[] AllActions =
     [
         ("region", "", L.T("Область")),
-        ("full", "", L.T("Весь экран")),
         ("ocr", "", L.T("Текст с экрана")),
         ("qr", "", L.T("QR-код")),
-        ("picker", "", L.T("Пипетка")),
-        ("cleantext", "", L.T("Чистый текст")),
-        ("record", "", L.T("Запись экрана")),
-        ("command", "", L.T("Команда")),
     ];
 
     private readonly ScreenRecording _recording = new();
@@ -46,7 +40,7 @@ public partial class MainWindow
     private void InitHome() => BuildHome();
 
     // three big ones get a wide tile, the rest are round buttons - like Control Centre
-    private static readonly HashSet<string> WideActions = ["region", "full", "ocr"];
+    private static readonly HashSet<string> WideActions = ["region", "ocr"];
 
     private static Brush TintBrush(string hex, byte alpha = 0x2E)
     {
@@ -98,8 +92,9 @@ public partial class MainWindow
         bool actions = _settings.HomeActions && ActionsGrid.Children.Count > 0;
         ActionsGrid.Visibility = actions ? Visibility.Visible : Visibility.Collapsed;
         HomeMusic.Visibility = _settings.HomeMusic ? Visibility.Visible : Visibility.Collapsed;
-        HomeWeather.Visibility = _settings.HomeWeather ? Visibility.Visible : Visibility.Collapsed;
-        HomeStrips.Visibility = _settings.HomeMusic || _settings.HomeWeather ? Visibility.Visible : Visibility.Collapsed;
+        bool showHomeWeather = _settings.HomeWeather && !string.IsNullOrWhiteSpace(_settings.City);
+        HomeWeather.Visibility = showHomeWeather ? Visibility.Visible : Visibility.Collapsed;
+        HomeStrips.Visibility = _settings.HomeMusic || showHomeWeather ? Visibility.Visible : Visibility.Collapsed;
         HomeStrips.Margin = new Thickness(4, actions ? 6 : 0, 4, 0);
         HomeApps.Visibility = _settings.HomeApps ? Visibility.Visible : Visibility.Collapsed;
 
@@ -119,7 +114,7 @@ public partial class MainWindow
             HomeWeather.Margin = new Thickness(8, 0, 0, 0);
         }
 
-        if (!actions && !_settings.HomeMusic && !_settings.HomeWeather)
+        if (!actions && !_settings.HomeMusic && !showHomeWeather)
         {
             // never leave Home empty
             HomeStrips.Visibility = Visibility.Visible;

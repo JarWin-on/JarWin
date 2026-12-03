@@ -175,14 +175,14 @@ public partial class MainWindow
     // ================================================================ tabs: order and which ones are shown
 
     private static readonly string[] DefaultTabOrder =
-        ["TabHome", "TabOrganizer", "TabMusic", "TabSystem"];
+        ["TabHome", "TabMusic", "TabSystem", "TabOrganizer", "TabWidgets"];
 
-    private RadioButton[] AllPageTabs => [TabHome, TabOrganizer, TabMusic, TabSystem];
+    private RadioButton[] AllPageTabs => [TabHome, TabMusic, TabSystem, TabOrganizer, TabWidgets];
 
     private RadioButton[]? _pageTabs;
 
     /// <summary>The page tabs the way the user arranged them (hidden ones left out).</summary>
-    private RadioButton[] PageTabs => _pageTabs ??= OrderedTabs().Where(t => t == TabHome || !_settings.HiddenTabs.Contains(t.Name) || t == TabOrganizer).ToArray();
+    private RadioButton[] PageTabs => _pageTabs ??= OrderedTabs().Where(t => t == TabHome || !_settings.HiddenTabs.Contains(t.Name) || t == TabOrganizer || t == TabWidgets).ToArray();
 
     private List<RadioButton> OrderedTabs()
     {
