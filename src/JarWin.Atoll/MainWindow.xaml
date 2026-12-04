@@ -487,7 +487,7 @@
                   <Button x:Name="MusicStopButton" Style="{StaticResource IconButton}" Content="&#xE711;" FontSize="13" Width="32" Height="32"
                           Margin="6,0,0,0" ToolTip="Остановить и закрыть плеер" Click="MusicStop_Click" Visibility="Collapsed"/>
                   <Button x:Name="MusicSortButton" Style="{StaticResource IconButton}" Content="А–Я" FontSize="10" Width="34" Height="32"
-                          Margin="6,0,0,0" ToolTip="Сортировать песни по названию" Click="MusicSort_Click" Visibility="Collapsed"/>
+                          Margin="6,0,0,0" ToolTip="Сортировка и ручной порядок песен" Click="MusicSort_Click" Visibility="Collapsed"/>
                 </StackPanel>
                 <Grid>
                   <TextBox x:Name="MusicQuery" Style="{StaticResource SoftBox}" Height="34" KeyDown="MusicQuery_KeyDown" TextChanged="MusicQuery_TextChanged"/>

@@ -150,53 +150,63 @@ public partial class MainWindow
 
     // ------------------------------------------------------------------ stopwatch
 
-    private static DateTime? _swStarted;
-    private static TimeSpan _swBefore;
     private static readonly List<TimeSpan> _swLaps = [];
-    private static TimeSpan SwElapsed => _swBefore + (_swStarted is { } s ? DateTime.Now - s : TimeSpan.Zero);
 
     private Action StopwatchWidget(Grid body, bool big = false)
     {
         var accent = Solid(0xFF, 0x9F, 0x0A);
-        var time = W("00:00,0", big ? 52 : 30, FontWeights.Light, null, big: true); time.TextTrimming = TextTrimming.None;
+        var time = W("00:00", big ? 32 : 30, FontWeights.Light, null, big: true); time.TextTrimming = TextTrimming.None;
         var fit = new Viewbox { Child = time, StretchDirection = StretchDirection.DownOnly, HorizontalAlignment = HorizontalAlignment.Left };
         var green = Solid(0x30, 0xD1, 0x58, 0x50); var red = Solid(0xFF, 0x45, 0x3A, 0x50);
-        double bs = big ? 64 : 44;
-        var startLabel = W("", big ? 15 : 12, FontWeights.SemiBold);
-        var lapLabel = W("", big ? 15 : 12, FontWeights.SemiBold);
+        double bs = big ? 34 : 44;
+        double buttonHeight = big ? 30 : 44;
+        var startLabel = W("", big ? 10.5 : 12, FontWeights.SemiBold);
+        var lapLabel = W("", big ? 10.5 : 12, FontWeights.SemiBold);
         Action after = () => { };
         var start = WKey(startLabel, green, null, () =>
         {
-            if (_swStarted is { } s) { _swBefore += DateTime.Now - s; _swStarted = null; }
-            else _swStarted = DateTime.Now;
+            if (_timer.Kind != TimerKind.Stopwatch)
+            {
+                _timer.SetKind(TimerKind.Stopwatch);
+                _swLaps.Clear();
+            }
+            if (_timer.Running) _timer.Pause();
+            else _timer.Start();
             after();
-        }, bs, bs);
+        }, bs, buttonHeight);
         var lap = WKey(lapLabel, null, null, () =>
         {
-            if (_swStarted != null) _swLaps.Insert(0, SwElapsed);
-            else { _swBefore = TimeSpan.Zero; _swLaps.Clear(); }
+            if (_timer.Kind != TimerKind.Stopwatch)
+            {
+                _timer.SetKind(TimerKind.Stopwatch);
+                _swLaps.Clear();
+            }
+            if (_timer.Running) _swLaps.Insert(0, _timer.Elapsed);
+            else { _timer.Reset(); _swLaps.Clear(); }
             after();
-        }, bs, bs);
+        }, bs, buttonHeight);
         var buttons = new DockPanel { VerticalAlignment = VerticalAlignment.Bottom, LastChildFill = false };
         DockPanel.SetDock(start, Dock.Right);
         buttons.Children.Add(lap); buttons.Children.Add(start);
-        var laps = new StackPanel { Margin = new Thickness(0, 12, 0, 0) };
+        var laps = new StackPanel { Margin = new Thickness(0, 8, 0, 0) };
         var top = new StackPanel();
-        top.Children.Add(Caption("\uE916", L.T("Секундомер"), accent));
+        top.Children.Add(Caption("\\uE916", L.T("Секундомер"), accent));
         top.Children.Add(fit);
-        if (big) { top.Children.Add(buttons); buttons.Margin = new Thickness(0, 10, 0, 0); top.Children.Add(laps); body.Children.Add(top); }
+        if (big) { top.Children.Add(buttons); buttons.Margin = new Thickness(0, 8, 0, 0); top.Children.Add(laps); body.Children.Add(top); }
         else { body.Children.Add(top); body.Children.Add(buttons); }
 
-        static string F(TimeSpan t) => t.TotalHours >= 1 ? $"{(int)t.TotalHours}:{t.Minutes:00}:{t.Seconds:00}" : $"{t.Minutes:00}:{t.Seconds:00},{t.Milliseconds / 100}";
+        static string F(TimeSpan t) => t.TotalHours >= 1 ? $@"{(int)t.TotalHours}:{t.Minutes:00}:{t.Seconds:00}" : $@"{t.Minutes:00}:{t.Seconds:00}";
         int shownLaps = -1;
         void Refresh()
         {
-            time.Text = F(SwElapsed);
-            bool running = _swStarted != null;
+            bool mine = _timer.Kind == TimerKind.Stopwatch;
+            var elapsed = mine ? _timer.Elapsed : TimeSpan.Zero;
+            time.Text = mine ? F(elapsed) : "00:00";
+            bool running = mine && _timer.Running;
             startLabel.Text = running ? L.T("Стоп") : L.T("Старт");
             startLabel.Foreground = running ? Solid(0xFF, 0x6B, 0x60) : Solid(0x30, 0xD1, 0x58);
             start.Background = running ? red : green;
-            lapLabel.Text = running || SwElapsed == TimeSpan.Zero ? L.T("Круг") : L.T("Сброс");
+            lapLabel.Text = running || elapsed == TimeSpan.Zero ? L.T("Круг") : L.T("Сброс");
             if (big && shownLaps != _swLaps.Count)
             {
                 shownLaps = _swLaps.Count;
@@ -205,17 +215,33 @@ public partial class MainWindow
                 {
                     var lapTime = _swLaps[i] - (i + 1 < _swLaps.Count ? _swLaps[i + 1] : TimeSpan.Zero);
                     var r = new DockPanel { Margin = new Thickness(0, 0, 0, 6) };
-                    var v = W(F(lapTime), 14, FontWeights.SemiBold); DockPanel.SetDock(v, Dock.Right);
-                    r.Children.Add(v); r.Children.Add(W(L.F("Круг {0}", _swLaps.Count - i), 14, null, Dim));
+                    var v = W(F(lapTime), 12, FontWeights.SemiBold); DockPanel.SetDock(v, Dock.Right);
+                    r.Children.Add(v); r.Children.Add(W(L.F("Круг {0}", _swLaps.Count - i), 12, null, Dim));
                     laps.Children.Add(r);
                 }
             }
         }
-        // ten times a second while it runs
+        // The shared TimerService keeps counting while the island is collapsed; this view only refreshes its text.
         var fast = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
-        fast.Tick += (_, _) => Measure("widget stopwatch", () => { if (PresentationSource.FromVisual(body) == null) { fast.Stop(); return; } Refresh(); if (_swStarted == null) fast.Stop(); });
-        after = () => { Refresh(); if (_swStarted != null) fast.Start(); };
-        return () => { Refresh(); if (_swStarted != null && !fast.IsEnabled) fast.Start(); };
+        fast.Tick += (_, _) => Measure("widget stopwatch", () =>
+        {
+            if (PresentationSource.FromVisual(body) == null || _timer.Kind != TimerKind.Stopwatch || !_timer.Running)
+            {
+                fast.Stop();
+                return;
+            }
+            Refresh();
+        });
+        after = () =>
+        {
+            Refresh();
+            if (_timer.Kind == TimerKind.Stopwatch && _timer.Running) fast.Start();
+        };
+        return () =>
+        {
+            Refresh();
+            if (_timer.Kind == TimerKind.Stopwatch && _timer.Running && !fast.IsEnabled) fast.Start();
+        };
     }
 
     // ------------------------------------------------------------------ water
