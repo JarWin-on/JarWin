@@ -13,7 +13,6 @@ public partial class MainWindow
     /// <summary>One continuous Organizer page; it grows with its content like the original Atoll pages.</summary>
     private Action OrganizerWidget(Grid body)
     {
-        bool pageMode = ReferenceEquals(body, OrganizerPage);
         var scroll = new ScrollViewer
         {
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
@@ -24,10 +23,6 @@ public partial class MainWindow
         };
         var layout = new StackPanel { Margin = new Thickness(2, 2, 2, 8) };
 
-        // Remove old standalone Organizer cards; timer and stopwatch now stay in this page and the island pill.
-        if (pageMode)
-            foreach (var id in _settings.DesktopWidgets.Where(IsOrganizerDesktopItem).ToList())
-                RemoveWidget(id, undo: false);
         scroll.Content = layout;
         body.Children.Add(scroll);
 
