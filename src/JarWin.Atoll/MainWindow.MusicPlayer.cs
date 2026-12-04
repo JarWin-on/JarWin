@@ -386,8 +386,9 @@ public partial class MainWindow
 
     private void MusicRow(string icon, string title, string info, Action play, Button? extra = null, string? filePath = null)
     {
-        var line = new Grid { Width = 630 };   // the pill centres its content
-        line.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(26) });
+        bool canReorder = filePath != null && string.IsNullOrWhiteSpace(MusicQuery.Text);
+        var line = new Grid { Width = 630 };
+        line.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(canReorder ? 30 : 26) });
         line.ColumnDefinitions.Add(new ColumnDefinition());
         line.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         var sign = new TextBlock { Text = icon, FontFamily = (FontFamily)FindResource("IconFont"), FontSize = 13, VerticalAlignment = VerticalAlignment.Center };
@@ -402,16 +403,40 @@ public partial class MainWindow
         line.Children.Add(right);
         var b = new Button { Style = (Style)FindResource("GhostPill"), Padding = new Thickness(8, 6, 8, 6), Content = line };
         b.Click += (_, _) => play();
-        bool canReorder = filePath != null && string.IsNullOrWhiteSpace(MusicQuery.Text);
         var row = new DockPanel { Margin = new Thickness(0, 0, 0, 2), Tag = filePath, AllowDrop = canReorder };
         if (canReorder)
         {
-            // Start the drag from the actual playlist button. A parent-only mouse handler
-            // can lose the gesture because the Button captures the mouse for its Click.
-            b.Tag = filePath;
-            b.Cursor = Cursors.SizeAll;
-            b.PreviewMouseLeftButtonDown += (_, e) => _musicDragStart = e.GetPosition(b);
-            b.PreviewMouseMove += MusicFileRow_MouseMove;
+            // Reordering is deliberately limited to this dedicated grip; clicking or dragging
+            // anywhere on the song surface keeps its normal play/select behavior.
+            var gripGlyph = new TextBlock
+            {
+                Text = "⠿",
+                FontFamily = new FontFamily("Segoe UI Symbol"),
+                FontSize = 19,
+                TextAlignment = TextAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                Foreground = (Brush)FindResource("Fg3"),
+                Cursor = Cursors.SizeAll,
+                ToolTip = L.T("Перетащить песню")
+            };
+            var grip = new Border
+            {
+                Width = 26,
+                Height = 30,
+                Margin = new Thickness(0, 0, 4, 0),
+                CornerRadius = new CornerRadius(7),
+                Background = Brushes.Transparent,
+                Child = gripGlyph,
+                Tag = filePath,
+                Cursor = Cursors.SizeAll
+            };
+            grip.MouseEnter += (_, _) => gripGlyph.SetResourceReference(TextBlock.ForegroundProperty, "Fg2");
+            grip.MouseLeave += (_, _) => gripGlyph.SetResourceReference(TextBlock.ForegroundProperty, "Fg3");
+            grip.PreviewMouseLeftButtonDown += (_, e) => _musicDragStart = e.GetPosition(grip);
+            grip.PreviewMouseMove += MusicFileRow_MouseMove;
+            DockPanel.SetDock(grip, Dock.Left);
+            row.Children.Add(grip);
             row.PreviewDragOver += MusicFileRow_DragOver;
             row.PreviewDrop += MusicFileRow_Drop;
         }
