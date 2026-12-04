@@ -2478,7 +2478,6 @@ public partial class MainWindow : Window
                         Native.GetWindowDisplayAffinity(_hwnd, out uint aff);
                         Log.Write($"features: hide from capture={hide}: affinity=0x{aff:X}, frost covers={_frostCovers}");
                     }
-                    Log.Write($"features: vpn app = {ControlCenter.VpnApp()?.Name ?? "none"}");
                     Application.Current.Shutdown();
                     return;
                 }
