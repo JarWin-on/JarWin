@@ -175,6 +175,10 @@ public partial class MainWindow
             };
             var sectionBrush = new SolidColorBrush(sectionColor);
             var sectionHeader = new DockPanel { Margin = new Thickness(0, 0, 0, 10) };
+            var sectionGlyph = Glyph(section.Glyph, 13, sectionBrush);
+            sectionGlyph.HorizontalAlignment = HorizontalAlignment.Center;
+            sectionGlyph.VerticalAlignment = VerticalAlignment.Center;
+            sectionGlyph.TextAlignment = TextAlignment.Center;
             var iconBadge = new Border
             {
                 Width = 27,
@@ -182,12 +186,7 @@ public partial class MainWindow
                 CornerRadius = new CornerRadius(9),
                 Background = new SolidColorBrush(Color.FromArgb(0x24, sectionColor.R, sectionColor.G, sectionColor.B)),
                 Margin = new Thickness(0, 0, 8, 0),
-                Child = Glyph(section.Glyph, 13, sectionBrush)
-                {
-                    HorizontalAlignment = HorizontalAlignment.Center,
-                    VerticalAlignment = VerticalAlignment.Center,
-                    TextAlignment = TextAlignment.Center
-                }
+                Child = sectionGlyph
             };
             DockPanel.SetDock(iconBadge, Dock.Left);
             sectionHeader.Children.Add(iconBadge);
