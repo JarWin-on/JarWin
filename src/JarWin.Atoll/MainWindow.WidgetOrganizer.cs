@@ -235,6 +235,11 @@ public partial class MainWindow
         seconds.Text = "0";
         minutesBox.Width = secondsBox.Width = 42;
         minutesBox.Height = secondsBox.Height = 25;
+        minutesBox.Padding = secondsBox.Padding = new Thickness(2, 0, 2, 0);
+        minutesBox.CornerRadius = secondsBox.CornerRadius = new CornerRadius(7);
+        minutes.TextAlignment = seconds.TextAlignment = TextAlignment.Center;
+        minutes.MaxLength = 3;
+        seconds.MaxLength = 2;
         minutesBox.Margin = new Thickness(0, 0, 5, 0);
 
         var green = Solid(0x30, 0xD1, 0x58, 0x50);
