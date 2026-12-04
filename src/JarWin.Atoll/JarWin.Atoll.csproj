@@ -11,6 +11,7 @@
     <RootNamespace>DynamicIsland</RootNamespace>
     <AssemblyName>JarWin</AssemblyName>
     <ApplicationIcon>Assets\icon.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
     <StartupObject>DynamicIsland.Program</StartupObject>
     <NoWarn Condition="'$(Configuration)' == 'Release'">$(NoWarn);CS0649</NoWarn>
 
