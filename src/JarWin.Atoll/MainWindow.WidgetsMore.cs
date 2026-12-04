@@ -190,9 +190,16 @@ public partial class MainWindow
         buttons.Children.Add(lap); buttons.Children.Add(start);
         var laps = new StackPanel { Margin = new Thickness(0, 8, 0, 0) };
         var top = new StackPanel();
-        top.Children.Add(Caption("\uE916", L.T("Секундомер"), accent));
+        if (!big) top.Children.Add(Caption("\uE916", L.T("Секундомер"), accent));
         top.Children.Add(fit);
-        if (big) { top.Children.Add(buttons); buttons.Margin = new Thickness(0, 8, 0, 0); top.Children.Add(laps); body.Children.Add(top); }
+        if (big)
+        {
+            fit.Margin = new Thickness(0, 1, 0, 2);
+            top.Children.Add(buttons);
+            buttons.HorizontalAlignment = HorizontalAlignment.Center;
+            buttons.Margin = new Thickness(0, 3, 0, 0);
+            top.Children.Add(laps);
+        }
         else { body.Children.Add(top); body.Children.Add(buttons); }
 
         static string F(TimeSpan t) => t.TotalHours >= 1 ? $@"{(int)t.TotalHours}:{t.Minutes:00}:{t.Seconds:00}" : $@"{t.Minutes:00}:{t.Seconds:00}";
