@@ -39,12 +39,11 @@ public partial class MainWindow
         _ => (SmallSide * 2 + Gap, SmallSide * 2 + Gap),
     };
 
-    private static readonly string GMain = L.T("Главное"), GDo = L.T("Организация"), GTools = L.T("Инструменты"), GPc = L.T("Компьютер"), GCalm = L.T("Для души");
+    private static readonly string GMain = L.T("Главное"), GTools = L.T("Инструменты"), GPc = L.T("Компьютер"), GCalm = L.T("Для души");
 
     private static readonly WidgetKind[] WidgetKinds =
     [
         new("music", L.T("Музыка"), L.T("Что играет, обложка и кнопки"), WidgetSize.Medium, GMain, ""),
-        new("organizer", L.T("Организатор"), L.T("Таймер и секундомер в одном окне"), WidgetSize.Large, GDo, ""),
 
         new("system", L.T("Система"), L.T("Процессор, видеокарта и память кольцами"), WidgetSize.Medium, GPc, ""),
         new("top", L.T("Процессы"), L.T("Кто занимает больше всего памяти"), WidgetSize.Medium, GPc, ""),
@@ -215,7 +214,7 @@ public partial class MainWindow
     {
         string[] merged = ["todo", "reminders", "notes", "timer", "stopwatch"];
         string[] removed = ["focus", "calc", "launcher", "clipboard", "actions", "countdown",
-            "clock", "calendar", "month", "worldclock", "photos", "volume", "disk", "water", "breathe", "moon"];
+            "clock", "calendar", "month", "worldclock", "photos", "volume", "disk", "water", "breathe", "moon", "organizer"];
         var legacyTaskIds = _settings.DesktopWidgets
             .Concat(_settings.WidgetPlaces.Keys)
             .Concat(_settings.WidgetThemeOf.Keys)
@@ -227,14 +226,11 @@ public partial class MainWindow
             .Distinct(StringComparer.Ordinal)
             .ToArray();
         string[] retired = merged.Concat(removed).Concat(legacyTaskIds).Distinct(StringComparer.Ordinal).ToArray();
-        bool hadOrganizerContent = _settings.DesktopWidgets.Any(id => merged.Contains(id, StringComparer.OrdinalIgnoreCase));
         bool changed = false;
         foreach (var id in retired)
             if (_settings.DesktopWidgets.Remove(id)) changed = true;
         foreach (var id in _settings.DesktopWidgets.Where(IsOrganizerDesktopItem).ToList())
             if (OrganizerDesktopWidgetKind(id) == null) { _settings.DesktopWidgets.Remove(id); changed = true; }
-        if (hadOrganizerContent && !_settings.DesktopWidgets.Contains("organizer"))
-        { _settings.DesktopWidgets.Add("organizer"); changed = true; }
         foreach (var id in retired)
         {
             if (_settings.WidgetPlaces.Remove(id)) changed = true;
@@ -521,7 +517,6 @@ public partial class MainWindow
             "clock" => DateTime.Now.ToString("HH:mm", Loc.Culture),
             "calendar" => DateTime.Now.Day.ToString(Loc.Culture),
             "music" => L.T("Сейчас играет"),
-            "organizer" => L.T("Заметки · Таймер · Секундомер"),
             "system" => "CPU  ·  GPU  ·  RAM",
             "worldclock" => "12:45   17:45   21:45",
             "photos" => L.T("Ваши фотографии"),
@@ -1140,7 +1135,6 @@ public partial class MainWindow
             "clock" => ClockWidget(body),
             "calendar" => CalendarWidget(body),
             "worldclock" => WorldClockWidget(body),
-            "organizer" => OrganizerWidget(body),
             "system" => SystemWidget(body),
             "net" => NetWidget(body),
             "water" => WaterWidget(body, wash),
