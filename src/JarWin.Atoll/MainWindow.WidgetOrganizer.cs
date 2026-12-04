@@ -104,6 +104,15 @@ public partial class MainWindow
         toolsHeading.Children.Add(toolsTitle);
         toolsStack.Children.Add(toolsHeading);
 
+        TextBlock CenteredGlyph(string glyph, double size, Brush brush)
+        {
+            var icon = Glyph(glyph, size, brush);
+            icon.HorizontalAlignment = HorizontalAlignment.Center;
+            icon.VerticalAlignment = VerticalAlignment.Center;
+            icon.TextAlignment = TextAlignment.Center;
+            return icon;
+        }
+
         var toolsGrid = new UniformGrid { Columns = 3, Rows = 1 };
         foreach (var (id, label, glyph, tint) in new[]
         {
@@ -119,7 +128,7 @@ public partial class MainWindow
                 Height = 30,
                 CornerRadius = new CornerRadius(11),
                 Background = new SolidColorBrush(Color.FromArgb(0x25, tint.R, tint.G, tint.B)),
-                Child = Glyph(glyph, 16, accent),
+                Child = CenteredGlyph(glyph, 16, accent),
                 HorizontalAlignment = HorizontalAlignment.Center,
                 Margin = new Thickness(0, 0, 0, 7)
             };
@@ -282,11 +291,17 @@ public partial class MainWindow
         seconds.Text = "0";
 
         Button start = null!;
-        start = Pill(L.T("Старт"), Toggle, accent, 54, 24);
-        var reset = Pill(L.T("Сбросить"), ResetTimer, null, 62, 24);
+        start = Pill(L.T("Старт"), Toggle, accent, 46, 21);
+        start.MinWidth = 0;
+        start.MinHeight = 0;
+        start.Padding = new Thickness(2, 0, 2, 0);
+        var reset = Pill(L.T("Сбросить"), ResetTimer, null, 52, 21);
+        reset.MinWidth = 0;
+        reset.MinHeight = 0;
+        reset.Padding = new Thickness(2, 0, 2, 0);
         var quick = new WrapPanel { Margin = new Thickness(0, 8, 0, 0) };
         foreach (var m in new[] { 5, 10, 25 })
-            quick.Children.Add(Pill($"{m} мин", () => SetDuration(TimeSpan.FromMinutes(m)), null, double.NaN, 21));
+            quick.Children.Add(Pill($"{m} мин", () => SetDuration(TimeSpan.FromMinutes(m)), null, double.NaN, 19));
 
         var controls = new StackPanel();
         controls.Children.Add(face);

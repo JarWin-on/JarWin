@@ -373,13 +373,15 @@ public partial class MainWindow
 
     private void MusicFileRow_MouseMove(object sender, MouseEventArgs e)
     {
-        if (!string.IsNullOrWhiteSpace(MusicQuery.Text) || e.LeftButton != MouseButtonState.Pressed || sender is not FrameworkElement row || row.Tag is not string path) return;
-        var delta = e.GetPosition(row) - _musicDragStart;
+        if (!string.IsNullOrWhiteSpace(MusicQuery.Text) || e.LeftButton != MouseButtonState.Pressed
+            || sender is not FrameworkElement dragSurface || dragSurface.Tag is not string path) return;
+        var delta = e.GetPosition(dragSurface) - _musicDragStart;
         if (Math.Abs(delta.X) < SystemParameters.MinimumHorizontalDragDistance
             && Math.Abs(delta.Y) < SystemParameters.MinimumVerticalDragDistance) return;
         var data = new DataObject();
         data.SetData(MusicFileDragFormat, path);
-        DragDrop.DoDragDrop(row, data, DragDropEffects.Move);
+        e.Handled = true;
+        DragDrop.DoDragDrop(dragSurface, data, DragDropEffects.Move);
     }
 
     private void MusicRow(string icon, string title, string info, Action play, Button? extra = null, string? filePath = null)
@@ -404,9 +406,12 @@ public partial class MainWindow
         var row = new DockPanel { Margin = new Thickness(0, 0, 0, 2), Tag = filePath, AllowDrop = canReorder };
         if (canReorder)
         {
-            row.Cursor = Cursors.SizeAll;
-            row.PreviewMouseLeftButtonDown += (_, e) => _musicDragStart = e.GetPosition(row);
-            row.PreviewMouseMove += MusicFileRow_MouseMove;
+            // Start the drag from the actual playlist button. A parent-only mouse handler
+            // can lose the gesture because the Button captures the mouse for its Click.
+            b.Tag = filePath;
+            b.Cursor = Cursors.SizeAll;
+            b.PreviewMouseLeftButtonDown += (_, e) => _musicDragStart = e.GetPosition(b);
+            b.PreviewMouseMove += MusicFileRow_MouseMove;
             row.PreviewDragOver += MusicFileRow_DragOver;
             row.PreviewDrop += MusicFileRow_Drop;
         }
