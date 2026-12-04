@@ -237,25 +237,20 @@ public partial class MainWindow
         minutesBox.Height = secondsBox.Height = 25;
         minutesBox.Margin = new Thickness(0, 0, 5, 0);
 
-        Button start = null!;
-        start = Pill(L.T("Старт"), Toggle, Acc(0xFF, 0x9F, 0x0A), 82, 26);
-        start.MinWidth = start.MinHeight = 0;
-        start.Padding = new Thickness(7, 0, 7, 0);
-        start.Margin = new Thickness(0, 0, 6, 0);
-        start.VerticalAlignment = VerticalAlignment.Center;
-        var reset = Pill(L.T("Сброс"), ResetTimer, null, 58, 26);
-        reset.MinWidth = reset.MinHeight = 0;
-        reset.Padding = new Thickness(7, 0, 7, 0);
-        reset.Margin = new Thickness(0);
-        reset.VerticalAlignment = VerticalAlignment.Center;
+        var green = Solid(0x30, 0xD1, 0x58, 0x50);
+        var red = Solid(0xFF, 0x45, 0x3A, 0x50);
+        var startLabel = W(L.T("Старт"), 10, FontWeights.SemiBold);
+        var resetLabel = W(L.T("Сброс"), 10, FontWeights.SemiBold);
+        var start = WKey(startLabel, green, null, Toggle, 82, 26);
+        var reset = WKey(resetLabel, null, null, ResetTimer, 58, 26);
 
         var fields = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
         fields.Children.Add(minutesBox);
         fields.Children.Add(secondsBox);
         var actions = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Right };
-        actions.Children.Add(start);
-        reset.Margin = new Thickness(5, 0, 0, 0);
+        reset.Margin = new Thickness(0, 0, 5, 0);
         actions.Children.Add(reset);
+        actions.Children.Add(start);
 
         var row = new Grid { VerticalAlignment = VerticalAlignment.Center };
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -330,7 +325,10 @@ public partial class MainWindow
             display.Text = mine ? _timer.Display : "05:00";
             status.Text = mine && _timer.Running ? L.T("Идёт отсчёт")
                 : mine && _timer.Active ? L.T("Пауза") : L.T("Готов");
-            start.Content = mine && _timer.Running ? L.T("Пауза") : mine && _timer.Active ? L.T("Продолжить") : L.T("Старт");
+            bool running = mine && _timer.Running;
+            startLabel.Text = running ? L.T("Пауза") : mine && _timer.Active ? L.T("Продолжить") : L.T("Старт");
+            startLabel.Foreground = running ? Solid(0xFF, 0x6B, 0x60) : Solid(0x30, 0xD1, 0x58);
+            start.Background = running ? red : green;
             minutes.IsEnabled = !Settings.ReadOnly && !_timer.Running;
             seconds.IsEnabled = !Settings.ReadOnly && !_timer.Running;
         }
