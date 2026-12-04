@@ -158,8 +158,8 @@ public partial class MainWindow
         var time = W("00:00", big ? 32 : 30, FontWeights.Light, null, big: true); time.TextTrimming = TextTrimming.None;
         var fit = new Viewbox { Child = time, StretchDirection = StretchDirection.DownOnly, HorizontalAlignment = HorizontalAlignment.Left };
         var green = Solid(0x30, 0xD1, 0x58, 0x50); var red = Solid(0xFF, 0x45, 0x3A, 0x50);
-        double bs = big ? 34 : 44;
-        double buttonHeight = big ? 30 : 44;
+        double bs = big ? 48 : 44;
+        double buttonHeight = big ? 32 : 44;
         var startLabel = W("", big ? 10.5 : 12, FontWeights.SemiBold);
         var lapLabel = W("", big ? 10.5 : 12, FontWeights.SemiBold);
         Action after = () => { };
