@@ -238,12 +238,16 @@ public partial class MainWindow
         minutesBox.Margin = new Thickness(0, 0, 5, 0);
 
         Button start = null!;
-        start = Pill(L.T("Старт"), Toggle, Acc(0xFF, 0x9F, 0x0A), 58, 26);
+        start = Pill(L.T("Старт"), Toggle, Acc(0xFF, 0x9F, 0x0A), 82, 26);
         start.MinWidth = start.MinHeight = 0;
         start.Padding = new Thickness(7, 0, 7, 0);
-        var reset = Pill(L.T("Сброс"), ResetTimer, null, 54, 26);
+        start.Margin = new Thickness(0, 0, 6, 0);
+        start.VerticalAlignment = VerticalAlignment.Center;
+        var reset = Pill(L.T("Сброс"), ResetTimer, null, 58, 26);
         reset.MinWidth = reset.MinHeight = 0;
         reset.Padding = new Thickness(7, 0, 7, 0);
+        reset.Margin = new Thickness(0);
+        reset.VerticalAlignment = VerticalAlignment.Center;
 
         var fields = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
         fields.Children.Add(minutesBox);
