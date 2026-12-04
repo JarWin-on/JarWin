@@ -239,7 +239,7 @@ public partial class MainWindow
 
         Button start = null!;
         start = Pill(L.T("Старт"), Toggle, accent, 68, 28);
-        var reset = Pill(L.T("Сбросить"), () => _timer.Reset(), null, 76, 28);
+        var reset = Pill(L.T("Сбросить"), ResetTimer, null, 76, 28);
         var quick = new WrapPanel { Margin = new Thickness(0, 8, 0, 0) };
         foreach (var m in new[] { 5, 10, 25 })
             quick.Children.Add(Pill($"{m} мин", () => SetDuration(TimeSpan.FromMinutes(m)), null, double.NaN, 24));
@@ -271,9 +271,31 @@ public partial class MainWindow
             Refresh();
         }
 
+        void ResetTimer()
+        {
+            if (Settings.ReadOnly) return;
+            if (_timer.Kind != TimerKind.Timer)
+            {
+                _timer.SetKind(TimerKind.Timer);
+                _timer.SetDuration(TimeSpan.FromMinutes(5));
+                minutes.Text = "5";
+                seconds.Text = "0";
+            }
+            else _timer.Reset();
+            Refresh();
+        }
+
         void Toggle()
         {
             if (Settings.ReadOnly) return;
+            if (_timer.Kind != TimerKind.Timer)
+            {
+                _timer.SetKind(TimerKind.Timer);
+                _timer.SetDuration(TimeSpan.FromMinutes(5));
+                minutes.Text = "5";
+                seconds.Text = "0";
+            }
+
             if (_timer.Running) _timer.Pause();
             else if (_timer.Active) _timer.Start();
             else
@@ -292,11 +314,12 @@ public partial class MainWindow
 
         void Refresh()
         {
-            display.Text = _timer.Display;
-            ring.Data = _timer.Progress > 0 ? RingGeometry(92, 5, _timer.Progress) : null;
-            status.Text = _timer.Running ? L.T("Идёт отсчёт")
-                : _timer.Active ? L.T("На паузе") : L.T("Готов к запуску");
-            start.Content = _timer.Running ? L.T("Пауза") : _timer.Active ? L.T("Продолжить") : L.T("Старт");
+            bool mine = _timer.Kind == TimerKind.Timer;
+            display.Text = mine ? _timer.Display : "05:00";
+            ring.Data = mine && _timer.Progress > 0 ? RingGeometry(92, 5, _timer.Progress) : null;
+            status.Text = mine && _timer.Running ? L.T("Идёт отсчёт")
+                : mine && _timer.Active ? L.T("На паузе") : L.T("Готов к запуску");
+            start.Content = mine && _timer.Running ? L.T("Пауза") : mine && _timer.Active ? L.T("Продолжить") : L.T("Старт");
             minutes.IsEnabled = !Settings.ReadOnly && !_timer.Running;
             seconds.IsEnabled = !Settings.ReadOnly && !_timer.Running;
         }
