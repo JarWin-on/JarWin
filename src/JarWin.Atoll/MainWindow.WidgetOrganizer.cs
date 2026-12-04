@@ -154,8 +154,8 @@ public partial class MainWindow
 
         var sections = new (string Id, string Title, string Glyph, Func<Grid, Action> Build, double Height)[]
         {
-            ("timer", L.T("Таймер"), "\uE916", OrganizerTimerWidget, 180),
-            ("stopwatch", L.T("Секундомер"), "\uE121", page => StopwatchWidget(page, big: true), 110),
+            ("timer", L.T("Таймер"), "\uE823", OrganizerTimerWidget, 160),
+            ("stopwatch", L.T("Секундомер"), "\uE916", page => StopwatchWidget(page, big: true), 96),
         };
         var updates = new List<Action>();
         var cards = new Grid { Margin = new Thickness(0, 0, 0, 4) };
@@ -183,6 +183,11 @@ public partial class MainWindow
                 Background = new SolidColorBrush(Color.FromArgb(0x24, sectionColor.R, sectionColor.G, sectionColor.B)),
                 Margin = new Thickness(0, 0, 8, 0),
                 Child = Glyph(section.Glyph, 13, sectionBrush)
+                {
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                    VerticalAlignment = VerticalAlignment.Center,
+                    TextAlignment = TextAlignment.Center
+                }
             };
             DockPanel.SetDock(iconBadge, Dock.Left);
             sectionHeader.Children.Add(iconBadge);
@@ -243,20 +248,20 @@ public partial class MainWindow
     private Action OrganizerTimerWidget(Grid body)
     {
         var accent = Acc(0xFF, 0x9F, 0x0A);
-        var display = W("05:00", 18, FontWeights.Light, null, big: true);
+        var display = W("05:00", 15, FontWeights.Light, null, big: true);
         display.TextAlignment = TextAlignment.Center;
-        var face = new Grid { Width = 92, Height = 92, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 2, 0, 7) };
+        var face = new Grid { Width = 72, Height = 72, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 1, 0, 4) };
         var track = new System.Windows.Shapes.Ellipse
         {
-            StrokeThickness = 5,
-            Margin = new Thickness(4)
+            StrokeThickness = 4,
+            Margin = new Thickness(3)
         };
         track.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, "WTrack");
         face.Children.Add(track);
         var ring = new System.Windows.Shapes.Path
         {
-            StrokeThickness = 5,
-            Data = _timer.Progress > 0 ? RingGeometry(92, 5, _timer.Progress) : null,
+            StrokeThickness = 4,
+            Data = _timer.Progress > 0 ? RingGeometry(72, 4, _timer.Progress) : null,
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center
         };
@@ -265,24 +270,24 @@ public partial class MainWindow
         display.SetResourceReference(TextBlock.ForegroundProperty, "WFg");
         face.Children.Add(display);
 
-        var status = W(L.T("Готов к запуску"), 10, FontWeights.Medium, Dim);
+        var status = W(L.T("Готов к запуску"), 9, FontWeights.Medium, Dim);
         status.SetResourceReference(TextBlock.ForegroundProperty, "WDim");
         status.TextAlignment = TextAlignment.Center;
         var (minutesBox, minutes) = Field(L.T("Минуты"));
         var (secondsBox, seconds) = Field(L.T("Секунды"));
-        minutesBox.Width = 76;
-        secondsBox.Width = 76;
-        minutesBox.Margin = new Thickness(0, 0, 6, 6);
-        secondsBox.Margin = new Thickness(0, 0, 6, 6);
+        minutesBox.Width = 58;
+        secondsBox.Width = 58;
+        minutesBox.Margin = new Thickness(0, 0, 4, 4);
+        secondsBox.Margin = new Thickness(0, 0, 4, 4);
         minutes.Text = "5";
         seconds.Text = "0";
 
         Button start = null!;
-        start = Pill(L.T("Старт"), Toggle, accent, 68, 28);
-        var reset = Pill(L.T("Сбросить"), ResetTimer, null, 76, 28);
+        start = Pill(L.T("Старт"), Toggle, accent, 54, 24);
+        var reset = Pill(L.T("Сбросить"), ResetTimer, null, 62, 24);
         var quick = new WrapPanel { Margin = new Thickness(0, 8, 0, 0) };
         foreach (var m in new[] { 5, 10, 25 })
-            quick.Children.Add(Pill($"{m} мин", () => SetDuration(TimeSpan.FromMinutes(m)), null, double.NaN, 24));
+            quick.Children.Add(Pill($"{m} мин", () => SetDuration(TimeSpan.FromMinutes(m)), null, double.NaN, 21));
 
         var controls = new StackPanel();
         controls.Children.Add(face);

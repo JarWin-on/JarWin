@@ -26,6 +26,7 @@ public partial class MainWindow
     private string _musicCurrentFolder = "";
     private List<string> _musicCurrentFiles = [];
     private Point _musicDragStart;
+    private const string MusicFileDragFormat = "JarWin.Atoll.MusicFilePath";
     private int _musicSearch;
     private DateTime _musicPlayedAt = DateTime.Now;
     private readonly System.Windows.Threading.DispatcherTimer _musicIdleTimer = new() { Interval = TimeSpan.FromSeconds(30) };
@@ -308,7 +309,7 @@ public partial class MainWindow
         void Add(string label, Action sort)
         {
             var item = new MenuItem { Header = label };
-            item.Click += (_, _) => { sort(); RenderMusicFiles(); };
+            item.Click += (_, _) => { sort(); SaveMusicPlaylistOrder(); RenderMusicFiles(); };
             menu.Items.Add(item);
         }
 
@@ -322,30 +323,10 @@ public partial class MainWindow
             _musicCurrentFiles = _musicCurrentFiles.OrderByDescending(LastWriteTime).ToList());
         Add(L.T("Сначала старые"), () =>
             _musicCurrentFiles = _musicCurrentFiles.OrderBy(LastWriteTime).ToList());
-        Add(L.T("Ручной порядок"), RestoreManualOrder);
-
         DateTime LastWriteTime(string path)
         {
             try { return File.GetLastWriteTimeUtc(path); }
             catch { return DateTime.MinValue; }
-        }
-
-        void RestoreManualOrder()
-        {
-            _settings.MusicPlaylistOrder ??= [];
-            if (_settings.MusicPlaylistOrder.TryGetValue(_musicCurrentFolder, out var saved) && saved.Count > 0)
-            {
-                var rank = saved.Select((path, index) => (path, index))
-                    .ToDictionary(x => x.path, x => x.index, StringComparer.OrdinalIgnoreCase);
-                _musicCurrentFiles = _musicCurrentFiles
-                    .OrderBy(path => rank.TryGetValue(path, out var index) ? index : int.MaxValue)
-                    .ThenBy(path => path, StringComparer.CurrentCultureIgnoreCase).ToList();
-            }
-            else
-            {
-                _musicCurrentFiles = _musicCurrentFiles
-                    .OrderBy(path => Path.GetFileNameWithoutExtension(path), StringComparer.CurrentCultureIgnoreCase).ToList();
-            }
         }
 
         MusicSortButton.ContextMenu = menu;
@@ -364,7 +345,7 @@ public partial class MainWindow
 
     private void MusicFileRow_DragOver(object sender, DragEventArgs e)
     {
-        e.Effects = string.IsNullOrWhiteSpace(MusicQuery.Text) && e.Data.GetDataPresent(typeof(string)) ? DragDropEffects.Move : DragDropEffects.None;
+        e.Effects = string.IsNullOrWhiteSpace(MusicQuery.Text) && e.Data.GetDataPresent(MusicFileDragFormat) ? DragDropEffects.Move : DragDropEffects.None;
         e.Handled = true;
     }
 
@@ -372,7 +353,7 @@ public partial class MainWindow
     {
         if (!string.IsNullOrWhiteSpace(MusicQuery.Text)
             || sender is not FrameworkElement row || row.Tag is not string target
-            || e.Data.GetData(typeof(string)) is not string source) return;
+            || e.Data.GetData(MusicFileDragFormat) is not string source) return;
         int from = _musicCurrentFiles.FindIndex(path => string.Equals(path, source, StringComparison.OrdinalIgnoreCase));
         int to = _musicCurrentFiles.FindIndex(path => string.Equals(path, target, StringComparison.OrdinalIgnoreCase));
         if (from < 0 || to < 0) return;
@@ -393,8 +374,12 @@ public partial class MainWindow
     private void MusicFileRow_MouseMove(object sender, MouseEventArgs e)
     {
         if (!string.IsNullOrWhiteSpace(MusicQuery.Text) || e.LeftButton != MouseButtonState.Pressed || sender is not FrameworkElement row || row.Tag is not string path) return;
-        if ((e.GetPosition(row) - _musicDragStart).Length < 7) return;
-        DragDrop.DoDragDrop(row, path, DragDropEffects.Move);
+        var delta = e.GetPosition(row) - _musicDragStart;
+        if (Math.Abs(delta.X) < SystemParameters.MinimumHorizontalDragDistance
+            && Math.Abs(delta.Y) < SystemParameters.MinimumVerticalDragDistance) return;
+        var data = new DataObject();
+        data.SetData(MusicFileDragFormat, path);
+        DragDrop.DoDragDrop(row, data, DragDropEffects.Move);
     }
 
     private void MusicRow(string icon, string title, string info, Action play, Button? extra = null, string? filePath = null)
@@ -421,9 +406,9 @@ public partial class MainWindow
         {
             row.Cursor = Cursors.SizeAll;
             row.PreviewMouseLeftButtonDown += (_, e) => _musicDragStart = e.GetPosition(row);
-            row.MouseMove += MusicFileRow_MouseMove;
-            row.DragOver += MusicFileRow_DragOver;
-            row.Drop += MusicFileRow_Drop;
+            row.PreviewMouseMove += MusicFileRow_MouseMove;
+            row.PreviewDragOver += MusicFileRow_DragOver;
+            row.PreviewDrop += MusicFileRow_Drop;
         }
         if (extra != null) { DockPanel.SetDock(extra, Dock.Right); row.Children.Add(extra); }
         row.Children.Add(b);

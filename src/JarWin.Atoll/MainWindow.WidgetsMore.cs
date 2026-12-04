@@ -156,12 +156,12 @@ public partial class MainWindow
     {
         var accent = Solid(0xFF, 0x9F, 0x0A);
         var time = W("00:00", big ? 32 : 30, FontWeights.Light, null, big: true); time.TextTrimming = TextTrimming.None;
-        var fit = new Viewbox { Child = time, StretchDirection = StretchDirection.DownOnly, HorizontalAlignment = HorizontalAlignment.Left };
+        var fit = new Viewbox { Child = time, StretchDirection = StretchDirection.DownOnly, HorizontalAlignment = big ? HorizontalAlignment.Center : HorizontalAlignment.Left, MaxWidth = big ? 190 : double.PositiveInfinity };
         var green = Solid(0x30, 0xD1, 0x58, 0x50); var red = Solid(0xFF, 0x45, 0x3A, 0x50);
-        double bs = big ? 48 : 44;
-        double buttonHeight = big ? 32 : 44;
-        var startLabel = W("", big ? 10.5 : 12, FontWeights.SemiBold);
-        var lapLabel = W("", big ? 10.5 : 12, FontWeights.SemiBold);
+        double bs = big ? 34 : 44;
+        double buttonHeight = big ? 24 : 44;
+        var startLabel = W("", big ? 9 : 12, FontWeights.SemiBold);
+        var lapLabel = W("", big ? 9 : 12, FontWeights.SemiBold);
         Action after = () => { };
         var start = WKey(startLabel, green, null, () =>
         {
