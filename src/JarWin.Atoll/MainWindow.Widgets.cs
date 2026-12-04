@@ -44,28 +44,16 @@ public partial class MainWindow
     private static readonly WidgetKind[] WidgetKinds =
     [
         new("music", L.T("Музыка"), L.T("Что играет, обложка и кнопки"), WidgetSize.Medium, GMain, ""),
-        new("clock", L.T("Часы"), L.T("Циферблат со стрелками"), WidgetSize.Small, GMain, ""),
-        new("calendar", L.T("Календарь"), L.T("Сегодня и ближайшее событие"), WidgetSize.Small, GMain, ""),
-        new("month", L.T("Месяц"), L.T("Весь месяц, дни с событиями отмечены"), WidgetSize.Medium, GMain, ""),
-        new("worldclock", L.T("Мировое время"), L.T("Время в трёх городах"), WidgetSize.Medium, GMain, ""),
-        new("photos", L.T("Фото"), L.T("Ваши снимки из папки «Изображения», по очереди"), WidgetSize.Medium, GMain, ""),
-
         new("organizer", L.T("Организатор"), L.T("Таймер и секундомер в одном окне"), WidgetSize.Large, GDo, ""),
-
-        new("volume", L.T("Громкость приложений"), L.T("Отдельная громкость каждого приложения с аудиосессией"), WidgetSize.Large, GTools, "", Expands: false),
 
         new("system", L.T("Система"), L.T("Процессор, видеокарта и память кольцами"), WidgetSize.Medium, GPc, ""),
         new("top", L.T("Процессы"), L.T("Кто занимает больше всего памяти"), WidgetSize.Medium, GPc, ""),
         new("cpu", L.T("Процессор"), L.T("Загрузка процессора"), WidgetSize.Small, GPc, ""),
         new("gpu", L.T("Видеокарта"), L.T("Загрузка видеокарты"), WidgetSize.Small, GPc, ""),
         new("ram", L.T("Память"), L.T("Сколько занято"), WidgetSize.Small, GPc, ""),
-        new("disk", L.T("Диск"), L.T("Сколько свободно на системном диске"), WidgetSize.Small, GPc, ""),
         new("net", L.T("Сеть"), L.T("Скорость загрузки и отдачи"), WidgetSize.Small, GPc, ""),
         new("battery", L.T("Батарея"), L.T("Заряд ноутбука"), WidgetSize.Small, GPc, ""),
 
-        new("water", L.T("Вода"), L.T("Стаканы за день: нажмите, когда выпили"), WidgetSize.Small, GCalm, ""),
-        new("breathe", L.T("Дыхание"), L.T("Минута спокойного дыхания"), WidgetSize.Small, GCalm, ""),
-        new("moon", L.T("Луна"), L.T("Фаза луны и до полнолуния"), WidgetSize.Small, GCalm, ""),
     ];
 
     private readonly Dictionary<string, DesktopWidgetWindow> _widgets = [];
@@ -226,7 +214,8 @@ public partial class MainWindow
     private void MigrateRemovedWidgets()
     {
         string[] merged = ["todo", "reminders", "notes", "timer", "stopwatch"];
-        string[] removed = ["focus", "calc", "launcher", "clipboard", "actions", "countdown"];
+        string[] removed = ["focus", "calc", "launcher", "clipboard", "actions", "countdown",
+            "clock", "calendar", "month", "worldclock", "photos", "volume", "disk", "water", "breathe", "moon"];
         var legacyTaskIds = _settings.DesktopWidgets
             .Concat(_settings.WidgetPlaces.Keys)
             .Concat(_settings.WidgetThemeOf.Keys)
