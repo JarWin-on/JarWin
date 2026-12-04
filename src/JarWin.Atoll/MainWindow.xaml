@@ -729,15 +729,14 @@
 
             <!-- ======== SYSTEM ======== -->
             <StackPanel x:Name="SystemPage" Width="600" Visibility="Collapsed">
-              <!-- control centre: radios, VPN, clean desktop, dock, power -->
+              <!-- control centre: clean desktop and power -->
               <Border Style="{StaticResource Tile}" Margin="0,0,0,10">
                 <StackPanel>
                   <DockPanel>
                     <TextBlock x:Name="BatteryLine" DockPanel.Dock="Right" Style="{StaticResource Muted}" Visibility="Collapsed"/>
                     <TextBlock Style="{StaticResource Caption}" Text="ПУНКТ УПРАВЛЕНИЯ"/>
                   </DockPanel>
-                  <UniformGrid x:Name="ControlTiles" Columns="6" Margin="0,12,0,0"/>
-                  <WrapPanel x:Name="PowerButtons" Margin="0,10,0,0"/>
+                  <WrapPanel x:Name="PowerButtons" Margin="0,12,0,0"/>
                 </StackPanel>
               </Border>
               <Border x:Name="MixerTile" Style="{StaticResource Tile}" Margin="0,0,0,10" Visibility="Collapsed">
@@ -772,51 +771,6 @@
                     <Grid Height="5"><Border Background="{DynamicResource TrackBg}" CornerRadius="2.5"/>
                       <Border Background="#BF5AF2" CornerRadius="2.5" RenderTransformOrigin="0,0.5">
                         <Border.RenderTransform><ScaleTransform x:Name="RamBar" ScaleX="0"/></Border.RenderTransform></Border></Grid>
-                  </StackPanel>
-                </Border>
-              </UniformGrid>
-
-              <UniformGrid Columns="2" Margin="0,10,0,0">
-                <!-- Discord voice -->
-                <Border Style="{StaticResource Tile}" Margin="0,0,5,0">
-                  <StackPanel>
-                    <DockPanel>
-                      <Border x:Name="DiscordBadge" Width="34" Height="34" CornerRadius="17" Background="#5865F2">
-                        <TextBlock Text="&#xE7F6;" FontFamily="{StaticResource IconFont}" Foreground="White" FontSize="14"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                      </Border>
-                      <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
-                        <TextBlock Text="Discord" FontSize="13.5" FontWeight="SemiBold"/>
-                        <TextBlock x:Name="DiscordStatus" Style="{StaticResource Muted}" Text="Не в голосовом канале"/>
-                      </StackPanel>
-                    </DockPanel>
-                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
-                      <Button x:Name="MicMuteButton" Style="{StaticResource Pill}" Content="Микрофон: вкл" Padding="12,5"
-                              Margin="0,0,6,0" Click="MicMute_Click"/>
-                      <Button x:Name="DiscordMuteButton" Style="{StaticResource Pill}" Content="Звук Discord: вкл" Padding="12,5"
-                              Click="DiscordMute_Click"/>
-                    </StackPanel>
-                  </StackPanel>
-                </Border>
-                <!-- focus -->
-                <Border Style="{StaticResource Tile}" Margin="5,0,0,0">
-                  <StackPanel>
-                    <DockPanel>
-                      <Border Width="34" Height="34" CornerRadius="17" Background="#5E5CE6">
-                        <TextBlock Text="&#xE708;" FontFamily="{StaticResource IconFont}" Foreground="White" FontSize="14"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                      </Border>
-                      <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
-                        <TextBlock Text="Не беспокоить" FontSize="13.5" FontWeight="SemiBold"/>
-                        <TextBlock x:Name="FocusStatus" Style="{StaticResource Muted}" Text="Выключено"/>
-                      </StackPanel>
-                    </DockPanel>
-                    <WrapPanel Margin="0,10,0,0">
-                      <Button Style="{StaticResource ToolChip}" Content="30 мин" Padding="11,5" Margin="0,0,6,6" Tag="30" Click="Focus_Click"/>
-                      <Button Style="{StaticResource ToolChip}" Content="1 ч" Padding="11,5" Margin="0,0,6,6" Tag="60" Click="Focus_Click"/>
-                      <Button Style="{StaticResource ToolChip}" Content="2 ч" Padding="11,5" Margin="0,0,6,6" Tag="120" Click="Focus_Click"/>
-                      <Button x:Name="FocusOffButton" Style="{StaticResource GhostPill}" Content="Выключить" Padding="11,5" Margin="0,0,6,6" Tag="0" Click="Focus_Click"/>
-                    </WrapPanel>
                   </StackPanel>
                 </Border>
               </UniformGrid>
