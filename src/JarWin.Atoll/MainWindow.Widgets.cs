@@ -378,8 +378,6 @@ public partial class MainWindow
         var groups = new StackPanel { Margin = new Thickness(0, 12, 0, 28) };   // room for the soft scroll edges at rest
         groups.Children.Add(GalleryCaption(L.T("Тема")));
         groups.Children.Add(ThemePicker(null, 26, () => ShowWidgetGallery(false)));
-        groups.Children.Add(GalleryCaption(L.T("Готовые наборы")));
-        groups.Children.Add(WidgetSetCards(false));
 
         const double scale = 0.555;
         foreach (var group in OfferedWidgets.GroupBy(k => k.Group))
