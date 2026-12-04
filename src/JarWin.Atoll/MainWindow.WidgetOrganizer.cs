@@ -241,7 +241,8 @@ public partial class MainWindow
         var red = Solid(0xFF, 0x45, 0x3A, 0x50);
         var startLabel = W(L.T("Старт"), 10, FontWeights.SemiBold);
         var resetLabel = W(L.T("Сброс"), 10, FontWeights.SemiBold);
-        var start = WKey(startLabel, green, null, Toggle, 82, 26);
+        Button start = null!;
+        start = WKey(startLabel, green, null, Toggle, 82, 26);
         var reset = WKey(resetLabel, null, null, ResetTimer, 58, 26);
 
         var fields = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
