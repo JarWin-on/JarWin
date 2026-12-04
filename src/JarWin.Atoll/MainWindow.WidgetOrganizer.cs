@@ -245,25 +245,25 @@ public partial class MainWindow
         reset.MinWidth = reset.MinHeight = 0;
         reset.Padding = new Thickness(7, 0, 7, 0);
 
-        var fields = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+        var fields = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
         fields.Children.Add(minutesBox);
         fields.Children.Add(secondsBox);
-        var actions = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+        var actions = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Right };
         actions.Children.Add(start);
         reset.Margin = new Thickness(5, 0, 0, 0);
         actions.Children.Add(reset);
 
-        var row = new Grid();
+        var row = new Grid { VerticalAlignment = VerticalAlignment.Center };
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        Grid.SetColumn(display, 0);
-        row.Children.Add(display);
-        var middle = new StackPanel { Margin = new Thickness(12, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
-        middle.Children.Add(status);
-        middle.Children.Add(fields);
-        Grid.SetColumn(middle, 1);
-        row.Children.Add(middle);
+        var timeInfo = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 0) };
+        timeInfo.Children.Add(display);
+        timeInfo.Children.Add(status);
+        Grid.SetColumn(timeInfo, 0);
+        row.Children.Add(timeInfo);
+        Grid.SetColumn(fields, 1);
+        row.Children.Add(fields);
         Grid.SetColumn(actions, 2);
         row.Children.Add(actions);
         body.Children.Add(row);
