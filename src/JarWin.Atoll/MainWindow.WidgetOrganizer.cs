@@ -175,7 +175,7 @@ public partial class MainWindow
 
         foreach (var section in sections)
         {
-            var content = new Grid { MinHeight = 0 };
+            var content = new Grid { MinHeight = section.Height };
             var inner = new StackPanel();
             var sectionColor = section.Id switch
             {
@@ -305,10 +305,8 @@ public partial class MainWindow
             quick.Children.Add(Pill($"{m} мин", () => SetDuration(TimeSpan.FromMinutes(m)), null, double.NaN, 19));
 
         var controls = new StackPanel { HorizontalAlignment = HorizontalAlignment.Stretch };
-        face.Width = 0;
-        face.Height = 0;
-        face.Visibility = Visibility.Collapsed;
-        controls.Children.Add(display);
+        // Keep the timer's dial visible: it is also the progress indicator, not decoration.
+        controls.Children.Add(face);
         status.HorizontalAlignment = HorizontalAlignment.Center;
         status.Margin = new Thickness(0, 0, 0, 5);
         controls.Children.Add(status);
