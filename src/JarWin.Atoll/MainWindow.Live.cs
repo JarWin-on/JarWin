@@ -415,18 +415,6 @@ public partial class MainWindow
         }
 
         RefreshMixer();
-        DiscordStatus.Text = _discordInCall ? (_discordSpeaking ? L.T("В канале · кто-то говорит") : L.T("В голосовом канале")) : L.T("Не в голосовом канале");
-        DiscordBadge.Opacity = _discordInCall ? 1 : 0.5;
-        var mic = _audio.MicMuted;
-        MicMuteButton.Content = mic == true ? L.T("Микрофон: выкл") : L.T("Микрофон: вкл");
-        var discord = _audio.AppState("discord");
-        DiscordMuteButton.Content = !discord.Found ? L.T("Discord не запущен") : discord.Muted ? L.T("Звук Discord: выкл") : L.T("Звук Discord: вкл");
-        DiscordMuteButton.IsEnabled = discord.Found;
-
-        FocusStatus.Text = FocusMode.IsOn
-            ? L.F("До {0:HH:mm} · баннеры Windows скрыты", FocusMode.Until)
-            : L.T("Выключено");
-
         var parts = new List<string>();
         if (_privacy.Mic.Count > 0) parts.Add("🎙 " + string.Join(", ", _privacy.Mic));
         if (_privacy.Camera.Count > 0) parts.Add("📷 " + string.Join(", ", _privacy.Camera));
@@ -453,28 +441,6 @@ public partial class MainWindow
             if (_demoMedia != null) BatteryText.Text = L.T("Нет устройств, которые сообщают заряд.");
             Remeasure();
         }
-    }
-
-    private void MicMute_Click(object sender, RoutedEventArgs e)
-    {
-        _audio.MicMuted = !(_audio.MicMuted ?? false);
-        ShowToastIfCompact(_audio.MicMuted == true ? "" : "", _audio.MicMuted == true ? L.T("Микрофон выключен") : L.T("Микрофон включён"));
-        _ = RefreshSystemAsync(false);
-    }
-
-    private void DiscordMute_Click(object sender, RoutedEventArgs e)
-    {
-        _audio.ToggleAppMute("discord");
-        _ = RefreshSystemAsync(false);
-    }
-
-    private void Focus_Click(object sender, RoutedEventArgs e)
-    {
-        int minutes = int.Parse((string)((FrameworkElement)sender).Tag);
-        if (minutes == 0) FocusMode.End();
-        else FocusMode.Start(TimeSpan.FromMinutes(minutes));
-        _focusByPomodoro = false;
-        _ = RefreshSystemAsync(false);
     }
 
     private void ShowToastIfCompact(string glyph, string title)
