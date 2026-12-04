@@ -417,7 +417,7 @@ public partial class MainWindow
                 VerticalAlignment = VerticalAlignment.Center,
                 HorizontalAlignment = HorizontalAlignment.Center,
                 Foreground = (Brush)FindResource("Fg3"),
-                Cursor = Cursors.SizeAll,
+                Cursor = Cursors.Hand,
                 ToolTip = L.T("Перетащить песню")
             };
             var grip = new Border
@@ -429,12 +429,19 @@ public partial class MainWindow
                 Background = Brushes.Transparent,
                 Child = gripGlyph,
                 Tag = filePath,
-                Cursor = Cursors.SizeAll
+                Cursor = Cursors.Hand
             };
             grip.MouseEnter += (_, _) => gripGlyph.SetResourceReference(TextBlock.ForegroundProperty, "Fg2");
             grip.MouseLeave += (_, _) => gripGlyph.SetResourceReference(TextBlock.ForegroundProperty, "Fg3");
             grip.PreviewMouseLeftButtonDown += (_, e) => _musicDragStart = e.GetPosition(grip);
             grip.PreviewMouseMove += MusicFileRow_MouseMove;
+            // Use the familiar hand pointer instead of the system move/ghost cursor.
+            grip.GiveFeedback += (_, e) =>
+            {
+                e.UseDefaultCursors = false;
+                Mouse.SetCursor(Cursors.Hand);
+                e.Handled = true;
+            };
             DockPanel.SetDock(grip, Dock.Left);
             row.Children.Add(grip);
             row.PreviewDragOver += MusicFileRow_DragOver;
