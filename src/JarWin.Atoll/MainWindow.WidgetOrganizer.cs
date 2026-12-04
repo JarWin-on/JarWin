@@ -175,7 +175,7 @@ public partial class MainWindow
 
         foreach (var section in sections)
         {
-            var content = new Grid { MinHeight = section.Height };
+            var content = new Grid { MinHeight = 0 };
             var inner = new StackPanel();
             var sectionColor = section.Id switch
             {
@@ -214,7 +214,7 @@ public partial class MainWindow
                 Background = new SolidColorBrush(Color.FromArgb(0x12, sectionColor.R, sectionColor.G, sectionColor.B)),
                 BorderBrush = new SolidColorBrush(Color.FromArgb(0x42, sectionColor.R, sectionColor.G, sectionColor.B)),
                 BorderThickness = new Thickness(1),
-                Padding = new Thickness(13),
+                Padding = new Thickness(11),
                 Margin = section.Id == "timer" ? new Thickness(0, 0, 5, 0)
                     : new Thickness(5, 0, 0, 0),
                 Child = inner
@@ -256,8 +256,9 @@ public partial class MainWindow
     private Action OrganizerTimerWidget(Grid body)
     {
         var accent = Acc(0xFF, 0x9F, 0x0A);
-        var display = W("05:00", 15, FontWeights.Light, null, big: true);
+        var display = W("05:00", 27, FontWeights.Light, null, big: true);
         display.TextAlignment = TextAlignment.Center;
+        display.HorizontalAlignment = HorizontalAlignment.Center;
         var face = new Grid { Width = 72, Height = 72, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 1, 0, 4) };
         var track = new System.Windows.Shapes.Ellipse
         {
@@ -303,19 +304,31 @@ public partial class MainWindow
         foreach (var m in new[] { 5, 10, 25 })
             quick.Children.Add(Pill($"{m} мин", () => SetDuration(TimeSpan.FromMinutes(m)), null, double.NaN, 19));
 
-        var controls = new StackPanel();
-        controls.Children.Add(face);
+        var controls = new StackPanel { HorizontalAlignment = HorizontalAlignment.Stretch };
+        face.Width = 0;
+        face.Height = 0;
+        face.Visibility = Visibility.Collapsed;
+        controls.Children.Add(display);
+        status.HorizontalAlignment = HorizontalAlignment.Center;
+        status.Margin = new Thickness(0, 0, 0, 5);
         controls.Children.Add(status);
         var fields = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
+        minutesBox.Width = 42;
+        secondsBox.Width = 42;
+        minutesBox.Height = 25;
+        secondsBox.Height = 25;
+        minutesBox.Margin = new Thickness(0, 0, 4, 0);
+        secondsBox.Margin = new Thickness(0);
         fields.Children.Add(minutesBox);
         fields.Children.Add(secondsBox);
         controls.Children.Add(fields);
-        var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
+        var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 7, 0, 0) };
         buttons.Children.Add(start);
-        reset.Margin = new Thickness(6, 0, 0, 0);
+        reset.Margin = new Thickness(5, 0, 0, 0);
         buttons.Children.Add(reset);
         controls.Children.Add(buttons);
         quick.HorizontalAlignment = HorizontalAlignment.Center;
+        quick.Margin = new Thickness(0, 5, 0, 0);
         controls.Children.Add(quick);
         body.Children.Add(controls);
 
