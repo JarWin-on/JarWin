@@ -109,8 +109,8 @@ public partial class MainWindow
 
         var sections = new (string Id, string Title, string Glyph, Func<Grid, Action> Build, double Height)[]
         {
-            ("timer", L.T("Таймер"), "\\uE916", OrganizerTimerWidget, 180),
-            ("stopwatch", L.T("Секундомер"), "\\uE121", page => StopwatchWidget(page, big: true), 110),
+            ("timer", L.T("Таймер"), "\uE916", OrganizerTimerWidget, 180),
+            ("stopwatch", L.T("Секундомер"), "\uE121", page => StopwatchWidget(page, big: true), 110),
         };
         var updates = new List<Action>();
         var cards = new Grid { Margin = new Thickness(0, 0, 0, 4) };

@@ -190,7 +190,7 @@ public partial class MainWindow
         buttons.Children.Add(lap); buttons.Children.Add(start);
         var laps = new StackPanel { Margin = new Thickness(0, 8, 0, 0) };
         var top = new StackPanel();
-        top.Children.Add(Caption("\\uE916", L.T("Секундомер"), accent));
+        top.Children.Add(Caption("\uE916", L.T("Секундомер"), accent));
         top.Children.Add(fit);
         if (big) { top.Children.Add(buttons); buttons.Margin = new Thickness(0, 8, 0, 0); top.Children.Add(laps); body.Children.Add(top); }
         else { body.Children.Add(top); body.Children.Add(buttons); }
