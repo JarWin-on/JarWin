@@ -237,7 +237,8 @@ public partial class MainWindow
         minutesBox.Height = secondsBox.Height = 25;
         minutesBox.Margin = new Thickness(0, 0, 5, 0);
 
-        var start = Pill(L.T("Старт"), Toggle, Acc(0xFF, 0x9F, 0x0A), 58, 26);
+        Button start = null!;
+        start = Pill(L.T("Старт"), Toggle, Acc(0xFF, 0x9F, 0x0A), 58, 26);
         start.MinWidth = start.MinHeight = 0;
         start.Padding = new Thickness(7, 0, 7, 0);
         var reset = Pill(L.T("Сброс"), ResetTimer, null, 54, 26);
