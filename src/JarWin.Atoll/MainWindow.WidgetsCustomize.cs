@@ -12,7 +12,7 @@ namespace DynamicIsland;
 
 /// <summary>
 /// Making the widgets one's own: the grid they sit on (visible while editing, with the landing place lit up while
-/// you drag), per-widget size, colour, accent and glass, widget options, ready-made sets, a first-time hint.
+/// you drag), per-widget size, colour, accent and glass, widget options and a first-time hint.
 /// </summary>
 public partial class MainWindow
 {
@@ -718,58 +718,6 @@ public partial class MainWindow
             }
             default: return null;
         }
-    }
-
-    // ------------------------------------------------------------------ ready-made sets
-
-    private static readonly (string Name, string About, string[] Ids)[] WidgetSets =
-    [
-        (L.T("Мой день"), L.T("Время, месяц, организатор и музыка"), ["clock", "month", "organizer", "music"]),
-        (L.T("Работа"), L.T("Календарь, организатор и громкость приложений"), ["calendar", "organizer", "volume"]),
-        (L.T("Компьютер"), L.T("Нагрузка, память, сеть и процессы"), ["system", "cpu", "gpu", "ram", "net", "top"]),
-        (L.T("Спокойствие"), L.T("Фото, вода, дыхание и луна"), ["photos", "water", "breathe", "moon"]),
-    ];
-
-    /// <summary>Puts a whole set on the desktop, neatly on the grid, one after another (nothing already there moves).</summary>
-    private void AddWidgetSet(string[] ids)
-    {
-        int i = 0;
-        foreach (var id in ids)
-        {
-            if (_widgets.ContainsKey(id) || !OfferedWidgets.Any(k => k.Id == id)) continue;
-            AddWidget(id, pop: false);
-            if (_widgets.TryGetValue(id, out var w)) Materialize(w, 70 * i++);
-        }
-        RefreshGallery();
-    }
-
-    private FrameworkElement WidgetSetCards(bool onIsland)
-    {
-        var wrap = new WrapPanel();
-        foreach (var (name, about, ids) in WidgetSets)
-        {
-            var icons = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 8) };
-            foreach (var id in ids)
-            {
-                var k = WidgetKinds.FirstOrDefault(x => x.Id == id);
-                if (k == null) continue; // presets may outlive widgets removed in a later version
-                var dot = new Border { Width = 24, Height = 24, CornerRadius = new CornerRadius(8), Margin = new Thickness(0, 0, 4, 0), Background = Solid(0xFF, 0xFF, 0xFF, 0x22),
-                                       Child = new TextBlock { Text = k.Icon, FontFamily = (FontFamily)FindResource("IconFont"), FontSize = 11, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } };
-                icons.Children.Add(dot);
-            }
-            var content = new StackPanel { Margin = new Thickness(14, 12, 14, 12), Children =
-            {
-                icons,
-                new TextBlock { Text = name, FontSize = 14, FontWeight = FontWeights.SemiBold, Foreground = Brushes.White },
-                new TextBlock { Text = about, FontSize = 11.5, Foreground = new SolidColorBrush(Color.FromArgb(0xA8, 0xFF, 0xFF, 0xFF)), TextWrapping = TextWrapping.Wrap },
-            } };
-            var set = ids;
-            var card = WKey(content, Solid(0xFF, 0xFF, 0xFF, 0x14), null, () => { AddWidgetSet(set); if (onIsland) RenderWidgetsPage(); }, onIsland ? 280 : 190, double.NaN, 18, evenWhenEditing: true);
-            card.Height = double.NaN; card.Margin = new Thickness(0, 0, 10, 10); card.ToolTip = L.T("Добавить набор на рабочий стол");
-            ((FrameworkElement)card.Tag).HorizontalAlignment = HorizontalAlignment.Left;
-            wrap.Children.Add(card);
-        }
-        return wrap;
     }
 
     /// <summary>The first widget ever: say once how to use them.</summary>
