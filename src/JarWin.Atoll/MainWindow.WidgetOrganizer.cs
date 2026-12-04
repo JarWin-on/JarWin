@@ -21,6 +21,51 @@ public partial class MainWindow
             CanContentScroll = false,
             MaxHeight = 560
         };
+
+        // Slim Atoll-style scrollbar: transparent track and a soft, rounded thumb.
+        var scrollResources = (ResourceDictionary)System.Windows.Markup.XamlReader.Parse("""
+            <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+              <Style TargetType="{x:Type ScrollBar}">
+                <Setter Property="Width" Value="7"/>
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="Template">
+                  <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ScrollBar}">
+                      <Grid Background="Transparent">
+                        <Track x:Name="PART_Track" IsDirectionReversed="True"
+                               Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}"
+                               Value="{TemplateBinding Value}" ViewportSize="{TemplateBinding ViewportSize}"
+                               Orientation="{TemplateBinding Orientation}">
+                          <Track.Thumb>
+                            <Thumb>
+                              <Thumb.Template>
+                                <ControlTemplate TargetType="{x:Type Thumb}">
+                                  <Border x:Name="ThumbFace" Background="{DynamicResource Fg3}"
+                                          CornerRadius="4" Margin="1,1" Opacity="0.62"/>
+                                  <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                      <Setter TargetName="ThumbFace" Property="Background" Value="{DynamicResource Fg2}"/>
+                                      <Setter TargetName="ThumbFace" Property="Opacity" Value="0.95"/>
+                                    </Trigger>
+                                    <Trigger Property="IsDragging" Value="True">
+                                      <Setter TargetName="ThumbFace" Property="Opacity" Value="1"/>
+                                    </Trigger>
+                                  </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                              </Thumb.Template>
+                            </Thumb>
+                          </Track.Thumb>
+                        </Track>
+                      </Grid>
+                    </ControlTemplate>
+                  </Setter.Value>
+                </Setter>
+              </Style>
+            </ResourceDictionary>
+            """);
+        scroll.Resources.Add(typeof(ScrollBar), scrollResources[typeof(ScrollBar)]);
+
         var layout = new StackPanel { Margin = new Thickness(2, 2, 2, 8) };
 
         scroll.Content = layout;
