@@ -57,48 +57,6 @@ public partial class MainWindow
         themeTile.Child = ts;
         WidgetsPage.Children.Add(themeTile);
 
-        // every widget as a chip: lit = on the desktop
-        var listTile = new Border { Style = (Style)FindResource("Tile"), Margin = new Thickness(0, 0, 0, 10) };
-        var ls = new StackPanel();
-        var lhead = new DockPanel();
-        var count = new TextBlock { Text = L.F("на столе: {0}", _settings.DesktopWidgets.Count), Style = (Style)FindResource("Muted") };
-        DockPanel.SetDock(count, Dock.Right);
-        lhead.Children.Add(count); lhead.Children.Add(Cap(L.T("НА РАБОЧЕМ СТОЛЕ")));
-        ls.Children.Add(lhead);
-        var chips = new WrapPanel { Margin = new Thickness(0, 10, 0, 0) };
-        foreach (var k in OfferedWidgets)
-        {
-            bool on = _settings.DesktopWidgets.Contains(k.Id);
-            var icon = new TextBlock { Text = k.Icon, FontFamily = (FontFamily)FindResource("IconFont"), FontSize = 12, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 7, 0) };
-            var label = new TextBlock { Text = k.Name, FontSize = 12.5, VerticalAlignment = VerticalAlignment.Center };
-            var chip = new Border { CornerRadius = new CornerRadius(14), Padding = new Thickness(11, 6, 12, 6), Margin = new Thickness(0, 0, 6, 6), Cursor = Cursors.Hand, ToolTip = k.About,
-                                    Child = new StackPanel { Orientation = Orientation.Horizontal, Children = { icon, label } } };
-            if (on) { chip.SetResourceReference(Border.BackgroundProperty, "AccentBlue"); icon.Foreground = label.Foreground = Brushes.White; }
-            else { chip.SetResourceReference(Border.BackgroundProperty, "ChipBg"); icon.SetResourceReference(TextBlock.ForegroundProperty, "Fg2"); label.SetResourceReference(TextBlock.ForegroundProperty, "Fg"); }
-            var id = k.Id;
-            chip.MouseLeftButtonUp += (_, e) =>
-            {
-                e.Handled = true;
-                if (_settings.DesktopWidgets.Contains(id)) { if (_widgets.ContainsKey(id)) RemoveWidget(id); else { _settings.DesktopWidgets.Remove(id); _settings.Save(); } }
-                else if (_settings.WidgetsHidden) { _settings.DesktopWidgets.Add(id); SetWidgetsHidden(false); }
-                else AddWidget(id);
-                RenderWidgetsPage();
-            };
-            chips.Children.Add(chip);
-        }
-        ls.Children.Add(chips);
-        listTile.Child = ls;
-        WidgetsPage.Children.Add(listTile);
-
-        // ready-made sets, one click each
-        var setsTile = new Border { Style = (Style)FindResource("Tile"), Margin = new Thickness(0, 0, 0, 10) };
-        var sets = new StackPanel();
-        sets.Children.Add(Cap(L.T("ГОТОВЫЕ НАБОРЫ")));
-        var cards = WidgetSetCards(true); ((FrameworkElement)cards).Margin = new Thickness(0, 10, 0, 0);
-        sets.Children.Add(cards);
-        setsTile.Child = sets;
-        WidgetsPage.Children.Add(setsTile);
-
         var buttons = new StackPanel { Orientation = Orientation.Horizontal };
         var edit = new Button { Style = (Style)FindResource("AccentPill"), Content = L.T("Галерея и расположение…"), Margin = new Thickness(0, 0, 8, 0) };
         edit.Click += (_, _) => EditWidgets(true, gallery: true);
@@ -108,7 +66,11 @@ public partial class MainWindow
             var was = _settings.DesktopWidgets.ToList();
             foreach (var id in was) RemoveWidget(id, undo: false);
             _settings.DesktopWidgets.Clear(); _settings.Save(); RenderWidgetsPage();
-            ShowToast("\uE7A7", L.F("Убрано виджетов: {0}", was.Count), L.T("Нажмите, чтобы вернуть"), () => { AddWidgetSet([.. was]); RenderWidgetsPage(); }, ms: 6000);
+            ShowToast("\uE7A7", L.F("Убрано виджетов: {0}", was.Count), L.T("Нажмите, чтобы вернуть"), () =>
+            {
+                foreach (var id in was) AddWidget(id, pop: false);
+                RenderWidgetsPage();
+            }, ms: 6000);
         };
         buttons.Children.Add(edit); buttons.Children.Add(clear);
         WidgetsPage.Children.Add(buttons);
