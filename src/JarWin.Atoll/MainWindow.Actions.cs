@@ -62,7 +62,6 @@ public partial class MainWindow
         HomeStrips.Visibility = Visibility.Collapsed;
         HomeMusic.Visibility = Visibility.Collapsed;
         HomeApps.Visibility = Visibility.Collapsed;
-        ClaudePlanTile.Visibility = Visibility.Collapsed;
         HomeMissed.Visibility = Visibility.Collapsed;
         Remeasure();
     }
