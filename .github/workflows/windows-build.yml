@@ -28,3 +28,7 @@ jobs:
         run: dotnet build JarWin.Atoll.sln --configuration Debug --no-restore
       - name: Build Release
         run: dotnet build JarWin.Atoll.sln --configuration Release --no-restore
+      - name: Restore tests
+        run: dotnet restore tests/DynamicIsland.Tests/DynamicIsland.Tests.csproj
+      - name: Run tests
+        run: dotnet test tests/DynamicIsland.Tests/DynamicIsland.Tests.csproj --configuration Release --no-restore
