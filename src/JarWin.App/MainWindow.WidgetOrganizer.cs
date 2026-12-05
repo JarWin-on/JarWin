@@ -164,16 +164,16 @@ public partial class MainWindow
         var sections = new (string Id, string Title, Func<Grid, Action> Build)[]
         {
             ("timer", L.T("Таймер"), OrganizerTimerWidget),
-            ("stopwatch", L.T("Секундомер"), page => StopwatchWidget(page, big: true)),
+            ("stopwatch", L.T("Секундомер"), page => StopwatchWidget(page, big: false)),
         };
         var updates = new List<Action>();
         var cards = new Grid { Margin = new Thickness(0, 0, 0, 4) };
         cards.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        cards.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        cards.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         cards.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         layout.Children.Add(cards);
 
-        int cardRow = 0;
+        int cardColumn = 0;
         foreach (var section in sections)
         {
             var content = new Grid { MinHeight = 0 };
@@ -181,15 +181,15 @@ public partial class MainWindow
             var panel = new Border
             {
                 Style = (Style)FindResource("Tile"),
-                Padding = new Thickness(12, 10, 12, 10),
-                Margin = new Thickness(0, 0, 0, 8),
+                Padding = new Thickness(8, 8, 8, 8),
+                Margin = new Thickness(0, 0, 6, 8),
                 Child = inner
             };
             var headingText = W(section.Title, 12.5, FontWeights.SemiBold, Dim);
-            headingText.Margin = new Thickness(0, 0, 0, 7);
+            headingText.Margin = new Thickness(0, 0, 0, 5);
             inner.Children.Add(headingText);
             inner.Children.Add(content);
-            Grid.SetRow(panel, cardRow++);
+            Grid.SetColumn(panel, cardColumn++);
             cards.Children.Add(panel);
 
             try
@@ -223,7 +223,7 @@ public partial class MainWindow
     /// <summary>A configurable duration timer; the date-based countdown feature is intentionally removed.</summary>
     private Action OrganizerTimerWidget(Grid body)
     {
-        var display = W("05:00", 30, FontWeights.SemiBold, null, big: true);
+        var display = W("05:00", 23, FontWeights.SemiBold, null, big: true);
         display.SetResourceReference(TextBlock.ForegroundProperty, "WFg");
         display.VerticalAlignment = VerticalAlignment.Center;
 
@@ -233,28 +233,28 @@ public partial class MainWindow
         var (secondsBox, seconds) = Field(L.T("Сек"));
         minutes.Text = "5";
         seconds.Text = "0";
-        minutesBox.Width = secondsBox.Width = 42;
-        minutesBox.Height = secondsBox.Height = 25;
-        minutesBox.Padding = secondsBox.Padding = new Thickness(2, 0, 2, 0);
+        minutesBox.Width = secondsBox.Width = 34;
+        minutesBox.Height = secondsBox.Height = 23;
+        minutesBox.Padding = secondsBox.Padding = new Thickness(1, 0, 1, 0);
         minutesBox.CornerRadius = secondsBox.CornerRadius = new CornerRadius(7);
         minutes.TextAlignment = seconds.TextAlignment = TextAlignment.Center;
         minutes.MaxLength = 3;
         seconds.MaxLength = 2;
-        minutesBox.Margin = new Thickness(0, 0, 5, 0);
+        minutesBox.Margin = new Thickness(0, 0, 3, 0);
 
         var green = Solid(0x30, 0xD1, 0x58, 0x50);
         var red = Solid(0xFF, 0x45, 0x3A, 0x50);
         var startLabel = W(L.T("Старт"), 10, FontWeights.SemiBold);
         var resetLabel = W(L.T("Сброс"), 10, FontWeights.SemiBold);
         Border start = null!;
-        start = WKey(startLabel, green, null, Toggle, 82, 26);
-        var reset = WKey(resetLabel, null, null, ResetTimer, 58, 26);
+        start = WKey(startLabel, green, null, Toggle, 64, 24);
+        var reset = WKey(resetLabel, null, null, ResetTimer, 46, 24);
 
         var fields = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
         fields.Children.Add(minutesBox);
         fields.Children.Add(secondsBox);
         var actions = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Right };
-        reset.Margin = new Thickness(0, 0, 5, 0);
+        reset.Margin = new Thickness(0, 0, 3, 0);
         actions.Children.Add(reset);
         actions.Children.Add(start);
 
@@ -262,7 +262,7 @@ public partial class MainWindow
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        var timeInfo = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 0) };
+        var timeInfo = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) };
         timeInfo.Children.Add(display);
         timeInfo.Children.Add(status);
         Grid.SetColumn(timeInfo, 0);
