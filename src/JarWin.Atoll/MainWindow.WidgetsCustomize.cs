@@ -27,9 +27,7 @@ public partial class MainWindow
         ? (k.Id.StartsWith("organizer-task:", StringComparison.Ordinal) ? "SM" : "ML")
         : k.Id switch
     {
-        "music" => "SML", "clock" => "SL", "calendar" => "SM", "month" => "ML", "worldclock" => "ML",
-        "photos" => "SML", "notes" => "SML", "todo" or "reminders" or "clipboard" or "launcher" or "top" => "ML",
-        "calc" => "L", "system" => "SML", "breathe" => "SML",
+        "music" => "SML", "top" => "ML", "system" => "SML",
         _ => "SM",
     };
 
@@ -356,7 +354,8 @@ public partial class MainWindow
         _widgetEditor = null;
         oldEditor?.Close();
         if (!_widgets.TryGetValue(id, out var target)) return;
-        var kind = WidgetKinds.First(k => k.Id == id);
+        var kind = WidgetKindFor(id);
+        if (kind == null) return;
         bool glass = WidgetGlass;
         var white = Brushes.White;
         var dim = new SolidColorBrush(Color.FromArgb(0xA8, 0xFF, 0xFF, 0xFF));
@@ -706,15 +705,6 @@ public partial class MainWindow
                 {
                     new TextBlock { Text = L.T("Визуализация звука"), FontSize = 12, Foreground = new SolidColorBrush(Color.FromArgb(0xA8, 0xFF, 0xFF, 0xFF)), Margin = new Thickness(0, 0, 0, 8) }, wrap,
                 } };
-            }
-            case "countdown":
-            {
-                var b = WKey(W(L.T("Изменить событие и дату…"), 13, FontWeights.SemiBold, white), null, null, () => { _widgetEditor?.Close(); ExpandWidget("countdown"); }, double.NaN, 34, 17, evenWhenEditing: true);
-                return b;
-            }
-            case "launcher":
-            {
-                return WKey(W(L.T("Выбрать приложения в доке острова…"), 13, FontWeights.SemiBold, white), null, null, () => { _widgetEditor?.Close(); OpenTab(TabHome); }, double.NaN, 34, 17, evenWhenEditing: true);
             }
             default: return null;
         }
