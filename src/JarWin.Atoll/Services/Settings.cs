@@ -220,6 +220,8 @@ public sealed class Settings
     public bool HomeApps { get; set; } = true;
     /// <summary>Clean desktop: hide the desktop icons (undone on exit). The taskbar is left alone.</summary>
     public bool CleanDesktop { get; set; }
+    public bool TaskbarWasAutoHide { get; set; }
+    public bool IconsWereVisible { get; set; } = true;
 
     /// <summary>The source used last in the Music tab (see MusicPlayers).</summary>
     public string MusicSource { get; set; } = "";
@@ -329,7 +331,7 @@ public sealed class Settings
             try
             {
                 var old = JsonNode.Parse(File.ReadAllText(FilePath)) as JsonObject;
-                foreach (var key in new[] { "City", "IslandPhoto", "WeatherAtmosphere", "CommandHotkey", "GlassOpacity", "ClaudeGlow", "HandDrawn", "TranslateTo", "TaskbarWasAutoHide", "IconsWereVisible", "ClaudeLastEvent", "CodexLastEvent", "GeminiVoiceApiKey", "GeminiVoiceApiKeySealed", "GeminiVoice", "GeminiVoiceVolume" })
+                foreach (var key in new[] { "City", "IslandPhoto", "WeatherAtmosphere", "CommandHotkey", "GlassOpacity", "ClaudeGlow", "HandDrawn", "TranslateTo", "ClaudeLastEvent", "CodexLastEvent", "GeminiVoiceApiKey", "GeminiVoiceApiKeySealed", "GeminiVoice", "GeminiVoiceVolume" })
                     if (old?.Remove(key) == true) cleaned = true;
             }
             catch { /* a malformed legacy file was already handled above */ }
