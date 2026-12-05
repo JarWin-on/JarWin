@@ -11,8 +11,8 @@ namespace DynamicIsland;
 /// normally come from outside (a Discord call, a message, a finished download, Claude Code asking)
 /// are triggered by lines appended to the command file:
 ///   idle on|off · music · timer &lt;min&gt; · timer off · download · discord on|off · message &lt;who&gt;|&lt;text&gt;
-///   cmd &lt;text&gt; · cmd off · char &lt;id&gt; · emote &lt;name&gt; · typing on|off · claude-ask · claude-done
-///   expand &lt;tab&gt; · compact · aura &lt;id&gt; · sketch on|off · dock on|off · hover on|off
+///   cmd &lt;text&gt; · cmd off · char &lt;id&gt; · emote &lt;name&gt; · typing on|off
+///   expand &lt;tab&gt; · compact · aura &lt;id&gt; · dock on|off · hover on|off
 ///   clock HH:mm|off · sleep on|off · game on|off · remind <text> · pomodoro · appsearch <text>|off · fps <n>|off · quit
 /// </summary>
 public partial class MainWindow
@@ -114,12 +114,6 @@ public partial class MainWindow
             case "typing":
                 _menuTypedAt = arg == "on" ? DateTime.Now.AddSeconds(60) : default;
                 break;
-            case "claude-ask":
-                EnqueuePermission(new ClaudeBridge.PermissionRequest { Tool = "Bash", Details = "dotnet build -c Release", Project = "dynamic-island" });
-                break;
-            case "claude-done":
-                OnClaudeNotice(new ClaudeBridge.Notice("stop", "", "Сборка прошла успешно", "dynamic-island"));
-                break;
             case "expand":
                 _pinnedOpen = true;
                 var tab = arg switch
@@ -138,9 +132,6 @@ public partial class MainWindow
             case "aura":
                 _settings.Aura = arg;
                 SetupAura();
-                break;
-            case "sketch":
-                _settings.HandDrawn = arg == "on";
                 break;
             case "dock":
                 _settings.Docked = arg == "on";
@@ -211,7 +202,7 @@ public partial class MainWindow
                 _pinnedOpen = true;
                 TabSettings.IsChecked = true;
                 Expand();
-                ((System.Windows.Controls.RadioButton)SettingsNav.Children[3]).IsChecked = true;
+                ((System.Windows.Controls.RadioButton)SettingsNav.Children[1]).IsChecked = true;
                 await Task.Delay(400);
                 RefreshSettingsPage();
                 BuildHideAppChips();
