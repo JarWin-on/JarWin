@@ -1242,7 +1242,8 @@ public partial class MainWindow
     /// <summary>The level tiles: the card fills from the bottom with colour, the number large in the corner.</summary>
     private Action LevelWidget(string id, Grid body, Border wash)
     {
-        var kind = WidgetKinds.First(k => k.Id == id);
+        var kind = WidgetKindFor(id);
+        if (kind == null) return () => { };
         var (c1, c2, glyph) = id switch
         {
             "cpu" => (Color.FromRgb(0xFF, 0x37, 0x5F), Color.FromRgb(0xFF, 0x9F, 0x0A), ""),
