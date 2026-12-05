@@ -78,6 +78,6 @@ Remove the old serializer and `Settings.Current` only when:
 
 ## Cleanup already performed alongside this audit
 
-The legacy `GlassOpacity`, character sketch/glow, old translation-target field, old desktop-restore fields, Gemini Live voice settings, and Claude/Codex hook event state are being retired from the active model. Their old JSON keys are explicitly removed during the next settings load/save cycle. The active language setting, chat provider, Home actions, and the separate glass-mode tint settings remain.
+The legacy `GlassOpacity`, character sketch/glow, old translation-target field, Gemini Live voice settings, and Claude/Codex hook event state are being retired from the active model. Their old JSON keys are explicitly removed during the next settings load/save cycle. The desktop-restore fields `TaskbarWasAutoHide` and `IconsWereVisible` remain active: they preserve the user's original taskbar and icon visibility choices so cleanup can restore them. The active language setting, chat provider, Home actions, and the separate glass-mode tint settings also remain.
 
 The Core migration itself is intentionally not started yet: moving to the current incomplete Core schema would be unsafe.
