@@ -745,8 +745,6 @@ public sealed partial class CharacterView : FrameworkElement
         var metal = new SolidColorBrush(Color.FromRgb(0xA4, 0xA6, 0xAC));
         var screen = new SolidColorBrush(Color.FromRgb(0xF4, 0xE9, 0xDC));
         body.Freeze(); shade.Freeze(); dark.Freeze(); metal.Freeze(); screen.Freeze();
-        var ink = new Pen(new SolidColorBrush(Color.FromRgb(0x2A, 0x19, 0x12)), 0.8) { LineJoin = PenLineJoin.Round };
-        ink.Freeze();
 
         // whole-body motion
         double bob = mood switch
@@ -769,7 +767,6 @@ public sealed partial class CharacterView : FrameworkElement
             b ??= body;
             dc.DrawRectangle(b, null, new Rect(ox + col * p, oy + row * p, w * p + 0.15, h * p + 0.15));
         }
-        void Flush() { }
         void Bar(Point a, Point b2, double width, Brush b)
         {
             var pen = new Pen(b, width) { StartLineCap = PenLineCap.Square, EndLineCap = PenLineCap.Square };
@@ -855,7 +852,6 @@ public sealed partial class CharacterView : FrameworkElement
             double tap = typing && Math.Sin(_t * 26) > 0 ? 0.4 : 0;
             Px(-0.5 - lean, 4.3 + reach + tap, 2.1, 1.5);
         }
-        Flush();
 
         // the far side falls into shade when turned
         if (f > 0)
