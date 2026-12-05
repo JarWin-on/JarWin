@@ -18,6 +18,7 @@ public partial class App : Application
             .AddJarWinCore()
             .BuildServiceProvider();
         WatchCrashes();
+        if (!TestRun) LegacyAgentHooksCleanup.Run();
 
         if (e.Args.Contains("--uninstall"))
         {
@@ -57,7 +58,7 @@ public partial class App : Application
         if (e.Args.Contains("--safe")) settings.EnterSafeMode();
         int langArg = Array.IndexOf(e.Args, "--lang");
         Loc.Init(langArg >= 0 && langArg + 1 < e.Args.Length ? e.Args[langArg + 1] : settings.Language);
-        Theme.Apply(settings.DarkTheme, settings.IslandColor, settings.GlassOpacity, settings.AccentColor);
+        Theme.Apply(settings.DarkTheme, settings.IslandColor, settings.AccentColor);
 
         var window = new MainWindow(e.Args);
         MainWindow = window;
