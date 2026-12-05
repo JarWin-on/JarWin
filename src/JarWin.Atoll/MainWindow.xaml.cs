@@ -15,7 +15,7 @@ namespace DynamicIsland;
 /// <summary>Core: island states, spring morph, floating drag / swipe-to-hide, fullscreen hiding, hotkeys, tray, toasts.</summary>
 public partial class MainWindow : Window
 {
-    private enum Mode { Compact, Expanded, Toast, Claude, Drop }
+    private enum Mode { Compact, Expanded, Toast, Drop }
 
     /// <summary>Floating pill keeps a small gap; docked it grows straight out of the screen edge.</summary>
     private double IslandTopMargin => _settings.Docked ? 0 : 8;
@@ -154,7 +154,6 @@ public partial class MainWindow : Window
         Safely("scene", ApplyScene);
         Safely("look", ApplyLook);
         Safely("island size", ApplyIslandScale);
-        Safely("claude", InitClaude);
         Safely("extras", InitExtras);
 
         OnTick();
@@ -801,64 +800,6 @@ public partial class MainWindow : Window
                     Application.Current.Shutdown();
                     return;
                 }
-                if (action == "plantest")   // test: Claude Code's plan from hook bodies (TaskCreate / TaskUpdate, then TodoWrite) — the rows' states, check, dimming; pictures of the plan only (with --cover)
-                {
-                    var dir = args.ElementAtOrDefault(r + 2) ?? System.IO.Path.GetTempPath();
-                    Settings.ReadOnly = true;
-                    Island.IsHitTestVisible = false; _settings.ExpandOnHover = false;
-                    await Task.Delay(3500);
-                    _pinnedOpen = true; Expand(); await Task.Delay(900);
-                    var plan = new ClaudePlan();
-                    int shot = 0;
-                    void Feed(string body)
-                    {
-                        var snap = plan.Apply((System.Text.Json.Nodes.JsonObject)System.Text.Json.Nodes.JsonNode.Parse(body)!, "JarWin");
-                        Log.Write("plantest: hook " + (snap == null ? "ignored" : $"→ {snap.Tasks.Count} tasks: " + string.Join(", ", snap.Tasks.Select(t => $"#{t.Id} {t.Status}"))));
-                        if (snap != null) ShowClaudePlan(snap);
-                    }
-                    void Shot(string what)
-                    {
-                        var el = ClaudePlanTile;
-                        el.UpdateLayout();
-                        var off = VisualTreeHelper.GetOffset(el);
-                        double w = el.ActualWidth + 20, h = el.ActualHeight + 20, fw = off.X + w, fh = off.Y + h;
-                        var own = new RenderTargetBitmap((int)(fw * 2), (int)(fh * 2), 192, 192, PixelFormats.Pbgra32);
-                        own.Render(el);
-                        var dv = new DrawingVisual();
-                        using (var dc = dv.RenderOpen())
-                        {
-                            dc.DrawRectangle((Brush)FindResource("IslandBg"), null, new Rect(0, 0, w, h));
-                            dc.PushClip(new RectangleGeometry(new Rect(0, 0, w, h)));
-                            dc.DrawImage(own, new Rect(10 - off.X, 10 - off.Y, fw, fh));
-                            dc.Pop();
-                        }
-                        var rtb = new RenderTargetBitmap((int)(w * 2), (int)(h * 2), 192, 192, PixelFormats.Pbgra32);
-                        rtb.Render(dv);
-                        CaptureService.SavePng(rtb, System.IO.Path.Combine(dir, $"plan-{++shot}-{what}.png"));
-                    }
-                    string St() { var t = ClaudePlanList.TestState; return $"{t.Count}: " + string.Join(" | ", t.Rows.Select(x => $"'{x.Text}' {x.State} o {x.Opacity:0.00} y {x.Y:0.00} tint {x.Tint:0.00} check {x.Check:0.00}{(x.Streak ? " streak" : "")}")); }
-                    const string S = "\"session_id\":\"s1\",\"hook_event_name\":\"PostToolUse\",\"cwd\":\"C:\\\\src\\\\DynamicIsland\"";
-                    Feed("{" + S + ",\"tool_name\":\"Edit\",\"tool_input\":{\"file_path\":\"a.cs\"}}");
-                    Feed("{" + S + ",\"tool_name\":\"TaskCreate\",\"tool_input\":{\"subject\":\"Найти, где тормозит стекло\",\"activeForm\":\"Ищу, где тормозит стекло\"},\"tool_response\":{\"task\":{\"id\":\"1\",\"subject\":\"x\"}}}");
-                    Feed("{" + S + ",\"tool_name\":\"TaskCreate\",\"tool_input\":{\"subject\":\"Перенести захват в фоновый поток\",\"active_form\":\"Переношу захват в фон\"},\"tool_response\":{\"task\":{\"id\":\"2\"}}}");
-                    Feed("{" + S + ",\"tool_name\":\"TaskCreate\",\"tool_input\":{\"subject\":\"Собрать и проверить\"},\"tool_response\":\"Task #3 created successfully: Собрать и проверить\"}");
-                    Feed("{" + S + ",\"tool_name\":\"TaskCreate\",\"tool_input\":{\"subject\":\"Записать в CHANGELOG\"}}");
-                    await Task.Delay(300); Log.Write("plantest: four pending: " + St()); Shot("pending");
-                    Feed("{" + S + ",\"tool_name\":\"TaskUpdate\",\"tool_input\":{\"taskId\":\"1\",\"status\":\"in_progress\"}}");
-                    await Task.Delay(500); Log.Write("plantest: first running: " + St()); Shot("running");
-                    Feed("{" + S + ",\"tool_name\":\"TaskUpdate\",\"tool_input\":{\"id\":\"1\",\"status\":\"completed\"}}");
-                    Feed("{" + S + ",\"tool_name\":\"TaskUpdate\",\"tool_input\":{\"task_id\":\"2\",\"status\":\"in_progress\"}}");
-                    await Task.Delay(60); Log.Write("plantest: 0.06 s after the first was done: " + St()); Shot("checking");
-                    await Task.Delay(540); Log.Write("plantest: 0.6 s after: " + St()); Shot("done1");
-                    Feed("{" + S + ",\"tool_name\":\"TaskUpdate\",\"tool_input\":{\"taskId\":\"4\",\"status\":\"deleted\"}}");
-                    Feed("{" + S + ",\"tool_name\":\"TaskUpdate\",\"tool_input\":{\"taskId\":\"2\",\"status\":\"completed\"}}");
-                    Feed("{" + S + ",\"tool_name\":\"TaskUpdate\",\"tool_input\":{\"taskId\":\"3\",\"status\":\"in_progress\"}}");
-                    await Task.Delay(600); Log.Write("plantest: #4 deleted, #2 done, #3 running: " + St()); Shot("later");
-                    Feed("{\"session_id\":\"s2\",\"hook_event_name\":\"PostToolUse\",\"tool_name\":\"TodoWrite\",\"tool_input\":{\"todos\":[{\"content\":\"Обновить перевод\",\"status\":\"completed\",\"activeForm\":\"Обновляю перевод\"},{\"content\":\"Проверить сборку\",\"status\":\"in_progress\",\"activeForm\":\"Проверяю сборку\"}]}}");
-                    await Task.Delay(500); Log.Write("plantest: new session with TodoWrite: " + St()); Shot("todowrite");
-                    Application.Current.Shutdown();
-                    return;
-                }
                 if (action == "sidetoast")   // test (2.0.1): a notice while the island is open goes beside it; the island stays open; a real click on it does what the notice does
                 {
                     Settings.ReadOnly = true;
@@ -1000,7 +941,6 @@ public partial class MainWindow : Window
                     var st = HomeMissed;
                     st.Add(new("\uE916", (Brush)FindResource("Accent"), L.T("Таймер"), L.T("Время вышло: 25:00"), DateTime.Now.AddMinutes(-42), null));
                     st.Add(new("\uE896", (Brush)FindResource("AccentBlue"), L.T("Загрузка завершена"), "JarWin-1.0-setup.exe", DateTime.Now.AddMinutes(-17), null));
-                    st.Add(new("✳", (Brush)FindResource("ClaudeOrange"), "Claude Code", "DynamicIsland · " + L.T("готово"), DateTime.Now.AddMinutes(-3), null));
                     st.Add(new("\uE8BD", new SolidColorBrush(Color.FromRgb(0x2A, 0xAB, 0xEE)), "Telegram", L.T("Новое сообщение"), DateTime.Now, null));
                     _pinnedOpen = true; Expand(); await Task.Delay(1200);
                     int shot = 0;
@@ -1525,24 +1465,18 @@ public partial class MainWindow : Window
                     Application.Current.Shutdown();
                     return;
                 }
-                if (action == "chatbuddy")   // test: the Claude Code buddy on the chat window covers none of the voice controls (with --cover)
+                if (action == "chatbuddy")   // test: the selected character on the chat window does not cover its controls
                 {
                     Settings.ReadOnly = true;
                     _settings.ExpandOnHover = false; _settings.Character = "clawd"; Character.Kind = "clawd";
                     _pinnedOpen = true; Expand();
                     await Task.Delay(600);
-                    TabChat.IsChecked = true;   // after opening: the smart island may have picked another tab on the way
+                    TabChat.IsChecked = true;
                     await Task.Delay(3000);
-                    SetVoiceStatus("Слушаю… очень длинный статус голосового диалога");
-                    await Task.Delay(500);
                     Rect Box(FrameworkElement e) => e.IsVisible ? e.TransformToAncestor(Root).TransformBounds(new Rect(0, 0, e.ActualWidth, e.ActualHeight)) : Rect.Empty;
                     var buddy = Box(ChatBuddy);
-                    foreach (var (name, el) in new (string, FrameworkElement)[] { ("voice name", VoiceNameButton), ("voice", VoiceAssistantButton), ("voice status", VoiceStatusText), ("chat size", ChatSizeButton) })
-                    {
-                        var b = Box(el);
-                        Log.Write($"chatbuddy: {name} {b.Left:0}..{b.Right:0} x {b.Top:0}..{b.Bottom:0}, buddy {buddy.Left:0}..{buddy.Right:0} x {buddy.Top:0}..{buddy.Bottom:0}: {(b.IsEmpty || buddy.IsEmpty ? "NOT SHOWN" : b.IntersectsWith(buddy) ? "COVERED" : "clear")}");
-                    }
-                    // no picture: the chat page shows the user's own signed-in chat, even in a demo run
+                    var chatSize = Box(ChatSizeButton);
+                    Log.Write($"chatbuddy: character {buddy.Left:0}..{buddy.Right:0} x {buddy.Top:0}..{buddy.Bottom:0}, chat controls {chatSize.Left:0}..{chatSize.Right:0} x {chatSize.Top:0}..{chatSize.Bottom:0}: {(buddy.IsEmpty || chatSize.IsEmpty ? "NOT SHOWN" : buddy.IntersectsWith(chatSize) ? "COVERED" : "clear")}");
                     Application.Current.Shutdown();
                     return;
                 }
@@ -1558,63 +1492,6 @@ public partial class MainWindow : Window
                     GC.Collect(); GC.WaitForPendingFinalizers(); GC.Collect();
                     await Task.Delay(500);
                     Log.Write($"crashtest: still running after {k - 1} errors, mode={_mode}, tick on={_tick.IsEnabled}");
-                    Application.Current.Shutdown();
-                    return;
-                }
-                if (action == "voicemenu")   // test: the voice menu opens whole (5 voices, nothing cut)
-                {
-                    Settings.ReadOnly = true; _settings.ExpandOnHover = false;
-                    await Task.Delay(2500);
-                    TabChat.IsChecked = true; _pinnedOpen = true; Expand();
-                    await Task.Delay(1500);
-                    VoiceName_Click(this, new RoutedEventArgs());
-                    await Task.Delay(700);
-                    var menu = VoiceNameButton.ContextMenu ?? System.Windows.Media.VisualTreeHelper.GetParent(VoiceNameButton) as object as System.Windows.Controls.ContextMenu;
-                    foreach (var w in PresentationSource.CurrentSources.OfType<System.Windows.Interop.HwndSource>())
-                        if (w.RootVisual is FrameworkElement fe && fe.GetType().Name.Contains("Popup"))
-                        {
-                            var items = 0; double h = 0;
-                            void Walk(System.Windows.DependencyObject d) { for (int i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(d); i++) { var c = System.Windows.Media.VisualTreeHelper.GetChild(d, i); if (c is System.Windows.Controls.MenuItem mi && mi.IsVisible) { items++; h += mi.ActualHeight; } Walk(c); } }
-                            Walk(fe);
-                            Log.Write($"voicemenu: pop-up {fe.ActualWidth:0}x{fe.ActualHeight:0}, visible items {items}, items height {h:0}");
-                        }
-                    Application.Current.Shutdown();
-                    return;
-                }
-                if (action == "geminitest")   // test: a Gemini Live session with the key from GEMINI_API_KEY (this process only); never logs the key
-                {
-                    Settings.ReadOnly = true;
-                    var key = Environment.GetEnvironmentVariable("GEMINI_API_KEY") ?? "";
-                    string Clean(string t) => key.Length > 0 ? t.Replace(key, "<key>") : t;
-                    var live = new GeminiLiveVoice(key, "Kore");
-                    live.SetOutputVolume(0);   // silent: the test must not talk out loud
-                    live.StatusChanged += st => Log.Write("geminitest: status " + st);
-                    live.UserTranscribed += t => Log.Write("geminitest: heard " + t);
-                    live.Failed += ex => Log.Write("geminitest: failed " + ex.GetType().Name + ": " + Clean(ex.Message));
-                    try
-                    {
-                        var sw = System.Diagnostics.Stopwatch.StartNew();
-                        await live.StartAsync();
-                        Log.Write($"geminitest: setup complete in {sw.ElapsedMilliseconds} ms");
-                        await live.SendTextAsync("Скажи одно короткое предложение: проверка связи.");
-                        for (int i = 0; i < 30 && live.AudioBytesReceived == 0; i++) await Task.Delay(500);
-                        await Task.Delay(3000);
-                        Log.Write($"geminitest: audio received {live.AudioBytesReceived} bytes");
-                    }
-                    catch (Exception ex) { Log.Write("geminitest: start failed " + ex.GetType().Name + ": " + Clean(ex.Message) + (ex.InnerException != null ? " / " + Clean(ex.InnerException.Message) : "") + " -> shown: " + GeminiLiveVoice.Explain(ex, key)); }
-                    await live.StopAsync();
-                    Application.Current.Shutdown();
-                    return;
-                }
-                if (action == "keyfieldtest")   // test: a pasted key is kept at once and a settings refresh does not wipe it
-                {
-                    Settings.ReadOnly = true;
-                    await Task.Delay(2000);
-                    _settings.GeminiVoiceApiKey = "";
-                    GeminiVoiceApiKeyBox.Password = "  \"AIzaTESTTESTTESTTEST\"  ";
-                    bool saved = _settings.GeminiVoiceApiKey == "AIzaTESTTESTTESTTEST";
-                    RefreshSettingsPage();
-                    Log.Write($"keyfieldtest: kept at once={saved}, after refresh field kept={GeminiVoiceApiKeyBox.Password.Length > 0}, setting={_settings.GeminiVoiceApiKey.Length} chars");
                     Application.Current.Shutdown();
                     return;
                 }
@@ -2905,7 +2782,7 @@ public partial class MainWindow : Window
                     await Run("as is");
                     _settings.Glass = false; ApplyGlass(); FrostHost.Visibility = Visibility.Collapsed;
                     await Run("no frost");
-                    _settings.Aura = "none"; _settings.ClaudeGlow = false; SetupAura();
+                    _settings.Aura = "none"; SetupAura();
                     await Run("no frost, no glow");
                     PerfNoResize = true; Height = FullWindowHeight;
                     await Run("window not resized");
@@ -2935,7 +2812,7 @@ public partial class MainWindow : Window
                     }
                     await Task.Delay(8000);
                     await Phase("everything on");
-                    _settings.Aura = "none"; _settings.ClaudeGlow = false; SetupAura();
+                    _settings.Aura = "none"; SetupAura();
                     await Phase("aura off");
                     Views.CharacterView.PerfFreeze = true;
                     await Phase("character still");
@@ -3479,11 +3356,6 @@ public partial class MainWindow : Window
             }
             case Mode.Toast:
                 return new Size(Math.Clamp(ToastWidth(), 260, 420), 58);
-            case Mode.Claude:
-            {
-                ClaudeView.Measure(new Size(ClaudeView.Width, double.PositiveInfinity));
-                return new Size(ClaudeView.Width + 32, ClaudeView.DesiredSize.Height + 30);
-            }
             case Mode.Drop:
             {
                 DropView.Measure(new Size(DropView.Width, double.PositiveInfinity));
@@ -3511,7 +3383,6 @@ public partial class MainWindow : Window
             [Mode.Compact] = CompactView,
             [Mode.Expanded] = ExpandedView,
             [Mode.Toast] = ToastView,
-            [Mode.Claude] = ClaudeView,
             [Mode.Drop] = DropView,
         };
 
@@ -3543,7 +3414,7 @@ public partial class MainWindow : Window
 
     private void Expand()
     {
-        if (_hidden || _mode is Mode.Claude or Mode.Drop) return;
+        if (_hidden || _mode == Mode.Drop) return;
         _collapseDelay.Stop();
         ClearUnread();
         SetMode(Mode.Expanded);
@@ -3676,7 +3547,7 @@ public partial class MainWindow : Window
     /// <summary>Re-measure after content changed (e.g. Home layout).</summary>
     private void Remeasure()
     {
-        if (_mode is Mode.Expanded or Mode.Claude)
+        if (_mode == Mode.Expanded)
             Dispatcher.BeginInvoke(() => MorphTo(TargetSize(_mode)), DispatcherPriority.Loaded);
     }
 
@@ -3883,7 +3754,7 @@ public partial class MainWindow : Window
     private void HideIsland(bool animate)
     {
         if (_hidden && animate) return;
-        if (_mode != Mode.Compact && _mode != Mode.Claude) SetMode(Mode.Compact);
+        if (_mode != Mode.Compact) SetMode(Mode.Compact);
         _hidden = true;
         if (_yield.Reset()) StopYield(reopen: false);   // the gaze loop rests while hidden: the handle would stay see-through
         UpdateAuraVisibility();
@@ -4106,7 +3977,6 @@ public partial class MainWindow : Window
         bool playing = _lastMedia?.IsPlaying == true;
         double beat = playing ? Math.Min(1, _audio.Peak * 1.6) : 0;
         var mood = _demoSleep || (_demoMedia == null && Native.IdleSeconds() > 120) ? Views.CharacterMood.Sleep
-                 : _claudeCurrent != null ? Views.CharacterMood.Think
                  : playing ? Views.CharacterMood.Music : Views.CharacterMood.Idle;
 
         void Drive(Views.CharacterView ch, Views.CharacterMood? moodOverride = null)
@@ -4124,12 +3994,11 @@ public partial class MainWindow : Window
             ch.Beat = beat;
             ch.Mood = moodOverride ?? mood;
             ch.Tint = _albumColor;
-            ch.Sketch = _settings.HandDrawn;
             ch.Tick(gazeDt);
         }
 
         if (_mode == Mode.Compact) Drive(Character);
-        // the Claude Code buddy on the chat window
+        // the selected character on the chat window
         bool buddy = _settings.Character == "clawd" && _mode == Mode.Expanded && TabChat.IsChecked == true;
         var buddyVis = buddy ? Visibility.Visible : Visibility.Collapsed;
         if (ChatBuddy.Visibility != buddyVis)
@@ -4153,7 +4022,6 @@ public partial class MainWindow : Window
             Drive(MenuBuddy, MenuBuddyMood());
         }
         if (_mode == Mode.Expanded && TabMusic.IsChecked == true) UpdateMusicWave(gazeDt);
-        UpdateAuraMood(mood == Views.CharacterMood.Think);
         if (_mode == Mode.Expanded && TabSettings.IsChecked == true)
             foreach (var preview in _previewCharacters) Drive(preview);
 
@@ -4180,7 +4048,7 @@ public partial class MainWindow : Window
     private Views.NotificationStack.Item? _toastKept;
     private Views.SideToast? _sideToast;
 
-    /// <param name="keep">A notification (a message, Claude, a timer, a download…), not an answer to what the user just
+    /// <param name="keep">A notification (a message, a timer, a download…), not an answer to what the user just
     /// did: it also goes on the Home page's stack, shown or not.</param>
     public void ShowToast(string glyph, string title, string? text, Action? onClick = null, Brush? badge = null, int ms = 2600, bool keep = false)
     {
@@ -4190,7 +4058,7 @@ public partial class MainWindow : Window
             kept = new(glyph, badge, title, text, DateTime.Now, onClick);
             HomeMissed.Add(kept);
         }
-        if (_mode == Mode.Claude || _hidden) return;
+        if (_hidden) return;
         // the island is open: the notice goes beside it, the open island stays as it is (folding it for a notice
         // threw away what the user was doing there)
         if (_mode == Mode.Expanded && IsLoaded && PresentationSource.FromVisual(Island) != null)
@@ -4241,7 +4109,7 @@ public partial class MainWindow : Window
 
     private void ApplyTheme()
     {
-        Theme.Apply(_settings.DarkTheme, _settings.IslandColor, _settings.GlassOpacity, _settings.AccentColor);
+        Theme.Apply(_settings.DarkTheme, _settings.IslandColor, _settings.AccentColor);
         ApplyLiquidBrushes();
     }
 
