@@ -18,6 +18,7 @@ JarWin — приложение для Windows 11 на .NET 10, развивае
 ## Документация
 
 - [Архитектура JarWin](docs/architecture/ARCHITECTURE.md)
+- [Утверждённая концепция и дорожная карта продукта](docs/architecture/PRODUCT-ROADMAP.md)
 - [Система модулей](docs/architecture/MODULES.md)
 - [План задач и статус разработки](docs/architecture/TASKS.md)
 - [Спецификация интерфейса](docs/architecture/UI_DESIGN.md)
