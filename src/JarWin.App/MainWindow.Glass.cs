@@ -62,7 +62,7 @@ public partial class MainWindow
 
     /// <summary>
     /// The frosted picture lies under the whole island right now (right size, visible). Only then may the
-    /// island be see-through: otherwise the windows behind it (a web page, a chat) would show through
+    /// island be see-through: otherwise the windows behind it (a web page) would show through
     /// sharp - for example for half a second while the island opens, before the picture is retaken.
     /// </summary>
     private bool _frostCovers;
