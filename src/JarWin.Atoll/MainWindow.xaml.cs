@@ -1671,7 +1671,7 @@ public partial class MainWindow : Window
                             await Shot(wallName + "-eq-open");
                             _eqWriteNow?.Invoke();
                             Log.Write("eq test: WidgetEQ.txt = " + System.IO.File.ReadAllText(System.IO.Path.Combine(fake, EqualizerApo.FileName)).Replace(Environment.NewLine, " | "));
-                            Log.Write("eq test: config.txt = " + System.IO.File.ReadAllText(System.IO.Path.Combine(fake, "config.txt")).Replace(Environment.NewLine, " | ") + "; backup " + System.IO.File.Exists(System.IO.Path.Combine(fake, "config.txt.atoll-backup")));
+                            Log.Write("eq test: config.txt = " + System.IO.File.ReadAllText(System.IO.Path.Combine(fake, "config.txt")).Replace(Environment.NewLine, " | ") + "; backup " + System.IO.File.Exists(System.IO.Path.Combine(fake, "config.txt.jarwin-backup")));
                             ToggleEqPanel(_musicCard!);
                             await Task.Delay(500);
                             _eqDirOverride = "";   // as if APO were not installed
@@ -2098,7 +2098,7 @@ public partial class MainWindow : Window
                     foreach (var (id, w) in _widgets) GlassShot(w, "w-" + id);
                     Log.Write("widgettest: shot all");
                     // opened widgets
-                    foreach (var id in new[] { "music", "month", "todo", "notes", "system", "timer", "worldclock", "stopwatch", "photos", "countdown", "launcher", "reminders", "clipboard", "water" })
+                    foreach (var id in new[] { "music", "system", "top", "cpu", "gpu", "ram", "net", "battery" })
                     {
                         if (!_widgets.TryGetValue(id, out var w)) continue;
                         ExpandWidget(id);
@@ -2135,7 +2135,7 @@ public partial class MainWindow : Window
                     await Task.Delay(800);
                     foreach (var id in new[] { "todo", "calendar", "clock" }) if (_widgets.TryGetValue(id, out var cw2)) { Live(cw2); cw2.ApplyTheme(WidgetThemeOf(id), GlassOf(id)); cw2.Card.Apply(WidgetThemeOf(id), Views.GlassKind.Live, GlassOf(id)); GlassShot(cw2, "custom-" + id); }
                     // the editor beside a widget
-                    ShowWidgetEditor("clock");
+                    ShowWidgetEditor("music");
                     await Task.Delay(900);
                     if (_widgetEditor?.Content is FrameworkElement ed)
                     {
@@ -3331,9 +3331,9 @@ public partial class MainWindow : Window
         }
     }
 
-    private RadioButton[] Tabs => [TabHome, TabOrganizer, TabMusic, TabSystem, TabWidgets, TabSettings];
+    private RadioButton[] Tabs => [TabHome, TabOrganizer, TabMusic, TabChat, TabSystem, TabWidgets, TabSettings];
 
-    private FrameworkElement[] AllPages => [HomePage, OrganizerPage, MusicPage, SystemPage, WidgetsPage, SettingsPage];
+    private FrameworkElement[] AllPages => [HomePage, OrganizerPage, MusicPage, ChatPage, SystemPage, WidgetsPage, SettingsPage];
 
     private FrameworkElement CurrentPage
     {
@@ -3476,7 +3476,7 @@ public partial class MainWindow : Window
     private void Tab_Checked(object sender, RoutedEventArgs e)
     {
         if (OrganizerPage == null || TabSettings == null) return; // during InitializeComponent
-        if (sender == TabChat || sender == TabTimer || sender == TabNotes || sender == TabCalendar)
+        if (sender == TabTimer || sender == TabNotes || sender == TabCalendar)
         {
             TabOrganizer.IsChecked = true;
             return;
