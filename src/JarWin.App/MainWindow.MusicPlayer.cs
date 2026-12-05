@@ -499,7 +499,7 @@ public partial class MainWindow
             return;
         }
 
-        // the composition control draws inside the island's transparent window, like the chat
+        // the composition control draws inside the island's transparent window, inside the island
         var web = new WebView2CompositionControl { Visibility = Visibility.Hidden };
         _musicWeb = web;
         MusicWebNote.Visibility = Visibility.Visible;
