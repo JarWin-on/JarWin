@@ -857,7 +857,6 @@ public sealed partial class CharacterView : FrameworkElement
         {
             dc.PushOpacity(f);
             Px(11.6 - lean, 0.25, 1.65, 6.5, shade, false);
-            Flush();
             dc.Pop();
         }
 
@@ -944,7 +943,6 @@ public sealed partial class CharacterView : FrameworkElement
             if (_greet > 0.2 && _greet < 1.3 && !side) Chevron(rightEye, eyeRow, false);   // wink
             else Px(rightEye - 0.1, eyeRow + (1.3 - eh) / 2 - 0.1, 1.3, eh, dark, false);
         }
-        Flush();
     }
 
     // ------------------------------------------------------------------ emotions
