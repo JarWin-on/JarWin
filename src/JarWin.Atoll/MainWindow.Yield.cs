@@ -29,9 +29,47 @@ public partial class MainWindow
     /// <summary>~30 times a second, from the gaze loop.</summary>
     private void UpdateYield(Native.POINT cursor)
     {
-        // The island must remain clickable when the pointer reaches it. The former cursor-yield
-        // behavior switched the whole transparent window to WS_EX_TRANSPARENT on hover.
-        if (_yield.Reset()) StopYield(reopen: false);
+        if (!_settings.YieldToCursor || _mode != Mode.Compact || _hidden || _fullscreenHidden || !IsLoaded)
+        {
+            if (_yield.Reset()) StopYield(reopen: false);
+            else ClickThrough(false);
+            return;
+        }
+
+        Point topLeft;
+        Point bottomRight;
+        try
+        {
+            topLeft = Island.PointToScreen(new Point(0, 0));
+            bottomRight = Island.PointToScreen(new Point(Island.ActualWidth, Island.ActualHeight));
+        }
+        catch
+        {
+            if (_yield.Reset()) StopYield(reopen: false);
+            return;
+        }
+
+        var islandBounds = new Rect(topLeft, bottomRight);
+        var pointer = new Point(cursor.X, cursor.Y);
+        bool inside = islandBounds.Contains(pointer);
+        bool windowUnder = WindowUnder(islandBounds);
+        int transition = _yield.Step(
+            Environment.TickCount64,
+            pointer,
+            inside,
+            atTopEdge: cursor.Y <= 2,
+            windowUnder,
+            game: _fullscreenFront);
+
+        if (transition > 0)
+        {
+            ClickThrough(true);
+            Fade(Root, 0.12, 90, 0);
+        }
+        else if (transition < 0)
+        {
+            StopYield(reopen: inside && windowUnder && !_fullscreenFront);
+        }
     }
 
     /// <summary>Another program's window (not the desktop, not the taskbar, not ours) lies under the island.</summary>
