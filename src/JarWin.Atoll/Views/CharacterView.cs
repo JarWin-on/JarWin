@@ -12,8 +12,7 @@ public enum Emotion { None, Love, Angry, Surprised, Sad, Dizzy, Laugh, Cool }
 
 /// <summary>
 /// The little creature that lives in the pill. Everything is drawn and animated in code (no image files):
-/// it watches the cursor, dances to the music, cheers when something finishes, thinks while an AI agent
-/// waits for you and falls asleep when you are away.
+/// it watches the cursor, dances to the music, cheers when something finishes and falls asleep when you are away.
 /// </summary>
 public sealed partial class CharacterView : FrameworkElement
 {
