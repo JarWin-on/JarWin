@@ -20,7 +20,7 @@ public partial class MainWindow
 
     private DateTime _closedAt = DateTime.MinValue;
 
-    /// <summary>Opening the island always returns to the original Home page.</summary>
+    /// <summary>Opening the island restores the last selected page.</summary>
     private void OpenSmart()
     {
         // Reopen the last page instead of resetting the user to Home.
