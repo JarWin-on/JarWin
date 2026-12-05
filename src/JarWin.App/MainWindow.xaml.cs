@@ -3196,9 +3196,9 @@ public partial class MainWindow : Window
         }
     }
 
-    private RadioButton[] Tabs => [TabHome, TabOrganizer, TabMusic, TabChat, TabSystem, TabWidgets, TabSettings];
+    private RadioButton[] Tabs => [TabHome, TabOrganizer, TabMusic, TabSystem, TabWidgets, TabSettings];
 
-    private FrameworkElement[] AllPages => [HomePage, OrganizerPage, MusicPage, ChatPage, SystemPage, WidgetsPage, SettingsPage];
+    private FrameworkElement[] AllPages => [HomePage, OrganizerPage, MusicPage, SystemPage, WidgetsPage, SettingsPage];
 
     private FrameworkElement CurrentPage
     {
