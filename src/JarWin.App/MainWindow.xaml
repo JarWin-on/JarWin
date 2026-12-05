@@ -219,10 +219,7 @@
             <v:RubberStack.RenderTransform><TranslateTransform x:Name="TabStripShift"/></v:RubberStack.RenderTransform>
             <RadioButton x:Name="TabHome" Style="{StaticResource TabButton}" GroupName="Tabs" Content="Главная" Tag="&#xE80F;" IsChecked="True" Checked="Tab_Checked"/>
             <RadioButton x:Name="TabOrganizer" Style="{StaticResource TabButton}" GroupName="Tabs" Content="Организатор" Tag="&#xE8A5;" Checked="Tab_Checked"/>
-            <RadioButton x:Name="TabMusic" Style="{StaticResource TabButton}" GroupName="Tabs" Content="Музыка" Tag="&#xE8D6;" Checked="Tab_Checked"/>
-            
-            <RadioButton x:Name="TabChat" Style="{StaticResource TabButton}" GroupName="Tabs" Content="Чат" Tag="&#xE8BD;" Checked="Tab_Checked"/>
-            <RadioButton x:Name="TabTimer" Style="{StaticResource TabButton}" GroupName="Tabs" Content="Таймер" Tag="&#xE916;" Checked="Tab_Checked" Visibility="Collapsed"/>
+            <RadioButton x:Name="TabMusic" Style="{StaticResource TabButton}" GroupName="Tabs" Content="Музыка" Tag="&#xE8D6;" Checked="Tab_Checked"/><RadioButton x:Name="TabTimer" Style="{StaticResource TabButton}" GroupName="Tabs" Content="Таймер" Tag="&#xE916;" Checked="Tab_Checked" Visibility="Collapsed"/>
             <RadioButton x:Name="TabClip" Style="{StaticResource TabButton}" GroupName="Tabs" Content="Буфер" Tag="&#xE77F;" Checked="Tab_Checked" Visibility="Collapsed"/>
             <RadioButton x:Name="TabNotes" Style="{StaticResource TabButton}" GroupName="Tabs" Content="Заметки" Tag="&#xE70B;" Checked="Tab_Checked" Visibility="Collapsed"/>
             <RadioButton x:Name="TabCalendar" Style="{StaticResource TabButton}" GroupName="Tabs" Content="Календарь" Tag="&#xE787;" Checked="Tab_Checked" Visibility="Collapsed"/>
@@ -506,46 +503,6 @@
 
             <!-- ======== WEATHER ======== -->
             
-
-            <!-- ======== CHAT ======== -->
-            <Grid x:Name="ChatPage" Width="640" Visibility="Collapsed">
-              <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-              </Grid.RowDefinitions>
-              <DockPanel Margin="0,0,0,10">
-                <ComboBox x:Name="ChatProviderBox" Style="{StaticResource SoftCombo}" Width="260" SelectionChanged="ChatProvider_Changed">
-                  <ComboBox.ItemTemplate>
-                    <DataTemplate>
-                      <DockPanel LastChildFill="True">
-                        <TextBlock DockPanel.Dock="Right" Text="{Binding Hint}" Foreground="{DynamicResource Fg2}" FontSize="11.5"
-                                   Margin="14,0,0,0" VerticalAlignment="Center"/>
-                        <TextBlock Text="{Binding Name}" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                      </DockPanel>
-                    </DataTemplate>
-                  </ComboBox.ItemTemplate>
-                </ComboBox>
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                  <Button x:Name="ChatSizeButton" Style="{StaticResource IconButton}" Width="30" Height="30" FontSize="12" Content="&#xE740;" ToolTip="Больше места (для входа и капчи)" Click="ChatSize_Click"/>
-                  <Button Style="{StaticResource IconButton}" Width="30" Height="30" FontSize="12" Content="&#xE72C;" ToolTip="Обновить" Click="ChatReload_Click"/>
-                  <Button Style="{StaticResource IconButton}" Width="30" Height="30" FontSize="12" Content="&#xE8A7;" ToolTip="Открыть в браузере" Click="ChatOpenExternal_Click"/>
-                </StackPanel>
-              </DockPanel>
-              <Border Grid.Row="1" CornerRadius="18" Height="470" Background="{DynamicResource TileBg}"
-                      BorderBrush="{DynamicResource TileStroke}" BorderThickness="1" x:Name="ChatFrame">
-                <Grid x:Name="ChatHost">
-                  <TextBlock x:Name="ChatPlaceholder" Text="Загружаю чат…" Style="{StaticResource Muted}"
-                             HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                </Grid>
-              </Border>
-              <!-- The selected character sits on the chat window's edge. -->
-              <v:CharacterView x:Name="ChatBuddy" Grid.Row="1" Kind="clawd" HorizontalAlignment="Right" VerticalAlignment="Top"
-                               Margin="0,-31,104,0" Visibility="Collapsed" Panel.ZIndex="5">
-                <v:CharacterView.LayoutTransform>
-                  <ScaleTransform ScaleX="1.6" ScaleY="1.6"/>
-                </v:CharacterView.LayoutTransform>
-              </v:CharacterView>
-            </Grid>
 
             <!-- ======== TIMER ======== -->
             <StackPanel x:Name="TimerPage" Width="580" Visibility="Collapsed">
