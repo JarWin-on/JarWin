@@ -16,12 +16,8 @@ public static class LegacyAgentHooksCleanup
     public static void Run()
     {
         string profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-        bool claudeClean = CleanFile(
-            Path.Combine(profile, ".claude", "settings.json"),
-            ["PermissionRequest", "Notification", "Stop", "PostToolUse"]);
-        bool codexClean = CleanFile(
-            Path.Combine(profile, ".codex", "hooks.json"),
-            ["PermissionRequest", "Stop"]);
+        bool claudeClean = CleanFile(Path.Combine(profile, ".claude", "settings.json"));
+        bool codexClean = CleanFile(Path.Combine(profile, ".codex", "hooks.json"));
 
         if (!claudeClean || !codexClean) return;
 
@@ -33,7 +29,7 @@ public static class LegacyAgentHooksCleanup
             "DynamicIsland", "bridge.token"));
     }
 
-    private static bool CleanFile(string path, string[] events)
+    private static bool CleanFile(string path)
     {
         if (!File.Exists(path)) return true;
 
@@ -47,17 +43,20 @@ public static class LegacyAgentHooksCleanup
             if (root["hooks"] is not JsonObject hooks) return true;
 
             bool changed = false;
-            foreach (string evt in events)
+            foreach (var item in hooks.ToList())
             {
-                if (hooks[evt] is not JsonArray list) continue;
+                if (item.Value is not JsonArray list) continue;
+                bool eventChanged = false;
                 for (int i = list.Count - 1; i >= 0; i--)
                 {
                     if (!IsJarWinHook(list[i]?.ToJsonString())) continue;
                     list.RemoveAt(i);
-                    changed = true;
+                    eventChanged = true;
                 }
 
-                if (changed && list.Count == 0) hooks.Remove(evt);
+                if (!eventChanged) continue;
+                changed = true;
+                if (list.Count == 0) hooks.Remove(item.Key);
             }
 
             if (changed)
