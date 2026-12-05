@@ -58,7 +58,7 @@ public partial class MainWindow
             pointer,
             inside,
             atTopEdge: cursor.Y <= 2,
-            windowUnder,
+            windowUnder: windowUnder,
             game: _fullscreenFront);
 
         if (transition > 0)
