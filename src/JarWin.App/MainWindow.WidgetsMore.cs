@@ -154,7 +154,7 @@ public partial class MainWindow
 
     private Action StopwatchWidget(Grid body, bool big = false)
     {
-        var time = W("00:00", big ? 30 : 30, FontWeights.SemiBold, null, big: true);
+        var time = W("00:00", big ? 30 : 22, FontWeights.SemiBold, null, big: true);
         time.TextTrimming = TextTrimming.None;
         time.VerticalAlignment = VerticalAlignment.Center;
         var green = Solid(0x30, 0xD1, 0x58, 0x50);
@@ -173,7 +173,7 @@ public partial class MainWindow
             if (_timer.Running) _timer.Pause();
             else _timer.Start();
             after();
-        }, 58, 26);
+        }, big ? 58 : 48, big ? 26 : 23);
         var lap = WKey(lapLabel, null, null, () =>
         {
             if (_timer.Kind != TimerKind.Stopwatch)
@@ -184,11 +184,11 @@ public partial class MainWindow
             if (_timer.Running) _swLaps.Insert(0, _timer.Elapsed);
             else { _timer.Reset(); _swLaps.Clear(); }
             after();
-        }, 54, 26);
+        }, big ? 54 : 44, big ? 26 : 23);
 
         var actions = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
         actions.Children.Add(lap);
-        lap.Margin = new Thickness(0, 0, 5, 0);
+        lap.Margin = new Thickness(0, 0, big ? 5 : 3, 0);
         actions.Children.Add(start);
         var row = new Grid();
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
@@ -200,7 +200,7 @@ public partial class MainWindow
         body.Children.Add(row);
 
         static string F(TimeSpan t) => t.TotalHours >= 1 ? $@"{(int)t.TotalHours}:{t.Minutes:00}:{t.Seconds:00}" : $@"{t.Minutes:00}:{t.Seconds:00}";
-        var laps = new StackPanel { Margin = new Thickness(0, 7, 0, 0) };
+        var laps = new StackPanel { Margin = new Thickness(0, big ? 7 : 4, 0, 0) };
         body.Children.Add(laps);
         int shownLaps = -1;
 
