@@ -19,7 +19,7 @@ public partial class MainWindow
         Season.Kind = kind;
         Season.Visibility = kind.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         // liquid glass: the tiles become clear glass with a bright upper rim, so the colours show through them
-        Theme.Apply(_settings.DarkTheme, _settings.IslandColor, _settings.GlassOpacity, _settings.AccentColor);
+        Theme.Apply(_settings.DarkTheme, _settings.IslandColor, _settings.AccentColor);
         ApplyLiquidBrushes();
         if (IsLoaded) RefreshLookControls();
         if (_seasonTimer.Interval == TimeSpan.Zero)
@@ -38,7 +38,7 @@ public partial class MainWindow
         var now = DateTime.UtcNow;
         double dt = (now - _seasonLast).TotalSeconds;
         _seasonLast = now;
-        bool folded = _mode is Mode.Compact or Mode.Toast or Mode.Claude;
+        bool folded = _mode is Mode.Compact or Mode.Toast;
         Season.Compact = folded;
         // nobody sees it: hidden, over a game or full-screen app — don't spend anything on it
         if (_hidden || _fullscreenHidden || _gameMode || !IsVisible) return;
