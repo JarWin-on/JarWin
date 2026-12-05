@@ -756,7 +756,7 @@
               </Grid.ColumnDefinitions>
               <DockPanel>
                 <DockPanel DockPanel.Dock="Bottom" LastChildFill="False">
-                  <Button DockPanel.Dock="Left" Style="{StaticResource GhostPill}" Foreground="#FF6961" Content="Закрыть JarWin" Click="Exit_Click"/>
+                  <Button DockPanel.Dock="Left" Style="{StaticResource GhostPill}" Foreground="#FF6961" Content="Закрытие JarWin" Click="Exit_Click"/>
                   <Button x:Name="DonateButton" DockPanel.Dock="Right" Style="{StaticResource GhostPill}" Padding="10,6" Visibility="Collapsed"
                           ToolTip="Поддержать разработку JarWin" Click="Donate_Click">
                     <StackPanel Orientation="Horizontal">
