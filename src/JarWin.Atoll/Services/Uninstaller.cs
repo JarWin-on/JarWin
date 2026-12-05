@@ -4,7 +4,7 @@ using System.IO;
 namespace DynamicIsland.Services;
 
 /// <summary>
-/// Removing the app cleanly: its Claude Code hooks, the autostart entry and (if asked) settings, notes and chat logins.
+/// Removing the app cleanly: its external registrations, autostart entry and (if asked) settings, notes and chat logins.
 /// Installed copies use the installer's own uninstaller; a portable folder removes itself after the app exits.
 /// </summary>
 public static class Uninstaller
@@ -32,8 +32,7 @@ public static class Uninstaller
     public static void RemoveRegistrations()
     {
         try { if (Settings.Current.CleanDesktop) CleanDesktop.Apply(false, Settings.Current.TaskbarWasAutoHide, Settings.Current.IconsWereVisible); } catch (Exception ex) { Log.Write("uninstall: clean desktop: " + ex.GetType().Name + ": " + ex.Message); }
-        try { if (ClaudeHooks.IsInstalled) ClaudeHooks.Uninstall(); } catch (Exception e) { Log.Write("uninstall hooks: " + e.Message); }
-        try { if (CodexHooks.IsInstalled) CodexHooks.Uninstall(); } catch (Exception e) { Log.Write("uninstall codex hooks: " + e.Message); }
+        LegacyAgentHooksCleanup.Run();
         // only our own autostart entry: another copy of the island may own it
         try { if (Autostart.IsEnabled) Autostart.Set(false); } catch (Exception e) { Log.Write("uninstall autostart: " + e.Message); }
     }
@@ -45,7 +44,7 @@ public static class Uninstaller
     public static void ScheduleDelete(bool data, bool appFolder)
     {
         var targets = new List<string>();
-        if (data) { targets.Add(AppDataFolder); targets.Add(LocalDataFolder); targets.Add(Path.GetDirectoryName(ClaudeBridge.TokenPath)!); }
+        if (data) { targets.Add(AppDataFolder); targets.Add(LocalDataFolder); targets.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".atoll")); }
         if (appFolder && !IsDevBuild) targets.Add(AppContext.BaseDirectory.TrimEnd('\\'));
         if (targets.Count == 0) return;
         // the paths go into a cmd line: one with % (expanded by cmd) or a quote could point rmdir somewhere else
