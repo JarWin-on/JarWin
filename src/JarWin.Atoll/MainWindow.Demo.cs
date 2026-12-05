@@ -195,7 +195,7 @@ public partial class MainWindow
         Snap(folder, "settings-language-open");
         LanguageBox.IsDropDownOpen = false;
 
-        // Claude Code typing over the chat window
+        // the chat character typing over the chat window
         _settings.Character = "clawd";
         SetupAura();
         TabChat.IsChecked = true;
