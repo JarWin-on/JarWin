@@ -9,7 +9,7 @@ namespace DynamicIsland;
 
 /// <summary>
 /// "--snapshot &lt;folder&gt;": renders every tab on made-up demo data to transparent PNGs (for the README).
-/// Nothing of the user's (music, clipboard, notes, settings) is shown or saved.
+/// Nothing from the user's personal data or settings is shown or saved.
 /// </summary>
 public partial class MainWindow
 {
@@ -30,19 +30,6 @@ public partial class MainWindow
         _settings.Glass = false; // the frost would show the real desktop: keep screenshots clean
         _settings.CaptureHidden = false; // demo captures must include the island
         _settings.Docked = Environment.GetCommandLineArgs().Contains("--docked");
-        _settings.Reminders =
-        [
-            new Reminder { Title = D("Созвон с командой", "Team call"), When = DateTime.Today.AddHours(DateTime.Now.Hour + 1).AddMinutes(30) },
-            new Reminder { Title = D("Забрать посылку", "Pick up the parcel"), When = DateTime.Today.AddDays(1).AddHours(18) },
-            new Reminder { Title = D("Тренировка", "Workout"), When = DateTime.Today.AddDays(2).AddHours(9) },
-        ];
-        NotesStore.Notes.Clear();
-        NotesStore.Notes.AddRange(
-        [
-            new Note { Text = D("Идея: тёмная тема для сайта + плавные переходы", "Idea: dark theme for the site + smooth transitions"), Created = DateTime.Now.AddMinutes(-20) },
-            new Note { Text = D("Купить: молоко, кофе, батарейки AA", "Buy: milk, coffee, AA batteries"), Created = DateTime.Now.AddHours(-3) },
-            new Note { Text = D("Перезвонить в сервис насчёт ноутбука", "Call the repair shop about the laptop"), Created = DateTime.Now.AddDays(-1) },
-        ]);
         _clips.Clear();
         _clips.AddRange(
         [
@@ -161,7 +148,7 @@ public partial class MainWindow
         var tabs = new (RadioButton Tab, string Name)[]
         {
             (TabHome, "home"), (TabMusic, "music"), (TabTimer, "timer"),
-            (TabClip, "clipboard"), (TabNotes, "notes"), (TabCalendar, "calendar"), (TabSystem, "system"), (TabSettings, "settings"),
+            (TabClip, "clipboard"), (TabSystem, "system"), (TabSettings, "settings"),
         };
         foreach (var (tab, name) in tabs)
         {

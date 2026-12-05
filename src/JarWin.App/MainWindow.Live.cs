@@ -7,21 +7,18 @@ using DynamicIsland.Services;
 namespace DynamicIsland;
 
 /// <summary>
-/// Live activities in the compact pill (timer, focus, Discord call, downloads, next event and game stats),
+/// Live activities in the compact pill (timer, focus, Discord call, downloads and game stats),
 /// mic / camera dots, messenger notifications, and the System tab.
 /// </summary>
 public partial class MainWindow
 {
     private readonly TimerService _timer = new();
     private readonly DownloadWatcher _downloads = new();
-    private readonly CalendarService _calendar = new();
     private readonly SystemStats _stats = new();
     private readonly NotificationMirror _notifications = new();
 
     private PrivacyMonitor.Usage _privacy = new([], []);
     private bool _discordInCall, _discordSpeaking;
-    private CalendarService.Event? _soonEvent;
-    private readonly HashSet<string> _eventNotified = [];
     private int _unread;
     private int _slowCount;
     private bool _focusByPomodoro;
@@ -67,9 +64,7 @@ public partial class MainWindow
         Safely("welcome", InitWelcome);
 
         Safely("timer page", InitTimerPage);
-        IcsBox.Text = _settings.CalendarIcs;
         PomodoroFocusSwitch.IsChecked = _settings.PomodoroFocus;
-        _ = _calendar.RefreshAsync(force: true);
         _ = InitNotificationsAsync();
     }
 
@@ -124,11 +119,6 @@ public partial class MainWindow
         if (_settings.ShowProgress && _progress.Current is { } job)
             lives.Add(("progress", job.App.Equals("explorer", StringComparison.OrdinalIgnoreCase) ? "\uE8C8" : "\uE895",
                        $"{ProgressWatcher.Friendly(job.App)} · {job.Percent}%", Math.Max(0.02, job.Percent / 100.0), (Brush)FindResource("AccentBlue")));
-        if (_soonEvent is { } ev)
-        {
-            var mins = (int)Math.Ceiling((ev.Start - DateTime.Now).TotalMinutes);
-            lives.Add(("event", "\uE787", mins <= 0 ? L.F("Сейчас: {0}", Shorten(ev.Title, 26)) : L.F("{0} · через {1} мин", Shorten(ev.Title, 22), mins), -1, ringBrush));
-        }
         if (_lastMedia?.IsPlaying == true)
         {
             lives.Add(("music", null, null, -1, ringBrush));   // the cover, the equaliser and the eyes
@@ -285,10 +275,7 @@ public partial class MainWindow
         }
         if (_liveDemo) _discordInCall = _discordSpeaking = _demoDiscord;
 
-        CheckCalendar();
-
         if (_slowCount % 2 == 0 && _settings.MirrorNotifications) await Measure("notifications", PollNotificationsAsync);
-        if (_slowCount % 900 == 0) _ = _calendar.RefreshAsync();
         TrackHabits();
         if (_slowCount % 30 == 1) WatchBattery();
         if (_slowCount % 30 == 0 && _settings.CaptureHidden == null)   // NVIDIA's recorder may start later
@@ -345,48 +332,6 @@ public partial class MainWindow
         var all = Process.GetProcessesByName(name);
         foreach (var p in all) p.Dispose();
         return all.Length > 0;
-    }
-
-    private void CheckCalendar()
-    {
-        var now = DateTime.Now;
-        var upcoming = _calendar.Upcoming(1).Where(e => !e.AllDay).ToList();
-        _soonEvent = upcoming.FirstOrDefault(e => e.Start - now <= TimeSpan.FromMinutes(15) && e.Start - now > TimeSpan.FromMinutes(-5));
-
-        foreach (var e in upcoming)
-        {
-            var key = e.Title + e.Start.Ticks;
-            var left = e.Start - now;
-            // an event with a call link: one click on the notice joins the call
-            string? link = e.Link;
-            Action open = link != null ? () => SafeShell.OpenUrl(link) : () => OpenTab(TabCalendar);
-            string sub = link != null ? e.Title + " · " + L.T("нажмите, чтобы войти") : e.Title;
-            if (!e.IsReminder && left <= TimeSpan.FromMinutes(10) && left > TimeSpan.Zero && _eventNotified.Add(key + "10"))
-                ShowToast(link != null ? "\uE714" : "", L.F("Через {0} мин", (int)Math.Ceiling(left.TotalMinutes)), sub, open, ms: link != null ? 9000 : 6000, keep: true);
-            if (left <= TimeSpan.Zero && left > TimeSpan.FromMinutes(-2) && _eventNotified.Add(key + "0"))
-            {
-                PlayChime();
-                ShowToast(e.IsReminder ? "" : link != null ? "\uE714" : "", e.IsReminder ? L.T("Напоминание") : L.T("Начинается"), sub,
-                    open, (Brush)FindResource("Warm"), ms: link != null ? 12000 : 8000, keep: true);
-            }
-        }
-
-        // old reminders clean themselves up
-        int before = _settings.Reminders.Count;
-        _settings.Reminders.RemoveAll(r => r.When < now.AddHours(-12));
-        if (_settings.Reminders.Count != before) _settings.Save();
-    }
-
-    private static void PlayChime()
-    {
-        if (!Settings.Current.Sounds) return;
-        try
-        {
-            var wav = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "Media", "Windows Notify Calendar.wav");
-            if (File.Exists(wav)) new System.Media.SoundPlayer(wav).Play();
-            else System.Media.SystemSounds.Asterisk.Play();
-        }
-        catch (Exception ex) { Log.Write("calendar: sound: " + ex.GetType().Name + ": " + ex.Message); }
     }
 
     // ================================================================ System tab

@@ -962,10 +962,10 @@ public partial class MainWindow : Window
                     System.IO.Directory.CreateDirectory(work);
                     var rnd = new Random(7);
                     var files = new List<string>();
-                    foreach (var n in new[] { "trip-photos.raw", "notes.txt", "mix.wav" })
+                    foreach (var n in new[] { "trip-photos.raw", "sample.txt", "mix.wav" })
                     {
                         var f = System.IO.Path.Combine(work, n);
-                        var bytes = new byte[n == "notes.txt" ? 200_000 : 30_000_000];
+                        var bytes = new byte[n == "sample.txt" ? 200_000 : 30_000_000];
                         rnd.NextBytes(bytes);
                         System.IO.File.WriteAllBytes(f, bytes);
                         files.Add(f);
@@ -1397,8 +1397,8 @@ public partial class MainWindow : Window
                     _wallpaper.Override = wall;
                     _wallpaper.BlurPx = _settings.GlassBlur;
                     _wallpaper.Rebuild();
-                    bool gridMode = mode.StartsWith("grid"), musicMode = mode is "music" or "viz" or "eq", clockMode = mode == "clock", photosMode = mode == "photos", notesMode = mode == "notes", systemMode = mode == "system";
-                    if (musicMode || clockMode || photosMode || notesMode || systemMode) _forceGlass = Views.GlassKind.Image;
+                    bool gridMode = mode.StartsWith("grid"), musicMode = mode is "music" or "viz" or "eq", clockMode = mode == "clock", photosMode = mode == "photos", systemMode = mode == "system";
+                    if (musicMode || clockMode || photosMode || systemMode) _forceGlass = Views.GlassKind.Image;
                     if (gridMode) { Spec = GridLayout.Get(mode[4..]); _forceGlass = Views.GlassKind.Image; }
                     if (mode == "live") _forceGlass = Views.GlassKind.Live;
                     if (mode == "solid") _forceGlass = Views.GlassKind.Solid;
@@ -1432,16 +1432,13 @@ public partial class MainWindow : Window
                         Rect Cell(int c, int r) => g.Cell(gc + c, gr + r, 0, 0);
                         _settings.WidgetPlaces.Clear();
                         _settings.WidgetPlaces["clock"] = [Cell(0, 0).X, Cell(0, 0).Y];
-                        _settings.WidgetPlaces["calendar"] = [Cell(0, 2).X, Cell(0, 2).Y];
                         _settings.WidgetPlaces["todo"] = [Cell(2, 2).X, Cell(2, 2).Y];
-                        _settings.WidgetPlaces["month"] = [Cell(6, 0).X, Cell(6, 0).Y];
-                        _settings.WidgetSizeOf["month"] = "L";
-                        ids = ["clock", "calendar", "todo", "month"];
+                        ids = ["clock", "todo"];
                     }
                     // music: the same widget in its three sizes is shown as three separate windows of one id at a time,
                     // so it is added, shot and rebuilt per size below
                     if (musicMode) ids = ["music"];
-                    if (clockMode || photosMode || notesMode || systemMode) ids = [];
+                    if (clockMode || photosMode || systemMode) ids = [];
                     foreach (var id in ids) AddWidget(id, pop: false);
                     _widgetTimer.Start();
                     foreach (var w in _widgets.Values) w.Front = true;   // above the test backdrop
@@ -1713,49 +1710,6 @@ public partial class MainWindow : Window
                         Application.Current.Shutdown();
                         return;
                     }
-                    if (notesMode)
-                    {
-                        // made-up notes in this test process only (read-only: nothing is written over the user's notes)
-                        NotesStore.Notes.Clear();
-                        NotesStore.Notes.AddRange(
-                        [
-                            new Note { Text = "Позвонить маме в воскресенье\nи спросить про дачу", Created = DateTime.Now.AddHours(-2) },
-                            new Note { Text = "Идеи для отпуска: Карпаты, море в сентябре", Created = DateTime.Now.AddDays(-1) },
-                            new Note { Text = "Купить: хлеб, сыр, яблоки, кофе", Created = DateTime.Now.AddDays(-3) },
-                            new Note { Text = "Пароль от Wi-Fi на холодильнике", Created = DateTime.Now.AddDays(-6) },
-                        ]);
-                        _settings.StickyNote = null;
-                        var g = Grids()[0].Grid;
-                        int gc = Math.Max(0, g.Cols / 2 - 6);
-                        var shown = new List<Views.DesktopWidgetWindow>();
-                        void Put(string key, string size, int col)
-                        {
-                            _settings.WidgetSizeOf["notes"] = size;
-                            _settings.WidgetPlaces["notes"] = [g.X0 + (gc + col) * Step, g.Y0 + Step];
-                            ShowWidget("notes");
-                            var w = _widgets["notes"]; _widgets.Remove("notes"); _widgets[key] = w;
-                            _widgetUpdaters[key] = _widgetUpdaters["notes"]; _widgetUpdaters.Remove("notes");
-                            shown.Add(w); w.Front = true; UpdateWidgetGlass(w);
-                        }
-                        foreach (var (size, col) in new[] { ("S", 0), ("M", 2), ("L", 6) }) Put("notes_" + size, size, col);
-                        _widgetTimer.Start();
-                        TickWidgets();
-                        await Task.Delay(1500);
-                        await Shot(wallName + "-notes-sizes");
-                        // no notes yet: the hint, not an empty card
-                        foreach (var w in shown) w.Close();
-                        shown.Clear(); foreach (var k in _widgets.Keys.Where(k => k.StartsWith("notes_")).ToList()) { _widgets.Remove(k); _widgetUpdaters.Remove(k); }
-                        NotesStore.Notes.Clear();
-                        Put("notes_S", "S", 0); Put("notes_M", "M", 2);
-                        TickWidgets();
-                        await Task.Delay(1200);
-                        await Shot(wallName + "-notes-empty");
-                        System.IO.File.WriteAllText(System.IO.Path.Combine(dir, "finished.txt"), "ok");
-                        foreach (var w in shown) w.Close();
-                        backdrop.Close();
-                        Application.Current.Shutdown();
-                        return;
-                    }
                     if (photosMode)
                     {
                         // made-up pictures in the test folder; the user's photos never appear
@@ -1987,7 +1941,6 @@ public partial class MainWindow : Window
                         foreach (var w in _widgets.Values) Live(w);
                         await Task.Delay(250);
                         if (_widgets.TryGetValue("todo", out var w1)) GlassShot(w1, "theme-" + t.Id + "-todo");
-                        if (_widgets.TryGetValue("calendar", out var w2)) GlassShot(w2, "theme-" + t.Id + "-calendar");
                     }
                     SetWidgetTheme(null, "liquid");
                     // every widget in every size it has
@@ -2002,10 +1955,9 @@ public partial class MainWindow : Window
                     foreach (var id in _settings.WidgetSizeOf.Keys.ToList()) { _settings.WidgetSizeOf.Remove(id); RebuildWidget(id); }
                     // own colours: an accent, any colour for the glass, deeper glass
                     _settings.WidgetAccentOf["todo"] = "FF375F"; RebuildWidget("todo");
-                    _settings.WidgetThemeOf["calendar"] = "custom:5E5CE6"; RebuildWidget("calendar");
                     _settings.WidgetThemeOf["clock"] = "custom:30D158"; _settings.WidgetGlassOf["clock"] = 1; RebuildWidget("clock");
                     await Task.Delay(800);
-                    foreach (var id in new[] { "todo", "calendar", "clock" }) if (_widgets.TryGetValue(id, out var cw2)) { Live(cw2); cw2.ApplyTheme(WidgetThemeOf(id), GlassOf(id)); cw2.Card.Apply(WidgetThemeOf(id), Views.GlassKind.Live, GlassOf(id)); GlassShot(cw2, "custom-" + id); }
+                    foreach (var id in new[] { "todo", "clock" }) if (_widgets.TryGetValue(id, out var cw2)) { Live(cw2); cw2.ApplyTheme(WidgetThemeOf(id), GlassOf(id)); cw2.Card.Apply(WidgetThemeOf(id), Views.GlassKind.Live, GlassOf(id)); GlassShot(cw2, "custom-" + id); }
                     // the editor beside a widget
                     ShowWidgetEditor("music");
                     await Task.Delay(900);
@@ -2181,7 +2133,7 @@ public partial class MainWindow : Window
                     Application.Current.Shutdown();
                     return;
                 }
-                if (action == "features")   // test: island size, large chat, notes, hide-in-apps (nothing is saved)
+                if (action == "features")   // test: island size, large chat, hide-in-apps (nothing is saved)
                 {
                     Settings.ReadOnly = true;
                     var dir = args.ElementAtOrDefault(r + 2) ?? System.IO.Path.GetTempPath();

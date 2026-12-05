@@ -9,7 +9,7 @@ using DynamicIsland.Services;
 
 namespace DynamicIsland;
 
-/// <summary>Timer, clipboard history, notes, calendar tabs and dropping files on the island.</summary>
+/// <summary>Timer, clipboard history and dropping files on the island.</summary>
 public partial class MainWindow
 {
     // ================================================================ timer tab

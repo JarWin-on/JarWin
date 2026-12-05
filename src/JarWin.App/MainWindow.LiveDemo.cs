@@ -119,7 +119,7 @@ public partial class MainWindow
                 var tab = arg switch
                 {
                     "music" => TabMusic, "timer" => TabTimer,
-                    "clip" => TabClip, "notes" => TabNotes, "calendar" => TabCalendar, "system" => TabSystem,
+                    "clip" => TabClip, "system" => TabSystem,
                     "settings" => TabSettings, _ => TabHome,
                 };
                 tab.IsChecked = true;
@@ -208,18 +208,6 @@ public partial class MainWindow
                 BuildHideAppChips();
                 await Task.Delay(200);
                 HideAppChips.BringIntoView(new Rect(0, -60, 10, 330));
-                break;
-            case "notepaste":   // a long text pasted into a new note (all of its lines stay)
-                NewNoteBox.Text = arg.Replace("\\n", Environment.NewLine);   // "\n" written as two characters in the command file
-                NewNoteBox.CaretIndex = NewNoteBox.Text.Length;
-                break;
-            case "notesave":
-                if (NewNoteBox.Text.Trim().Length > 0)
-                {
-                    NotesStore.Notes.Insert(0, new Note { Text = NewNoteBox.Text.Trim() });
-                    NewNoteBox.Clear();
-                    RenderNotes();
-                }
                 break;
             case "vpnapp":  // the VPN tile without a Windows VPN profile: opens your VPN app
                 ShowToast("", L.F("Открываю {0}", arg), null, null, new SolidColorBrush(Color.FromRgb(0x30, 0xD1, 0x58)), ms: 2200);

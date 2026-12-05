@@ -4,13 +4,6 @@ using System.Text.Json.Nodes;
 
 namespace DynamicIsland.Services;
 
-public sealed class Reminder
-{
-    public string Title { get; set; } = "";
-    public DateTime When { get; set; }
-    public bool Notified { get; set; }
-}
-
 public sealed class CustomTheme
 {
     public string Id { get; set; } = "";
@@ -157,10 +150,8 @@ public sealed class Settings
     public List<string> GameStatsApps { get; set; } = [];
     public bool MirrorNotifications { get; set; } = true;
     public bool MirrorAllApps { get; set; }
-    public string CalendarIcs { get; set; } = "";
     /// <summary>Files parked on the shelf (paths only, the files stay where they are).</summary>
     public List<string> Shelf { get; set; } = [];
-    public List<Reminder> Reminders { get; set; } = [];
     public bool PomodoroFocus { get; set; } = true;
     /// <summary>Pomodoro phases, minutes, and the sessions finished today.</summary>
     public int PomodoroWorkMin { get; set; } = 25;
@@ -178,8 +169,6 @@ public sealed class Settings
     public bool WidgetsOnTop { get; set; }
     /// <summary>The tray's "pause": widgets stop animating and polling until resumed.</summary>
     public bool WidgetsPaused { get; set; }
-    /// <summary>The note on the note widget (by when it was made; null = the newest).</summary>
-    public DateTime? StickyNote { get; set; }
     /// <summary>The photo widget: "folder", "single" or "thisday"; its folder ("" = Pictures) or file; slideshow settings.</summary>
     public string PhotoMode { get; set; } = "folder";
     public string PhotoFolder { get; set; } = "";
@@ -325,7 +314,7 @@ public sealed class Settings
             try
             {
                 var old = JsonNode.Parse(File.ReadAllText(FilePath)) as JsonObject;
-                foreach (var key in new[] { "City", "IslandPhoto", "WeatherAtmosphere", "CommandHotkey", "GlassOpacity", "ClaudeGlow", "HandDrawn", "TranslateTo", "ClaudeLastEvent", "CodexLastEvent", "GeminiVoiceApiKey", "GeminiVoiceApiKeySealed", "GeminiVoice", "GeminiVoiceVolume", "ChatLarge", "ChatProvider", "YieldToCursor" })
+                foreach (var key in new[] { "City", "IslandPhoto", "WeatherAtmosphere", "CommandHotkey", "GlassOpacity", "ClaudeGlow", "HandDrawn", "TranslateTo", "ClaudeLastEvent", "CodexLastEvent", "GeminiVoiceApiKey", "GeminiVoiceApiKeySealed", "GeminiVoice", "GeminiVoiceVolume", "ChatLarge", "ChatProvider", "YieldToCursor", "CalendarIcs", "Reminders", "StickyNote" })
                     if (old?.Remove(key) == true) cleaned = true;
             }
             catch { /* a malformed legacy file was already handled above */ }
@@ -334,7 +323,7 @@ public sealed class Settings
         var dataDir = Path.GetDirectoryName(FilePath);
         if (!string.IsNullOrEmpty(dataDir))
         {
-            foreach (var name in new[] { "weather.json", "weather.json.tmp", "island-photo.jpg" })
+            foreach (var name in new[] { "weather.json", "weather.json.tmp", "island-photo.jpg", "notes.json" })
                 try { File.Delete(Path.Combine(dataDir, name)); }
                 catch (Exception ex) { Log.Write("settings: legacy cleanup " + name + ": " + ex.GetType().Name); }
         }

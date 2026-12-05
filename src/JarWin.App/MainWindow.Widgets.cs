@@ -222,7 +222,7 @@ public partial class MainWindow
             .Concat(_settings.WidgetAccentOf.Keys)
             .Concat(_settings.WidgetGlassOf.Keys)
             .Concat(_settings.WidgetLayouts.Values.SelectMany(layout => layout.Keys))
-            .Where(id => id.StartsWith("organizer-task:", StringComparison.Ordinal))
+            .Where(id => id.StartsWith("organizer-task:", StringComparison.Ordinal) || id.StartsWith("organizer-note:", StringComparison.Ordinal))
             .Distinct(StringComparer.Ordinal)
             .ToArray();
         string[] retired = merged.Concat(removed).Concat(legacyTaskIds).Distinct(StringComparer.Ordinal).ToArray();
@@ -515,7 +515,6 @@ public partial class MainWindow
         string sample = k.Id switch
         {
             "clock" => DateTime.Now.ToString("HH:mm", Loc.Culture),
-            "calendar" => DateTime.Now.Day.ToString(Loc.Culture),
             "music" => L.T("Сейчас играет"),
             "system" => "CPU  ·  GPU  ·  RAM",
             "worldclock" => "12:45   17:45   21:45",
@@ -872,7 +871,6 @@ public partial class MainWindow
     private static (double W, double H) ExpandedSize(WidgetKind k) => k.Id switch
     {
         "music" => (380, 400),
-        "calendar" or "month" => (380, 420),
         "organizer" => (560, 620),
         "system" or "top" => (400, 430),
 
@@ -1130,10 +1128,8 @@ public partial class MainWindow
         return id switch
         {
             "worldclock" when _buildSize == WidgetSize.Large => WorldClockBig(body),
-            "month" when _buildSize == WidgetSize.Large => MonthWidget(body, big: true),
             "music" => MusicWidget(body, wash),
             "clock" => ClockWidget(body),
-            "calendar" => CalendarWidget(body),
             "worldclock" => WorldClockWidget(body),
             "system" => SystemWidget(body),
             "net" => NetWidget(body),
@@ -1141,7 +1137,6 @@ public partial class MainWindow
             "volume" => VolumeWidget(body, wash),
             "photos" => PhotosWidget(body, wash, big: false),
             "moon" => MoonWidget(body),
-            "month" => MonthWidget(body),
             "top" => TopWidget(body, _buildSize == WidgetSize.Large ? 8 : 4),
             "breathe" => BreatheWidget(body, wash),
             _ => LevelWidget(id, body, wash),
@@ -1149,30 +1144,6 @@ public partial class MainWindow
     }
 
     // ------------------------------------------------------------------ the widgets
-
-    private Action CalendarWidget(Grid body)
-    {
-        var weekday = W("", 13, FontWeights.SemiBold, Solid(0xFF, 0x45, 0x3A));
-        var day = W("", 40, FontWeights.Light, null, big: true); day.Margin = new Thickness(-1, -6, 0, 0);
-        var next = W("", 12.5, FontWeights.SemiBold); next.TextWrapping = TextWrapping.Wrap; next.MaxHeight = 34;
-        var when = W("", 11.5, null, Dim);
-        var bar = new Border { Width = 3, CornerRadius = new CornerRadius(1.5), Background = Solid(0xFF, 0x45, 0x3A), Margin = new Thickness(0, 0, 7, 0) };
-        var ev = new StackPanel(); ev.Children.Add(next); ev.Children.Add(when);
-        var evRow = new DockPanel { VerticalAlignment = VerticalAlignment.Bottom };
-        DockPanel.SetDock(bar, Dock.Left); evRow.Children.Add(bar); evRow.Children.Add(ev);
-        var top = new StackPanel(); top.Children.Add(weekday); top.Children.Add(day);
-        body.Children.Add(top); body.Children.Add(evRow);
-        return () =>
-        {
-            var now = DateTime.Now;
-            weekday.Text = now.ToString("dddd", Loc.Culture).ToUpper(Loc.Culture);
-            day.Text = now.Day.ToString();
-            var e = _calendar.Upcoming(7).FirstOrDefault(x => x.AllDay ? x.Start.Date >= now.Date : x.Start > now.AddMinutes(-5));
-            next.Text = e?.Title ?? L.T("Нет событий");
-            when.Text = e == null ? L.T("на этой неделе") : e.AllDay ? L.T("весь день") : e.Start.Date == now.Date ? e.Start.ToString("HH:mm") : e.Start.ToString("ddd, HH:mm", Loc.Culture);
-            bar.Visibility = e == null ? Visibility.Collapsed : Visibility.Visible;
-        };
-    }
 
     private static readonly (string Name, string Zone)[] WorldCities =
     [

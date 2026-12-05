@@ -16,9 +16,12 @@ public partial class MainWindow
     private Action BuildExpanded(string id, Grid body, Border wash) => id switch
     {
         "music" => MusicBig(body, wash),
-        "calendar" or "month" => MonthWidget(body, big: true),        "system" => SystemBig(body),
-        "top" => TopWidget(body, 10),        "worldclock" => WorldClockBig(body),
-        "photos" => PhotosWidget(body, wash, big: true),        _ => BuildWidget(id, body, wash),
+
+        "system" => SystemBig(body),
+        "top" => TopWidget(body, 10),
+        "worldclock" => WorldClockBig(body),
+        "photos" => PhotosWidget(body, wash, big: true),
+        _ => BuildWidget(id, body, wash),
     };
 
     /// <summary>Puts several parts under each other, each in its own grid; refreshes them all.</summary>

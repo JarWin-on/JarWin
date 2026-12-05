@@ -120,7 +120,7 @@
           </Grid.ColumnDefinitions>
 
           <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0">
-            <!-- live activity icon (timer ring, download, Discord, focus, calendar…) -->
+            <!-- live activity icon (timer ring, download, Discord and focus) -->
             <Grid x:Name="LiveSlot" Width="22" Height="22" Visibility="Collapsed">
               <Ellipse x:Name="LiveRingBg" Stroke="{DynamicResource TrackBg}" StrokeThickness="2.5"/>
               <Path x:Name="LiveRing" Stroke="{DynamicResource Accent}" StrokeThickness="2.5"
@@ -599,12 +599,6 @@
                 </Border>
               </StackPanel>
             </StackPanel>
-
-            <!-- ======== NOTES ======== -->
-            
-
-            <!-- ======== CALENDAR ======== -->
-            
 
             <!-- ======== SYSTEM ======== -->
             <StackPanel x:Name="SystemPage" Width="600" Visibility="Collapsed">
