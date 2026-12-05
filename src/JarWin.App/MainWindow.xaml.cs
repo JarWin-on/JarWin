@@ -640,119 +640,6 @@ public partial class MainWindow : Window
                     Application.Current.Shutdown();
                     return;
                 }
-                if (action == "yieldtest")   // test: the island steps aside for a flying cursor, comes back on a rest, stays away in a game; a place for each program (a stand-in cursor, never the real one; with --cover)
-                {
-                    Settings.ReadOnly = true;
-                    _settings.ExpandOnHover = false; _settings.YieldToCursor = true; _settings.HideInFullscreen = false; _settings.GameStats = false; _settings.HideInApps.Clear();
-                    await Task.Delay(3500);
-                    _testWindowUnder = true;
-                    var c = Island.PointToScreen(new Point(Island.ActualWidth / 2, Island.ActualHeight / 2));
-                    async Task Fly(Point from, Point to, int frames)
-                    {
-                        for (int i = 1; i <= frames; i++)
-                        {
-                            var q = from + (to - from) * ((double)i / frames);
-                            _fakeCursor = new Native.POINT { X = (int)q.X, Y = (int)q.Y };
-                            await Task.Delay(33);
-                        }
-                    }
-                    bool Through() => (Native.GetWindowLong(_hwnd, Native.GWL_EXSTYLE) & 0x20) != 0;
-                    string St() => $"yielding={_yield.Yielding}, clicks go through={Through()}, opacity {Root.Opacity:0.00}";
-                    var far = new Point(c.X, c.Y + 500);
-                    _fakeCursor = new Native.POINT { X = (int)far.X, Y = (int)far.Y }; await Task.Delay(300);
-                    await Fly(far, c, 4); await Task.Delay(250);
-                    Log.Write("yieldtest: flew in (480 px in 0.13 s): " + St());
-                    await Task.Delay(500);
-                    Log.Write("yieldtest: rested on it 0.5 s: " + St());
-                    await Fly(c, far, 3); await Task.Delay(300);
-                    await Fly(far, c, 40); await Task.Delay(250);
-                    Log.Write("yieldtest: came slowly (1.3 s): " + St());
-                    await Fly(c, far, 3); await Task.Delay(300);
-                    _testFullscreen = true; await Task.Delay(400);
-                    await Fly(far, c, 40); await Task.Delay(1200);
-                    Log.Write($"yieldtest: in a full-screen game, came slowly and rested 1.2 s: front full screen={_fullscreenFront}, " + St());
-                    await Fly(c, far, 3); await Task.Delay(400);
-                    Log.Write("yieldtest: game, cursor gone: " + St());
-                    _testFullscreen = false; _testWindowUnder = false;
-                    await Fly(far, c, 4); await Task.Delay(250);
-                    Log.Write("yieldtest: over the desktop, flew in: " + St());
-                    _fakeCursor = new Native.POINT { X = -20000, Y = -20000 }; await Task.Delay(400);
-
-                    // put away, opened or a notice shown while it makes way: never left see-through or letting clicks through
-                    _testWindowUnder = true;
-                    string Clear(string what) => $"yieldtest: {what}: {St()}, mode {_mode} -> {(!Through() && Root.Opacity > 0.95 && !_yield.Yielding ? "ok" : "FAIL")}";
-                    async Task MakeWay()
-                    {
-                        _fakeCursor = new Native.POINT { X = (int)far.X, Y = (int)far.Y }; await Task.Delay(400);
-                        await Fly(far, c, 4); await Task.Delay(220);
-                        if (!_yield.Yielding) Log.Write("yieldtest: FAIL: it did not make way before this step");
-                    }
-                    await MakeWay(); HideIsland(animate: true); await Task.Delay(1500);
-                    Log.Write(Clear("hidden while making way"));
-                    _fakeCursor = new Native.POINT { X = (int)far.X, Y = (int)far.Y };
-                    ShowIsland(); await Task.Delay(1500);
-                    Log.Write(Clear("shown again"));
-                    await MakeWay(); Expand(); await Task.Delay(900);
-                    Log.Write(Clear("opened while making way"));
-                    SetMode(Mode.Compact); await Task.Delay(1200);
-                    await MakeWay(); ShowToast("\uE916", "Test", "test", null, ms: 1500); await Task.Delay(700);
-                    Log.Write(Clear("a notice while making way"));
-                    await Task.Delay(1800); if (_mode != Mode.Compact) SetMode(Mode.Compact); await Task.Delay(1200);
-                    await MakeWay(); _settings.YieldToCursor = false; await Task.Delay(500);
-                    Log.Write(Clear("switched off while making way"));
-                    _settings.YieldToCursor = true;
-                    _fakeCursor = new Native.POINT { X = (int)far.X, Y = (int)far.Y }; await Task.Delay(500);
-                    // a screenshot hides it by Root's opacity: an animation that ended must not hold it visible
-                    Root.BeginAnimation(OpacityProperty, null); Root.Opacity = 1;
-
-                    // every size of the island: its own edge counts
-                    int size = _settings.IslandScale;
-                    foreach (int pc in new[] { 80, 100, 130 })
-                    {
-                        _settings.IslandScale = pc; ApplyIslandScale(); await Task.Delay(1500);
-                        var br = Island.PointToScreen(new Point(Island.ActualWidth, Island.ActualHeight / 2));
-                        foreach (int off in new[] { -5, 15 })
-                        {
-                            var q = new Point(br.X + off, br.Y);
-                            var away = new Point(q.X, q.Y + 500);
-                            _fakeCursor = new Native.POINT { X = (int)away.X, Y = (int)away.Y }; await Task.Delay(400);
-                            await Fly(away, q, 4); await Task.Delay(200);
-                            Log.Write($"yieldtest: size {pc}%, {Math.Abs(off)} px {(off < 0 ? "inside" : "outside")} the right edge: yielding={_yield.Yielding} -> {(_yield.Yielding == off < 0 ? "ok" : "FAIL")}");
-                        }
-                    }
-                    _fakeCursor = new Native.POINT { X = -20000, Y = -20000 };
-                    _settings.IslandScale = size; ApplyIslandScale(); await Task.Delay(1500);
-                    _testWindowUnder = false;
-
-                    // put away at a program's place: the usual place stays the usual one; back at the place of whoever is in front
-                    _settings.PlacePerApp = true; _testFrontApps = true;
-                    double home0 = Left + Width / 2;
-                    _settings.CenterX = home0; _settings.Top = Top;
-                    _settings.AppPlaces["telegram"] = [home0 - 300, Top];
-                    OnFrontApp("telegram"); await Task.Delay(1500);
-                    HideIsland(animate: true); await Task.Delay(1200);
-                    Log.Write($"yieldtest: hidden at a program's place: the usual place moved by {_settings.CenterX - home0:+0;-0;0} px -> {(Math.Abs(_settings.CenterX!.Value - home0) < 2 ? "ok" : "FAIL")}");
-                    OnFrontApp("chrome"); ShowIsland(); await Task.Delay(1800);
-                    Log.Write($"yieldtest: shown with another program in front: centre {Left + Width / 2 - home0:+0;-0;0} px from usual -> {(Math.Abs(Left + Width / 2 - home0) < 3 ? "ok" : "FAIL")}");
-                    _settings.AppPlaces.Remove("telegram");
-                    OnFrontApp(null); await Task.Delay(1500);
-
-                    // a place for each program
-                    _settings.PlacePerApp = true; _testFrontApps = true;
-                    double usual = Left + Width / 2;
-                    _settings.AppPlaces["telegram"] = [usual - 300, Top];
-                    OnFrontApp("telegram"); await Task.Delay(1500);
-                    Log.Write($"yieldtest: Telegram in front: centre {Left + Width / 2 - usual:+0;-0} px from usual, owner={_placeOwner}");
-                    OnFrontApp("chrome"); await Task.Delay(1500);
-                    Log.Write($"yieldtest: Chrome in front (no place of its own): centre {Left + Width / 2 - usual:+0;-0} px, owner={_placeOwner ?? "usual"}");
-                    OnFrontApp("telegram"); await Task.Delay(1500);
-                    _px.Snap(Left); _px.Target = Left + 120; _posActive = true; StartRendering(); await Task.Delay(1500);   // as if dragged further while Telegram is in front
-                    Log.Write($"yieldtest: moved 120 px more with Telegram in front: its place now {_settings.AppPlaces["telegram"][0] - usual:+0;-0} px, the usual place {(_settings.CenterX ?? SystemParameters.PrimaryScreenWidth / 2) - usual:+0;-0} px");
-                    AlignIsland(); await Task.Delay(1500);
-                    Log.Write($"yieldtest: 'align' with Telegram in front: its place forgotten={!_settings.AppPlaces.ContainsKey("telegram")}, centre {Left + Width / 2 - usual:+0;-0} px");
-                    Application.Current.Shutdown();
-                    return;
-                }
                 if (action == "scrubtest")   // test: the scrubber — press jumps and wakes the capsule, steps of 5, release puts it to sleep, a set value eases over 150 ms; pictures of the bar only (with --cover)
                 {
                     var dir = args.ElementAtOrDefault(r + 2) ?? System.IO.Path.GetTempPath();
@@ -1465,21 +1352,6 @@ public partial class MainWindow : Window
                     Application.Current.Shutdown();
                     return;
                 }
-                if (action == "chatbuddy")   // test: the selected character on the chat window does not cover its controls
-                {
-                    Settings.ReadOnly = true;
-                    _settings.ExpandOnHover = false; _settings.Character = "clawd"; Character.Kind = "clawd";
-                    _pinnedOpen = true; Expand();
-                    await Task.Delay(600);
-                    TabChat.IsChecked = true;
-                    await Task.Delay(3000);
-                    Rect Box(FrameworkElement e) => e.IsVisible ? e.TransformToAncestor(Root).TransformBounds(new Rect(0, 0, e.ActualWidth, e.ActualHeight)) : Rect.Empty;
-                    var buddy = Box(ChatBuddy);
-                    var chatSize = Box(ChatSizeButton);
-                    Log.Write($"chatbuddy: character {buddy.Left:0}..{buddy.Right:0} x {buddy.Top:0}..{buddy.Bottom:0}, chat controls {chatSize.Left:0}..{chatSize.Right:0} x {chatSize.Top:0}..{chatSize.Bottom:0}: {(buddy.IsEmpty || chatSize.IsEmpty ? "NOT SHOWN" : buddy.IntersectsWith(chatSize) ? "COVERED" : "clear")}");
-                    Application.Current.Shutdown();
-                    return;
-                }
                 if (action == "crashtest")   // test: an error in a timer (250 times) and in a forgotten task: the island lives on, the log stays short
                 {
                     Settings.ReadOnly = true;
@@ -1811,7 +1683,7 @@ public partial class MainWindow : Window
                             _sysHistory.NetDown.Add(Math.Max(0, 900_000 * Math.Sin(k * 14) + rnd.Next(0, 300_000)));
                         }
                         _gpuTemp = 64;
-                        _cpuTopNow = [new("Browser", 9.4), new("Game", 7.1), new("Music", 2.3), new("Editor", 1.2), new("Chat", 0.6)];
+                        _cpuTopNow = [new("Browser", 9.4), new("Game", 7.1), new("Music", 2.3), new("Editor", 1.2)];
                         var g = Grids()[0].Grid;
                         int gc = Math.Max(0, g.Cols / 2 - 6);
                         var shown = new List<Views.DesktopWidgetWindow>();
@@ -2331,12 +2203,6 @@ public partial class MainWindow : Window
                     Log.Write($"features: notes box keeps {NewNoteBox.LineCount} lines, {NewNoteBox.Text.Length} chars, box {NewNoteBox.ActualHeight:0}px");
                     Snap(dir, "notes-long");
                     NewNoteBox.Text = "";
-                    foreach (var big in new[] { false, true, false })
-                    {
-                        _settings.ChatLarge = big; ApplyChatSize(); Remeasure();
-                        await Task.Delay(400);
-                        Log.Write($"features: chat large={big}: frame {ChatFrame.Height:0}, page {ChatPage.Width:0}, window {Height:0}, screen {SystemParameters.VirtualScreenHeight:0}");
-                    }
                     var fg = Native.GetForegroundWindow();
                     Native.GetWindowThreadProcessId(fg, out uint fpid);
                     string fname = ""; try { fname = System.Diagnostics.Process.GetProcessById((int)fpid).ProcessName; } catch { /* exited meanwhile */ }
@@ -2968,7 +2834,6 @@ public partial class MainWindow : Window
         foreach (int id in new[] { 1, 2, 3, 7 }) Native.UnregisterHotKey(_hwnd, id);
         Native.RemoveClipboardFormatListener(_hwnd);
         _sideToast?.Close();
-        ShutdownChat();
         ShutdownMusicPlayer();
         _settings.Save();
         MagCapture.MarkClean();   // a normal exit: Windows did not take us down inside the magnifier
@@ -3250,7 +3115,7 @@ public partial class MainWindow : Window
 
     private void GrowWindow(double need = 0)
     {
-        // a page taller than usual (the large chat) gets the room it needs, up to the screen
+        // Keep enough room for the currently selected page, up to the screen
         double h = Math.Min(Math.Max(FullWindowHeight, need), SystemParameters.VirtualScreenHeight);
         if (Height < h) Height = h;
     }
@@ -3432,8 +3297,7 @@ public partial class MainWindow : Window
         }
         if (_pinnedOpen || _dragging || _mode != Mode.Expanded) return;
         if (IslandMenu.IsOpen) return;
-        if (IsActive && IsKeyboardFocusWithin) return;              // typing (city, chat…)
-        if (IsActive && TabChat.IsChecked == true) return;           // chatting
+        if (IsActive && IsKeyboardFocusWithin) return;              // typing in an input
         SetMode(Mode.Compact);
     }
 
@@ -3533,7 +3397,6 @@ public partial class MainWindow : Window
     private void OnPageShown()
     {
         if (TabOrganizer.IsChecked == true) RenderOrganizerPage();
-        else if (TabChat.IsChecked == true) _ = EnsureChatAsync();
         else if (TabMusic.IsChecked == true) RefreshVolume();
         else if (TabSettings.IsChecked == true) RefreshSettingsPage();
         else if (TabNotes.IsChecked == true) RenderNotes();
@@ -3592,7 +3455,7 @@ public partial class MainWindow : Window
         while (d != null)
         {
             if (d is ButtonBase or TextBoxBase or Slider or ScrollBar or InkCanvas) return true;
-            if (d is FrameworkElement fe && fe.Name is "ChatHost" or "MusicWebHost" or "MusicResults" or "ShelfList") return true;
+            if (d is FrameworkElement fe && fe.Name is "MusicWebHost" or "MusicResults" or "ShelfList") return true;
             d = d is Visual or System.Windows.Media.Media3D.Visual3D ? VisualTreeHelper.GetParent(d) : LogicalTreeHelper.GetParent(d);
         }
         return false;
@@ -3756,7 +3619,6 @@ public partial class MainWindow : Window
         if (_hidden && animate) return;
         if (_mode != Mode.Compact) SetMode(Mode.Compact);
         _hidden = true;
-        if (_yield.Reset()) StopYield(reopen: false);   // the gaze loop rests while hidden: the handle would stay see-through
         UpdateAuraVisibility();
         _posActive = false;
         _settings.Hidden = true;
@@ -3897,7 +3759,6 @@ public partial class MainWindow : Window
             CaptureFrost();
             if (fs)
             {
-                if (_yield.Reset()) ClickThrough(false);
                 Root.IsHitTestVisible = false;
                 Fade(Root, 0, 180, 0, () => { if (_fullscreenHidden) Root.Visibility = Visibility.Hidden; });
             }
@@ -3965,7 +3826,6 @@ public partial class MainWindow : Window
         Native.GetCursorPos(out var cursor);
         if (_fakeCursor is Native.POINT fake) cursor = fake;   // screenshots / tests
         CheckClickOutside(cursor);
-        UpdateYield(cursor);
         if (_mode == Mode.Compact && !_rendering && _gazeTicks % 3 != 0)
         {
             double dx = cursor.X - (Left + Width / 2) * Dpi, dy = cursor.Y - Top * Dpi;
@@ -3998,18 +3858,8 @@ public partial class MainWindow : Window
         }
 
         if (_mode == Mode.Compact) Drive(Character);
-        // the selected character on the chat window
-        bool buddy = _settings.Character == "clawd" && _mode == Mode.Expanded && TabChat.IsChecked == true;
-        var buddyVis = buddy ? Visibility.Visible : Visibility.Collapsed;
-        if (ChatBuddy.Visibility != buddyVis)
-        {
-            ChatBuddy.Visibility = buddyVis;
-            if (buddy) ChatBuddy.Greet();   // pops up over the chat and says hi
-        }
-        if (buddy) Drive(ChatBuddy, ChatBuddyMood());
-
-        // the same character keeps you company in the open menu (unless it already sits on the chat)
-        bool menu = _mode == Mode.Expanded && !buddy && _settings.Character != "none";
+        // the selected character keeps you company in the open menu
+        bool menu = _mode == Mode.Expanded && _settings.Character != "none";
         var menuVis = menu ? Visibility.Visible : Visibility.Collapsed;
         if (MenuBuddy.Visibility != menuVis)
         {
