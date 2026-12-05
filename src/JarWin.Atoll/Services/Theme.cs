@@ -15,16 +15,15 @@ public static class Theme
         "#3A1F4D", "#4A1C2C", "#4A2E12", "#2E2E2E", "#0F3D3E",
     ];
 
-    public static void Apply(bool dark, string islandHex, double glass = 1, string accentHex = "")
+    public static void Apply(bool dark, string islandHex, string accentHex = "")
     {
         var island = Parse(islandHex) ?? Colors.Black;
-        byte a = (byte)Math.Round(Math.Clamp(glass, 0.4, 1) * 255);
         var r = Application.Current.Resources;
         r["Accent"] = Solid(accentHex.Length > 0 && Parse(accentHex) is Color ac ? ac : Color.FromRgb(0x30, 0xD1, 0x58));
 
         if (dark)
         {
-            r["IslandBg"] = Solid(Color.FromArgb(a, island.R, island.G, island.B));
+            r["IslandBg"] = Solid(Color.FromRgb(island.R, island.G, island.B));
             r["GlassRim"] = Gradient(Color.FromArgb(0x24, 0xFF, 0xFF, 0xFF), Color.FromArgb(0x06, 0xFF, 0xFF, 0xFF), 0.0, 0.7);
             r["GlassShine"] = Solid(Colors.Transparent);
             r["TileBg"] = Gradient(Color.FromArgb(0x1E, 0xFF, 0xFF, 0xFF), Color.FromArgb(0x0C, 0xFF, 0xFF, 0xFF));
@@ -41,7 +40,7 @@ public static class Theme
         else
         {
             var bg = island == Colors.Black ? Color.FromRgb(0xF6, 0xF6, 0xF9) : Mix(island, Colors.White, 0.86);
-            r["IslandBg"] = Solid(Color.FromArgb(a, bg.R, bg.G, bg.B));
+            r["IslandBg"] = Solid(Color.FromRgb(bg.R, bg.G, bg.B));
             r["GlassRim"] = Solid(Color.FromArgb(0x16, 0x00, 0x00, 0x00));
             r["GlassShine"] = Solid(Colors.Transparent);
             r["TileBg"] = Gradient(Color.FromArgb(0xE8, 0xFF, 0xFF, 0xFF), Color.FromArgb(0xA8, 0xFF, 0xFF, 0xFF));
