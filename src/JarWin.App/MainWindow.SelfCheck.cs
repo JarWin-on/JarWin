@@ -152,14 +152,6 @@ public partial class MainWindow
                       _settings.AutoUpdateCheck ? null : () => { _settings.AutoUpdateCheck = true; _settings.Save(); AutoUpdateSwitch.IsChecked = true; })
                 : new(L.T("Обновления"), CheckState.Warn, L.F("Доступна версия {0} (у вас {1})", _update.Version.ToString(3), Updater.Current.ToString(3)), L.T("Обновить"), () => _ = StartUpdate()));
 
-        // calendar
-        if (_settings.CalendarIcs.Trim().Length == 0)
-            rows.Add(new(L.T("Календарь"), CheckState.Off, L.T("Не подключён. Напоминания работают и без него; ссылку календаря можно добавить на вкладке «Календарь».")));
-        else
-            rows.Add(_calendar.Error == null
-                ? new(L.T("Календарь"), CheckState.Ok, L.T("Подключён: за 10 минут до события остров напомнит, а по клику откроет ссылку на звонок."))
-                : new(L.T("Календарь"), CheckState.Bad, L.T("Не получается загрузить календарь: проверьте ссылку и интернет."), L.T("Открыть"), () => OpenTab(TabCalendar)));
-
         return rows;
     }
 
