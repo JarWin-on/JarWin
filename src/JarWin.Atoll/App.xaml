@@ -32,7 +32,6 @@
     <SolidColorBrush x:Key="AccentBlue" Color="#0A84FF"/>
     <SolidColorBrush x:Key="Danger" Color="#FF453A"/>
     <SolidColorBrush x:Key="Warm" Color="#FFD60A"/>
-    <SolidColorBrush x:Key="ClaudeOrange" Color="#D97757"/>
     <LinearGradientBrush x:Key="AccentGradient" StartPoint="0.5,0" EndPoint="0.5,1">
       <GradientStop Color="#4AE06F" Offset="0"/>
       <GradientStop Color="#27C24F" Offset="1"/>
