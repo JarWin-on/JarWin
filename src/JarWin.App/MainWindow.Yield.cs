@@ -14,10 +14,7 @@ namespace DynamicIsland;
 /// </summary>
 public partial class MainWindow
 {
-    private const int WS_EX_TRANSPARENT = 0x20;
-    private readonly CursorYield _yield = new();
     private bool _fullscreenFront;
-    private bool? _testWindowUnder;   // tests: pretend another program's window is (or isn't) under the island
     private bool _testFrontApps;      // tests: the front program comes from the test, not from Windows
 
     // the program in front (process name, lower case; null: the desktop or nothing) and whose place the island is at
@@ -25,77 +22,6 @@ public partial class MainWindow
     private string? _placeOwner;
     private uint _frontPid;
     private string? _frontPidName;
-
-    /// <summary>~30 times a second, from the gaze loop.</summary>
-    private void UpdateYield(Native.POINT cursor)
-    {
-        if (!_settings.YieldToCursor || _mode != Mode.Compact || _hidden || _fullscreenHidden || !IsLoaded)
-        {
-            if (_yield.Reset()) StopYield(reopen: false);
-            else ClickThrough(false);
-            return;
-        }
-
-        Point topLeft;
-        Point bottomRight;
-        try
-        {
-            topLeft = Island.PointToScreen(new Point(0, 0));
-            bottomRight = Island.PointToScreen(new Point(Island.ActualWidth, Island.ActualHeight));
-        }
-        catch
-        {
-            if (_yield.Reset()) StopYield(reopen: false);
-            return;
-        }
-
-        var islandBounds = new Rect(topLeft, bottomRight);
-        var pointer = new Point(cursor.X, cursor.Y);
-        bool inside = islandBounds.Contains(pointer);
-        bool windowUnder = WindowUnder(islandBounds);
-        int transition = _yield.Step(
-            Environment.TickCount64,
-            pointer,
-            inside,
-            atTopEdge: cursor.Y <= 2,
-            windowUnder: windowUnder,
-            game: _fullscreenFront);
-
-        if (transition > 0)
-        {
-            ClickThrough(true);
-            Fade(Root, 0.12, 90, 0);
-        }
-        else if (transition < 0)
-        {
-            StopYield(reopen: inside && windowUnder && !_fullscreenFront);
-        }
-    }
-
-    /// <summary>Another program's window (not the desktop, not the taskbar, not ours) lies under the island.</summary>
-    private bool WindowUnder(Rect island)
-    {
-        var fg = Native.GetForegroundWindow();
-        if (fg == IntPtr.Zero || fg == _hwnd || OwnsWindow(fg) || Native.IsIconic(fg)) return false;
-        if (Native.ClassName(fg) is "Progman" or "WorkerW" or "Shell_TrayWnd" or "Shell_SecondaryTrayWnd") return false;
-        if (!Native.GetWindowRect(fg, out var r)) return false;
-        return new Rect(r.Left, r.Top, r.Right - r.Left, r.Bottom - r.Top).IntersectsWith(island);
-    }
-
-    private void StopYield(bool reopen)
-    {
-        ClickThrough(false);
-        if (!_fullscreenHidden) Fade(Root, 1, 180, 0);
-        // the cursor rests on it: carry on as if it had just come over it (it may open on hover)
-        if (reopen) Island_MouseEnter(Island, null!);
-    }
-
-    private void ClickThrough(bool on)
-    {
-        if (_hwnd == IntPtr.Zero) return;
-        int ex = Native.GetWindowLong(_hwnd, Native.GWL_EXSTYLE);
-        Native.SetWindowLong(_hwnd, Native.GWL_EXSTYLE, on ? ex | WS_EX_TRANSPARENT : ex & ~WS_EX_TRANSPARENT);
-    }
 
     /// <summary>The program in front, by process name (lower case); null for the desktop, the taskbar, a minimized window.</summary>
     private string? AppOf(IntPtr fg)
