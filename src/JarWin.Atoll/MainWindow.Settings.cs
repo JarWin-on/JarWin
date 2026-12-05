@@ -75,6 +75,15 @@ public partial class MainWindow
 
     private void InitSettingsPage()
     {
+        // These character effects have been retired; clear their saved values while retaining
+        // the legacy JSON properties so older settings files continue to load safely.
+        if (_settings.HandDrawn || _settings.ClaudeGlow)
+        {
+            _settings.HandDrawn = false;
+            _settings.ClaudeGlow = false;
+            _settings.Save();
+        }
+
         BuildLanguageList();
         BuildThemeGallery();
         foreach (var hex in Theme.Palette)
