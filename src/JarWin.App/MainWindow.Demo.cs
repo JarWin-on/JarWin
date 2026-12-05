@@ -195,16 +195,6 @@ public partial class MainWindow
         Snap(folder, "settings-language-open");
         LanguageBox.IsDropDownOpen = false;
 
-        // the chat character typing over the chat window
-        _settings.Character = "clawd";
-        SetupAura();
-        TabChat.IsChecked = true;
-        await Task.Delay(2500);
-        _chatTypedAt = DateTime.Now.AddSeconds(30); // pretend you keep typing
-        await Task.Delay(900);
-        SnapLive(folder, "chat-buddy");
-        _chatTypedAt = default;
-
         // text tools section of the clipboard tab
         TabClip.IsChecked = true;
         TextToolsBox.Text = "Ghbdtn! 'nj ntrcn? yf,hfyysq yt d njq hfcrkflrt";
