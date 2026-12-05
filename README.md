@@ -19,7 +19,10 @@ JarWin использует исходную архитектуру и инте�
 ```powershell
 dotnet restore .\JarWin.Atoll.sln
 dotnet build .\JarWin.Atoll.sln --configuration Release
+dotnet test .\tests\DynamicIsland.Tests\DynamicIsland.Tests.csproj --configuration Release
 ```
+
+Базовые тесты Core находятся в `tests/DynamicIsland.Tests`. GitHub Actions проверяет сборки Debug/Release и запускает этот набор тестов.
 
 Версия приложения на текущем этапе: `1.0.0`. Автоматические обновления направлены на релизы репозитория JarWin.Atoll; обновления оригинального Atoll не используются.
 
