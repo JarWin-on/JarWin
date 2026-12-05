@@ -236,7 +236,7 @@ public partial class MainWindow
         TextToolsStatus.Text = L.T("Перевожу…");
         try
         {
-            var (result, from, to) = await CaptureService.TranslateDetailedAsync(text, _settings.TranslateTarget);
+            var (result, from, to) = await CaptureService.TranslateDetailedAsync(text, Loc.Lang);
             TextToolsBox.Text = result;
             TextToolsStatus.Text = $"{from.ToUpperInvariant()} → {to.ToUpperInvariant()}";
         }
