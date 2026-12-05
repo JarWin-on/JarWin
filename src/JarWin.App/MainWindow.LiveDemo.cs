@@ -118,7 +118,7 @@ public partial class MainWindow
                 _pinnedOpen = true;
                 var tab = arg switch
                 {
-                    "music" => TabMusic, "chat" => TabChat, "timer" => TabTimer,
+                    "music" => TabMusic, "timer" => TabTimer,
                     "clip" => TabClip, "notes" => TabNotes, "calendar" => TabCalendar, "system" => TabSystem,
                     "settings" => TabSettings, _ => TabHome,
                 };
