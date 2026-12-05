@@ -6,9 +6,6 @@ namespace DynamicIsland;
 
 /// <summary>
 /// Staying out of the way of other programs.
-/// Yield: a cursor flying onto the folded island over another window (a game's mouse, a hand on its way to the
-/// tabs) finds it nearly transparent and its clicks go through to the window under it; resting on it, or the
-/// very top edge, brings it back (<see cref="CursorYield"/>). In a full-screen game it stays out of the way.
 /// A place for each program: moved while a program is in front, the island remembers that place and floats
 /// there whenever that program comes to the front, and back to its usual place for the others.
 /// </summary>
