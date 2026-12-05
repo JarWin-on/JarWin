@@ -2197,12 +2197,6 @@ public partial class MainWindow : Window
                         Snap(dir, $"scale-{sc}");
                     }
                     _settings.IslandScale = 100; ApplyIslandScale();
-                    TabNotes.IsChecked = true; _pinnedOpen = true; Expand();
-                    NewNoteBox.Text = string.Join(Environment.NewLine, Enumerable.Range(1, 40).Select(i => $"line {i}: " + new string('x', 60)));
-                    await Task.Delay(1200);
-                    Log.Write($"features: notes box keeps {NewNoteBox.LineCount} lines, {NewNoteBox.Text.Length} chars, box {NewNoteBox.ActualHeight:0}px");
-                    Snap(dir, "notes-long");
-                    NewNoteBox.Text = "";
                     var fg = Native.GetForegroundWindow();
                     Native.GetWindowThreadProcessId(fg, out uint fpid);
                     string fname = ""; try { fname = System.Diagnostics.Process.GetProcessById((int)fpid).ProcessName; } catch { /* exited meanwhile */ }
@@ -3339,10 +3333,10 @@ public partial class MainWindow : Window
 
     private void Tab_Checked(object sender, RoutedEventArgs e)
     {
-        if (OrganizerPage == null || TabSettings == null) return; // during InitializeComponent
-        if (sender == TabTimer || sender == TabNotes || sender == TabCalendar)
+        if (HomeOrganizerHost == null || TabSettings == null) return; // during InitializeComponent
+        if (sender == TabTimer)
         {
-            TabOrganizer.IsChecked = true;
+            TabHome.IsChecked = true;
             return;
         }
         int index = Array.IndexOf(PageTabs.Append(TabSettings).ToArray(), sender as RadioButton);   // in the order the user sees
@@ -3371,17 +3365,17 @@ public partial class MainWindow : Window
         {
             if (rebuild)
             {
-                OrganizerPage.Children.Clear();
+                HomeOrganizerHost.Children.Clear();
                 _organizerRefresh = null;
             }
-            if (OrganizerPage.Children.Count == 0)
-                _organizerRefresh = OrganizerWidget(OrganizerPage);
+            if (HomeOrganizerHost.Children.Count == 0)
+                _organizerRefresh = OrganizerWidget(HomeOrganizerHost);
             _organizerRefresh?.Invoke();
         }
         catch (Exception ex)
         {
             Log.Write("organizer: page: " + ex);
-            OrganizerPage.Children.Clear();
+            HomeOrganizerHost.Children.Clear();
             var error = new TextBlock
             {
                 Text = L.T("Организатор не удалось загрузить. Подробности записаны в журнал."),
@@ -3389,21 +3383,21 @@ public partial class MainWindow : Window
                 Margin = new Thickness(12)
             };
             error.SetResourceReference(TextBlock.ForegroundProperty, "Fg2");
-            OrganizerPage.Children.Add(error);
+            HomeOrganizerHost.Children.Add(error);
             _organizerRefresh = null;
         }
     }
 
     private void OnPageShown()
     {
-        if (TabOrganizer.IsChecked == true) RenderOrganizerPage();
-        else if (TabMusic.IsChecked == true) RefreshVolume();
+        if (TabHome.IsChecked == true)
+        {
+            RenderOrganizerPage();
+            RefreshVolume();
+        }
+        else if (TabCustomize.IsChecked == true) RenderWidgetsPage();
         else if (TabSettings.IsChecked == true) RefreshSettingsPage();
-        else if (TabNotes.IsChecked == true) RenderNotes();
-        else if (TabCalendar.IsChecked == true) RenderCalendar();
-        else if (TabTimer.IsChecked == true) RenderTimer();
         else if (TabSystem.IsChecked == true) _ = RefreshSystemAsync(full: true);
-        else if (TabWidgets.IsChecked == true) RenderWidgetsPage();
         Remeasure();
     }
 
