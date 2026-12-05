@@ -124,8 +124,6 @@ public partial class MainWindow
 
         RefreshMusicExtras();
         UpdateProgress();
-
-        UpdateProgress();
     }
 
     private void UpdateProgress()
