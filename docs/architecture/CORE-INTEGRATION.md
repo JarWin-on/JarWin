@@ -1,14 +1,14 @@
-# Core integration in JarWin.Atoll
+# Core integration in JarWin.App
 
-This document records the first integration of the approved JarWin Core foundation into the Atoll-based application.
+This document records the first integration of the approved JarWin Core foundation into the JarWin-based application.
 
 ## Source of truth
 
-The source implementation and architecture were taken from the `JarWin-on/JarWin` repository, branch `main`. The Atoll application remains the product shell and visual foundation.
+The source implementation and architecture were taken from the `JarWin-on/JarWin` repository, branch `main`. The JarWin application remains the product shell and visual foundation.
 
 ## Imported implementation
 
-The source files are preserved under `src/JarWin.Atoll/Core/` and retain their original `JarWin.*` namespaces:
+The source files are preserved under `src/JarWin.App/Core/` and retain their original `JarWin.*` namespaces:
 
 - `Configuration`: versioned JSON settings model, asynchronous settings service, atomic writes and backup recovery.
 - `Logging`: Serilog file logger configuration.
@@ -18,13 +18,13 @@ The source files are preserved under `src/JarWin.Atoll/Core/` and retain their o
 - `Platform/SystemStateBackup`: capture-once backup of original system values.
 - `Theming`: Core appearance theme service.
 
-The Atoll application now creates a dependency-injection service provider during startup and registers these Core services through `AddJarWinCore()`.
+The JarWin application now creates a dependency-injection service provider during startup and registers these Core services through `AddJarWinCore()`.
 
-## Existing Atoll services intentionally retained
+## Existing JarWin services intentionally retained
 
-The existing `DynamicIsland.Services.Settings`, `Log`, `Theme` and `Native` classes were not overwritten or renamed. They are currently used by the Atoll shell and its existing feature code. Their gradual consolidation with Core is a separate integration task; replacing them wholesale would risk breaking persisted settings, theme resources, Win32 call sites and startup behavior.
+The existing `DynamicIsland.Services.Settings`, `Log`, `Theme` and `Native` classes were not overwritten or renamed. They are currently used by the JarWin shell and its existing feature code. Their gradual consolidation with Core is a separate integration task; replacing them wholesale would risk breaking persisted settings, theme resources, Win32 call sites and startup behavior.
 
-The existing Atoll settings model remains the active persistence path for the current shell. The imported `JarWin.Configuration.SettingsService` is registered as a Core service but is not yet substituted for `DynamicIsland.Services.Settings`.
+The existing JarWin settings model remains the active persistence path for the current shell. The imported `JarWin.Configuration.SettingsService` is registered as a Core service but is not yet substituted for `DynamicIsland.Services.Settings`.
 
 ## Architecture specifications
 
@@ -56,4 +56,4 @@ These systems require their own contracts, lifecycle, security model, tests and 
 
 ## Build and validation
 
-The GitHub Actions Windows build is the authoritative compile check for this integration. A successful CI build does not replace launching the application on Windows and manually checking startup, settings persistence, visual appearance and existing Atoll features.
+The GitHub Actions Windows build is the authoritative compile check for this integration. A successful CI build does not replace launching the application on Windows and manually checking startup, settings persistence, visual appearance and existing JarWin features.

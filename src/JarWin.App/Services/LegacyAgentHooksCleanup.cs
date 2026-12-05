@@ -21,9 +21,6 @@ public static class LegacyAgentHooksCleanup
 
         if (!claudeClean || !codexClean) return;
 
-        string atoll = Path.Combine(profile, ".atoll");
-        TryDelete(Path.Combine(atoll, "claude-hook.ps1"));
-        TryDelete(Path.Combine(atoll, "bridge.token"));
         TryDelete(Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             "DynamicIsland", "bridge.token"));

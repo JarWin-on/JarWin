@@ -50,7 +50,7 @@ public partial class MainWindow
     {
         foreach (var _ in new int[3]) _frostFree.Enqueue(new FrostFrame());
         _showFrostFrame = ShowFrostFrame;
-        _frostLoop = new Thread(FrostLoop) { IsBackground = true, Name = "Atoll glass loop", Priority = ThreadPriority.BelowNormal };
+        _frostLoop = new Thread(FrostLoop) { IsBackground = true, Name = "JarWin glass loop", Priority = ThreadPriority.BelowNormal };
         _frostLoop.Start();
         ApplyGlass();
         SetupAura();

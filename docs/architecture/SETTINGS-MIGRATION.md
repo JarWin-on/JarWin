@@ -1,11 +1,11 @@
-# Settings migration: Atoll storage to JarWin Core
+# Settings migration: JarWin storage to JarWin Core
 
 ## Current state (verified in the source)
 
 JarWin currently has two independent settings implementations:
 
-1. **Active Atoll settings**
-   - Model and persistence: `src/JarWin.Atoll/Services/Settings.cs`
+1. **Active JarWin settings**
+   - Model and persistence: `src/JarWin.App/Services/Settings.cs`
    - Runtime consumers use `Settings.Current` (for example, `MainWindow.xaml.cs`).
    - File path: `%APPDATA%\\DynamicIsland\\settings.json`.
    - This model contains the existing user preferences and feature state used by the current UI.
@@ -21,9 +21,9 @@ These stores are **not interchangeable**. Switching to Core now would make the c
 
 ## Decision
 
-Do not replace Atoll persistence during the current cleanup. Keep `Settings.Current` as the single active source of truth until the Core model, importer, and all runtime consumers are ready.
+Do not replace JarWin persistence during the current cleanup. Keep `Settings.Current` as the single active source of truth until the Core model, importer, and all runtime consumers are ready.
 
-The migration should happen after the retained Atoll settings have been audited and before the independent module system starts relying on a public settings API.
+The migration should happen after the retained JarWin settings have been audited and before the independent module system starts relying on a public settings API.
 
 ## Required migration stages
 
@@ -66,7 +66,7 @@ JARVIS settings should remain a separate domain and must not be mixed into gener
 - Move each service and UI area to the new API, then remove its old static-property access.
 - Ensure background services and module processes use the same documented contracts.
 
-### 5. Retire Atoll persistence only after proof
+### 5. Retire JarWin persistence only after proof
 
 Remove the old serializer and `Settings.Current` only when:
 
