@@ -180,7 +180,10 @@ public partial class MainWindow
 
     private void HomeMusic_Click(object sender, MouseButtonEventArgs e)
     {
-        if (!_justDragged) TabMusic.IsChecked = true;
+        if (_justDragged) return;
+        MusicPage.Visibility = MusicPage.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;
+        if (MusicPage.Visibility == Visibility.Visible) RefreshVolume();
+        Remeasure();
     }
 
     // ------------------------------------------------------------------ volume
