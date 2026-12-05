@@ -4144,8 +4144,6 @@ public partial class MainWindow : Window
         Activate();
     }
 
-    private void HideToTray_Click(object sender, RoutedEventArgs e) => Hide();
-
     private void Exit_Click(object sender, RoutedEventArgs e)
     {
         _exitRequested = true;
