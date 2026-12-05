@@ -120,7 +120,7 @@ public partial class MainWindow
                 _settings.Save();
                 Character.Kind = id;
                 preview.Cheer();
-                SetupAura(); // Claude Code lights the island orange
+                SetupAura(); // apply the selected edge aura
                 HighlightCharacter();
             };
             CharacterGallery.Children.Add(card);
