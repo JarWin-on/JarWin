@@ -96,8 +96,6 @@ public sealed class Settings
     public string SeenVersion { get; set; } = "";
     /// <summary>Themes the user made: id, name, colours, aura, scene.</summary>
     public List<CustomTheme> CustomThemes { get; set; } = [];
-    /// <summary>The chat page in its large size (sign-in pages and captchas fit).</summary>
-    public bool ChatLarge { get; set; }
     /// <summary>A Discord call as a little island to the right of the main one (instead of inside the pill).</summary>
     public bool DiscordSidePill { get; set; } = true;
     /// <summary>Off: a Discord call shows nowhere on the island (neither beside it nor inside the pill).</summary>
@@ -199,8 +197,6 @@ public sealed class Settings
     /// <summary>Attached to the top edge of the screen like a notch (true) or floating pill (false).</summary>
     public bool Docked { get; set; }
     public bool ExpandOnHover { get; set; } = false;
-    /// <summary>A cursor flying onto the island over another window (a game, a hand on its way to the tabs) goes through it.</summary>
-    public bool YieldToCursor { get; set; } = true;
     /// <summary>The island remembers where it was moved for each program in front, and floats there.</summary>
     public bool PlacePerApp { get; set; }
     /// <summary>Process name (lower case) → [centre x, top] in DIPs.</summary>
@@ -232,8 +228,6 @@ public sealed class Settings
     public Dictionary<string, List<string>> MusicPlaylistOrder { get; set; } = [];
     public List<RadioDirectory.Station> RadioLiked { get; set; } = [];
 
-    // chat
-    public string ChatProvider { get; set; } = "gemini";
     /// <summary>Desktop widgets that are on, and where each one sits (left, top in DIPs).</summary>
     public List<string> DesktopWidgets { get; set; } = [];
     public Dictionary<string, double[]> WidgetPlaces { get; set; } = [];
@@ -331,7 +325,7 @@ public sealed class Settings
             try
             {
                 var old = JsonNode.Parse(File.ReadAllText(FilePath)) as JsonObject;
-                foreach (var key in new[] { "City", "IslandPhoto", "WeatherAtmosphere", "CommandHotkey", "GlassOpacity", "ClaudeGlow", "HandDrawn", "TranslateTo", "ClaudeLastEvent", "CodexLastEvent", "GeminiVoiceApiKey", "GeminiVoiceApiKeySealed", "GeminiVoice", "GeminiVoiceVolume" })
+                foreach (var key in new[] { "City", "IslandPhoto", "WeatherAtmosphere", "CommandHotkey", "GlassOpacity", "ClaudeGlow", "HandDrawn", "TranslateTo", "ClaudeLastEvent", "CodexLastEvent", "GeminiVoiceApiKey", "GeminiVoiceApiKeySealed", "GeminiVoice", "GeminiVoiceVolume", "ChatLarge", "ChatProvider", "YieldToCursor" })
                     if (old?.Remove(key) == true) cleaned = true;
             }
             catch { /* a malformed legacy file was already handled above */ }
