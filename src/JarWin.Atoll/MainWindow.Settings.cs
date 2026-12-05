@@ -145,19 +145,6 @@ public partial class MainWindow
         UpdateShape(false);
     }
 
-    private void HandDrawn_Click(object sender, RoutedEventArgs e)
-    {
-        _settings.HandDrawn = HandDrawnSwitch.IsChecked == true;
-        _settings.Save();
-    }
-
-    private void ClaudeGlow_Click(object sender, RoutedEventArgs e)
-    {
-        _settings.ClaudeGlow = ClaudeGlowSwitch.IsChecked == true;
-        _settings.Save();
-        _auraThinking = false;
-        SetupAura();
-    }
 
     private void RefreshSettingsPage()
     {
@@ -173,9 +160,7 @@ public partial class MainWindow
         ReactiveSwitch.IsChecked = _settings.Reactive;
         MusicWavesSwitch.IsChecked = _settings.MusicWaves;
 
-        ClaudeGlowSwitch.IsChecked = _settings.ClaudeGlow;
         CleanDesktopSwitch.IsChecked = _settings.CleanDesktop;
-        HandDrawnSwitch.IsChecked = _settings.HandDrawn;
         GameStatsSwitch.IsChecked = _settings.GameStats;
         GameOnlyListedSwitch.IsChecked = _settings.GameStatsOnlyListed;
         RefreshGameAppsBlock();
