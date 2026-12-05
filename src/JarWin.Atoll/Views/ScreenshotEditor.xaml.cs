@@ -139,7 +139,7 @@ public partial class ScreenshotEditor : Window
     {
         if (string.IsNullOrEmpty(_ocrText)) await RunOcrAsync();
         if (string.IsNullOrEmpty(_ocrText)) return;
-        var to = Settings.Current.TranslateTarget;
+        var to = Loc.Lang;
         ShowResult(L.T("ПЕРЕВОД"), L.T("Перевожу…"));
         try
         {
