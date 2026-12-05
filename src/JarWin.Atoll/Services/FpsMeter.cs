@@ -124,7 +124,7 @@ public sealed class FpsMeter : IDisposable
     /// <summary>Where the elevated helper writes {pid: fps} twice a second.</summary>
     // ~\.atoll, not %LOCALAPPDATA%: the elevated helper may run outside the Store package's redirection,
     // and then both sides must still see the same file
-    public static string HelperFile => Path.Combine(Path.GetDirectoryName(ClaudeBridge.TokenPath)!, "fps-helper.json");
+    public static string HelperFile => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".atoll", "fps-helper.json");
 
     /// <summary>
     /// Started as administrator once (the same UAC prompt as granting access): adds the user to
