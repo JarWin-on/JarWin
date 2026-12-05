@@ -175,26 +175,19 @@ public partial class MainWindow
     // ================================================================ tabs: order and which ones are shown
 
     private static readonly string[] DefaultTabOrder =
-        ["TabHome", "TabMusic", "TabSystem", "TabOrganizer", "TabWidgets"];
+        ["TabHome", "TabSystem", "TabJarvis", "TabCustomize", "TabVpn"];
 
-    private RadioButton[] AllPageTabs => [TabHome, TabMusic, TabSystem, TabOrganizer, TabWidgets];
+    private RadioButton[] AllPageTabs => [TabHome, TabSystem, TabJarvis, TabCustomize, TabVpn];
 
     private RadioButton[]? _pageTabs;
 
-    /// <summary>The page tabs the way the user arranged them (hidden ones left out).</summary>
-    private RadioButton[] PageTabs => _pageTabs ??= OrderedTabs().Where(t => t == TabHome || !_settings.HiddenTabs.Contains(t.Name) || t == TabOrganizer || t == TabWidgets).ToArray();
+    /// <summary>The five primary tabs in the order chosen by the user; Settings remains at the right.</summary>
+    private RadioButton[] PageTabs => _pageTabs ??= OrderedTabs().Where(t => t == TabHome || !_settings.HiddenTabs.Contains(t.Name)).ToArray();
 
     private List<RadioButton> OrderedTabs()
     {
         var all = AllPageTabs;
         var order = _settings.TabOrder.Where(n => all.Any(t => t.Name == n) && n != "TabHome").Distinct().ToList();
-        // Migrate the previous built-in order once; preserve any genuinely custom order.
-        if (order.SequenceEqual(new[] { "TabOrganizer", "TabMusic", "TabSystem" }))
-        {
-            order = DefaultTabOrder.Where(n => n != "TabHome").ToList();
-            _settings.TabOrder = order.ToList();
-            _settings.Save();
-        }
         order.Insert(0, "TabHome");
         order.AddRange(DefaultTabOrder.Where(n => !order.Contains(n)));
         return order.Select(n => all.First(t => t.Name == n)).ToList();

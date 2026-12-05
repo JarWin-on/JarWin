@@ -3196,9 +3196,9 @@ public partial class MainWindow : Window
         }
     }
 
-    private RadioButton[] Tabs => [TabHome, TabOrganizer, TabMusic, TabSystem, TabWidgets, TabSettings];
+    private RadioButton[] Tabs => [TabHome, TabSystem, TabJarvis, TabCustomize, TabVpn, TabSettings];
 
-    private FrameworkElement[] AllPages => [HomePage, OrganizerPage, MusicPage, SystemPage, WidgetsPage, SettingsPage];
+    private FrameworkElement[] AllPages => [HomeShellPage, SystemShellPage, JarvisShellPage, CustomizeShellPage, VpnShellPage, SettingsShellPage];
 
     private FrameworkElement CurrentPage
     {
@@ -3396,14 +3396,8 @@ public partial class MainWindow : Window
 
     private void OnPageShown()
     {
-        if (TabOrganizer.IsChecked == true) RenderOrganizerPage();
-        else if (TabMusic.IsChecked == true) RefreshVolume();
-        else if (TabSettings.IsChecked == true) RefreshSettingsPage();
-        else if (TabNotes.IsChecked == true) RenderNotes();
-        else if (TabCalendar.IsChecked == true) RenderCalendar();
-        else if (TabTimer.IsChecked == true) RenderTimer();
-        else if (TabSystem.IsChecked == true) _ = RefreshSystemAsync(full: true);
-        else if (TabWidgets.IsChecked == true) RenderWidgetsPage();
+        // The six new top-level sections are deliberately empty placeholders.
+        // Page-specific initialization will be added when each section is designed.
         Remeasure();
     }
 
