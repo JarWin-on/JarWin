@@ -334,6 +334,13 @@ public partial class MainWindow
         return all.Length > 0;
     }
 
+    private static void PlayChime()
+    {
+        if (!Settings.Current.Sounds) return;
+        try { System.Media.SystemSounds.Asterisk.Play(); }
+        catch (Exception ex) { Log.Write("chime: sound: " + ex.GetType().Name + ": " + ex.Message); }
+    }
+
     // ================================================================ System tab
 
     private DateTime _batteryAt;
