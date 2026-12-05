@@ -175,9 +175,9 @@ public partial class MainWindow
     // ================================================================ tabs: order and which ones are shown
 
     private static readonly string[] DefaultTabOrder =
-        ["TabHome", "TabMusic", "TabSystem", "TabOrganizer", "TabWidgets"];
+        ["TabHome", "TabMusic", "TabChat", "TabSystem", "TabOrganizer", "TabWidgets"];
 
-    private RadioButton[] AllPageTabs => [TabHome, TabMusic, TabSystem, TabOrganizer, TabWidgets];
+    private RadioButton[] AllPageTabs => [TabHome, TabMusic, TabChat, TabSystem, TabOrganizer, TabWidgets];
 
     private RadioButton[]? _pageTabs;
 
