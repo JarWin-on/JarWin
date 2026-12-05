@@ -90,7 +90,7 @@ public partial class MainWindow
         MusicSortButton.Visibility = On(_musicSource.Id == "files" && _musicCurrentFiles.Count > 1);
     }
 
-    private void RemeasureMusic() { if (_mode == Mode.Expanded && TabMusic.IsChecked == true) Remeasure(); }
+    private void RemeasureMusic() { if (_mode == Mode.Expanded && TabHome.IsChecked == true) Remeasure(); }
 
     private void ClearMusicResults()
     {
