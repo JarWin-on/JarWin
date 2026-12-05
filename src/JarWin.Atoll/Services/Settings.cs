@@ -295,15 +295,16 @@ public sealed class Settings
             s = new Settings();
         }
         if (existed) s.Onboarded = true;   // people who already use it never get the welcome steps
+        bool cleaned = false;
         if (s.Version < CurrentVersion)
         {
             // v3: the waves were too strong → start calm
             s.LiquidWaves = false;
             s.Version = CurrentVersion;
+            cleaned = true;
         }
 
         // Remove persisted state belonging to features no longer shipped by JarWin.
-        bool cleaned = false;
         bool RemovedWidget(string id) => id == "weather" || id == "sun" || id.StartsWith("weather_", StringComparison.Ordinal);
         void CleanKeys<T>(Dictionary<string, T> values)
         {
