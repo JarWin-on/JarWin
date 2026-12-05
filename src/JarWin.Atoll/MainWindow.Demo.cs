@@ -104,13 +104,6 @@ public partial class MainWindow
             SetupAura();
             await Task.Delay(900);
             Snap(folder, "character-" + id);
-            if (id is "claude" or "clawd")
-            {
-                _settings.HandDrawn = true;
-                await Task.Delay(500);
-                Snap(folder, "character-" + id + "-sketch");
-                _settings.HandDrawn = false;
-            }
         }
         // the easter egg: all seven emotions, on the eyes and on Claude Code
         foreach (var kind in new[] { "eyes", "clawd" })
@@ -194,7 +187,7 @@ public partial class MainWindow
 
         // settings: the Behaviour section with the language list, closed and open
         TabSettings.IsChecked = true;
-        ((RadioButton)SettingsNav.Children[3]).IsChecked = true;
+        ((RadioButton)SettingsNav.Children[1]).IsChecked = true;
         await Task.Delay(900);
         Snap(folder, "settings-behavior");
         LanguageBox.IsDropDownOpen = true;
@@ -210,10 +203,6 @@ public partial class MainWindow
         _chatTypedAt = DateTime.Now.AddSeconds(30); // pretend you keep typing
         await Task.Delay(900);
         SnapLive(folder, "chat-buddy");
-        _settings.HandDrawn = true;            // the same, drawn by hand
-        await Task.Delay(700);
-        SnapLive(folder, "chat-buddy-sketch");
-        _settings.HandDrawn = false;
         _chatTypedAt = default;
 
         // text tools section of the clipboard tab
