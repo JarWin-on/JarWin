@@ -58,8 +58,6 @@ public sealed partial class CharacterView : FrameworkElement
     public double Beat { get; set; }
     /// <summary>Tint for accents (album colour); null = the app accent.</summary>
     public Color? Tint { get; set; }
-    /// <summary>Hand-drawn look: held frames (12 fps), ink outlines and a gentle line boil.</summary>
-    public bool Sketch { get; set; }
 
     private double _t;
     private double _nextBlink = 2;
@@ -82,8 +80,6 @@ public sealed partial class CharacterView : FrameworkElement
         _emote = e;
         _emoteLeft = EmoteTime;
         Hop(e == Emotion.Surprised ? 1.2 : 0.6);
-        _real += 0.0001;          // make sure the next tick redraws even in hand-drawn mode
-        _frame = -1;
         return e;
     }
 
@@ -101,9 +97,7 @@ public sealed partial class CharacterView : FrameworkElement
         _happy = 1.3;
     }
 
-    private double _real;
     private double _sinceDraw, _drawnLookX, _drawnLookY;
-    private int _frame = -1;
 
     /// <summary>Performance test only: stop drawing.</summary>
     public static bool PerfFreeze;
@@ -111,11 +105,7 @@ public sealed partial class CharacterView : FrameworkElement
     public void Tick(double dt)
     {
         if (PerfFreeze) return;
-        _real += dt;
-        // hand-drawn mode animates "on twos": the picture changes 12 times a second, not 30
-        double t = Sketch ? Math.Floor(_real * 12) / 12 : _real;
-        bool changed = t != _t;
-        _t = t;
+        _t += dt;
         _jump.Step(dt);
         if (_happy > 0) _happy -= dt;
         if (_emoteLeft > 0) _emoteLeft -= dt;
@@ -132,10 +122,6 @@ public sealed partial class CharacterView : FrameworkElement
             _nextBlink = _t + 2.2 + _rng.NextDouble() * 4;
         }
         else _blink = Math.Max(0, _blink - dt * 9);
-
-        int frame = (int)Math.Floor(_real * 12);
-        if (Sketch && frame == _frame && !changed) return;   // hold the drawing
-        _frame = frame;
 
         // a calm character breathes slowly: 15 redraws a second are enough, 8 while asleep.
         // Anything lively (an emotion, a jump, music, the eyes following the cursor) gets the full 30.
@@ -191,21 +177,6 @@ public sealed partial class CharacterView : FrameworkElement
         double breathe = Math.Sin(_t * (mood == CharacterMood.Sleep ? 1.2 : 2.2)) * 0.5;
         double y = cy + _jump.Value * 0.1 - dance + breathe;
 
-        // the line boil: each new drawing sits a hair off the last one, like retraced frames
-        bool boil = Sketch && Kind is not ("claude" or "clawd");
-        if (boil)
-        {
-            int k = _frame % 3;
-            dc.PushTransform(new TransformGroup
-            {
-                Children =
-                {
-                    new RotateTransform(Noise(k, 1) * 2.2, cx, cy),
-                    new TranslateTransform(Noise(k, 2) * 0.45, Noise(k, 3) * 0.45),
-                },
-            });
-        }
-
         switch (Kind)
         {
             case "cat": DrawCat(dc, cx, y, mood); break;
@@ -230,7 +201,6 @@ public sealed partial class CharacterView : FrameworkElement
                 break;
         }
 
-        if (boil) dc.Pop();
         if (_emoNow != Emotion.None)
         {
             if (_emoNow == Emotion.Cool && Kind is not ("clawd" or "none")) Shades(dc, cx, y - 0.5, et);
@@ -679,11 +649,7 @@ public sealed partial class CharacterView : FrameworkElement
 
     public static readonly Color ClaudeOrange = Color.FromRgb(0xD9, 0x77, 0x57);
 
-    /// <summary>
-    /// Claude: the orange starburst, one colour, no face, never spins. Like the logo animation,
-    /// the rounded rays stretch and pull back one after another - a soft wave running round the
-    /// mark - and it swells in when its mood changes (faster while thinking, with the beat for music).
-    /// </summary>
+    /// <summary>Animated orange starburst character.</summary>
     private void DrawClaude(DrawingContext dc, double cx, double cy, CharacterMood mood)
     {
         if (mood != _lastMood) { _moodSince = _t; _lastMood = mood; }
@@ -693,92 +659,22 @@ public sealed partial class CharacterView : FrameworkElement
         double depth = mood == CharacterMood.Music ? 0.14 + _beat * 0.32 : mood == CharacterMood.Sleep ? 0.05 : 0.17;
         if (_happy > 0) depth = 0.3;
 
-        // swell in after a mood change: grows from 80 % with a little overshoot
         double since = _t - _moodSince;
         double pop = since < 0.6 ? 1 - 0.2 * Math.Exp(-since * 7) * Math.Cos(since * 14) : 1;
-        int seed = _frame % 3;
-
         double[] lens = [9.8, 8.6, 9.4, 8.2, 10.0, 8.8, 9.2, 8.0, 9.8, 8.6, 9.4, 8.4];
         double[] skew = [0, 4, -3, 2, -2, 5, -4, 1, 3, -5, 2, -1];
+        var pen = new Pen(orange, 2.5) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
+        pen.Freeze();
         for (int i = 0; i < lens.Length; i++)
         {
             double phase = i * Math.PI * 2 / lens.Length;
-            // a wave travelling round the circle + a slower wobble of each ray's own
             double wave = Math.Sin(_t * speed - phase * 2) * 0.7 + Math.Sin(_t * speed * 0.43 + i * 2.3) * 0.3;
             double len = lens[i] * (1 + depth * wave) * pop;
             double ang = (i * 30 + skew[i] + Math.Sin(_t * speed * 0.5 + i) * 2 - 90) * Math.PI / 180;
             double dx = Math.Cos(ang), dy = Math.Sin(ang);
-            var a = new Point(cx + dx * 1.5, cy + dy * 1.5);
-            var b = new Point(cx + dx * len, cy + dy * len);
-            if (!Sketch)
-            {
-                var pen = new Pen(orange, 2.5) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
-                pen.Freeze();
-                dc.DrawLine(pen, a, b);
-                continue;
-            }
-            // brush stroke: slightly bent, uneven width, redrawn a little differently every frame
-            var mid = new Point((a.X + b.X) / 2 - dy * Noise(seed, i) * 0.7, (a.Y + b.Y) / 2 + dx * Noise(seed, i) * 0.7);
-            var tip = new Point(b.X + Noise(seed, i + 40) * 0.4, b.Y + Noise(seed, i + 80) * 0.4);
-            var brushPen = new Pen(orange, 2.3 + Noise(seed, i + 120) * 0.45) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round };
-            brushPen.Freeze();
-            var g = new StreamGeometry();
-            using (var c = g.Open())
-            {
-                c.BeginFigure(a, false, false);
-                c.QuadraticBezierTo(mid, tip, true, true);
-            }
-            g.Freeze();
-            dc.DrawGeometry(null, brushPen, g);
+            dc.DrawLine(pen, new Point(cx + dx * 1.5, cy + dy * 1.5), new Point(cx + dx * len, cy + dy * len));
         }
-        if (Sketch) dc.DrawGeometry(orange, null, Wobble(new EllipseGeometry(new Point(cx, cy), 3.1 * pop, 3.1 * pop), 0.35, 9));
-        else dc.DrawEllipse(orange, null, new Point(cx, cy), 3.0 * pop, 3.0 * pop);
-    }
-
-    // ------------------------------------------------------------------ hand-drawn helpers
-
-    private static double Noise(int a, int b)
-    {
-        double v = Math.Sin(a * 127.1 + b * 311.7 + 0.5) * 43758.5453;
-        return (v - Math.Floor(v)) * 2 - 1;
-    }
-
-    /// <summary>Retrace an outline by hand: the edge gets a small tremble that changes every drawing.</summary>
-    private Geometry Wobble(Geometry geometry, double amp, int salt)
-    {
-        var flat = geometry.GetFlattenedPathGeometry(0.2, ToleranceType.Absolute);
-        var sg = new StreamGeometry { FillRule = FillRule.Nonzero };
-        int seed = (_frame % 3) * 101 + salt * 17, k = 0;
-        using (var c = sg.Open())
-        {
-            foreach (var fig in flat.Figures)
-            {
-                var pts = new List<Point> { fig.StartPoint };
-                foreach (var seg in fig.Segments)
-                {
-                    if (seg is PolyLineSegment pl) pts.AddRange(pl.Points);
-                    else if (seg is LineSegment ls) pts.Add(ls.Point);
-                }
-                if (pts.Count < 3) continue;
-                var dense = new List<Point>();
-                for (int i = 0; i < pts.Count; i++)
-                {
-                    Point a = pts[i], b = pts[(i + 1) % pts.Count];
-                    var d = b - a;
-                    int n = Math.Max(1, (int)Math.Ceiling(d.Length / 2.4));
-                    for (int j = 0; j < n; j++)
-                    {
-                        var q = a + d * ((double)j / n);
-                        k++;
-                        dense.Add(new Point(q.X + Noise(seed, k) * amp, q.Y + Noise(seed + 50, k) * amp));
-                    }
-                }
-                c.BeginFigure(dense[0], true, true);
-                c.PolyLineTo(dense.Skip(1).ToList(), true, true);
-            }
-        }
-        sg.Freeze();
-        return sg;
+        dc.DrawEllipse(orange, null, new Point(cx, cy), 3.0 * pop, 3.0 * pop);
     }
 
     // ------------------------------------------------------------------ Claude Code (pixel guy)
@@ -868,30 +764,17 @@ public sealed partial class CharacterView : FrameworkElement
         double ox = cx - 7.4 * p + walk + f * 2.6 * p;
         double oy = cy + 7.3 - 9.5 * p + bob + _jump.Value * 0.1;
 
-        // pixels are collected into same-colour layers so the hand-drawn mode can trace one outline
-        var layers = new List<(Brush Brush, GeometryGroup Shape, bool Ink)>();
-        int salt = 0;
         void Px(double col, double row, double w = 1, double h = 1, Brush? b = null, bool outline = true)
         {
             b ??= body;
-            var r = new Rect(ox + col * p, oy + row * p, w * p + 0.15, h * p + 0.15);
-            if (!Sketch) { dc.DrawRectangle(b, null, r); return; }
-            if (layers.Count == 0 || layers[^1].Brush != b) layers.Add((b, new GeometryGroup { FillRule = FillRule.Nonzero }, outline));
-            layers[^1].Shape.Children.Add(new RectangleGeometry(r));
+            dc.DrawRectangle(b, null, new Rect(ox + col * p, oy + row * p, w * p + 0.15, h * p + 0.15));
         }
-        void Flush()
-        {
-            foreach (var (b, shape, outline) in layers)
-                dc.DrawGeometry(b, outline ? ink : null, Wobble(shape.GetOutlinedPathGeometry(), 0.42, ++salt));
-            layers.Clear();
-        }
+        void Flush() { }
         void Bar(Point a, Point b2, double width, Brush b)
         {
             var pen = new Pen(b, width) { StartLineCap = PenLineCap.Square, EndLineCap = PenLineCap.Square };
             pen.Freeze();
-            if (!Sketch) { dc.DrawLine(pen, a, b2); return; }
-            var line = new LineGeometry(a, b2).GetWidenedPathGeometry(pen);
-            dc.DrawGeometry(b, ink, Wobble(line, 0.3, ++salt));
+            dc.DrawLine(pen, a, b2);
         }
 
         // ---- the laptop, in front of it (to the left), seen from the side
@@ -1015,7 +898,7 @@ public sealed partial class CharacterView : FrameworkElement
                     Cells(rightEye - 0.15, eyeRow, "#.####.#.", LoveBrush);
                     break;
                 case Emotion.Dizzy:
-                    string x1 = _frame % 2 == 0 ? "#.#.#.#.#" : ".#.###.#.";
+                    string x1 = (int)Math.Floor(_t * 12) % 2 == 0 ? "#.#.#.#.#" : ".#.###.#.";
                     Cells(leftEye - 0.15, eyeRow, x1, dark);
                     Cells(rightEye - 0.15, eyeRow, x1, dark);
                     break;
