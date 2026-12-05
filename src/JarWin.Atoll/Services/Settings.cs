@@ -1,9 +1,6 @@
 using System.IO;
-using System.Security.Cryptography;
-using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using System.Text.Json.Serialization;
 
 namespace DynamicIsland.Services;
 
@@ -47,8 +44,6 @@ public sealed class Settings
     public string ThemeId { get; set; } = "";
     /// <summary>The animated scene of a season theme: spring, summer, autumn, winter (empty: none).</summary>
     public string Scene { get; set; } = "";
-    /// <summary>1 = solid (readable). Kept for old settings files.</summary>
-    public double GlassOpacity { get; set; } = 1;
     /// <summary>Jelly / ripple physics (off = calm, smooth animation).</summary>
     public bool LiquidWaves { get; set; }
     /// <summary>How strong the live waves are, 10…100.</summary>
@@ -60,10 +55,6 @@ public sealed class Settings
     /// <summary>The edge moves with the music (drips with the waves, a swell with live response); off = only touches move it.</summary>
     public bool MusicWaves { get; set; } = true;
 
-    /// <summary>Orange light under the island while a Claude character is on.</summary>
-    public bool ClaudeGlow { get; set; } = true;
-    /// <summary>Characters look hand-drawn: ink outlines that "boil", animated on twos (12 fps).</summary>
-    public bool HandDrawn { get; set; }
     /// <summary>Frosted glass: the desktop behind the island, blurred, under a tint.</summary>
     public bool Glass { get; set; } = true;
     public bool ShowCapsLock { get; set; } = true;
@@ -220,11 +211,6 @@ public sealed class Settings
     public bool HomeMusic { get; set; } = true;
     public List<string> Actions { get; set; } = ["region", "ocr", "qr"];
 
-    // actions
-    public string TranslateTo { get; set; } = "";
-    /// <summary>Where "Translate" goes: the chosen language, or the interface language when not set.</summary>
-    [System.Text.Json.Serialization.JsonIgnore]
-    public string TranslateTarget => string.IsNullOrWhiteSpace(TranslateTo) ? Loc.Lang : TranslateTo;
     /// <summary>Interface language: "" = like Windows, or en / ru / uk / es / de / pt / zh.</summary>
     public string Language { get; set; } = "";
     /// <summary>Look for a newer release on GitHub now and then.</summary>
@@ -234,8 +220,6 @@ public sealed class Settings
     public bool HomeApps { get; set; } = true;
     /// <summary>Clean desktop: hide the desktop icons (undone on exit). The taskbar is left alone.</summary>
     public bool CleanDesktop { get; set; }
-    public bool TaskbarWasAutoHide { get; set; }
-    public bool IconsWereVisible { get; set; } = true;
 
     /// <summary>The source used last in the Music tab (see MusicPlayers).</summary>
     public string MusicSource { get; set; } = "";
@@ -248,52 +232,6 @@ public sealed class Settings
 
     // chat
     public string ChatProvider { get; set; } = "gemini";
-    /// <summary>When a real event last came from Claude Code's / Codex's hook (null = never since the hooks were set up).</summary>
-    public DateTime? ClaudeLastEvent { get; set; }
-    public DateTime? CodexLastEvent { get; set; }
-    private string _geminiKey = "", _geminiKeySealed = "";
-
-    /// <summary>The Gemini key itself: kept in memory only, never written as text (see <see cref="GeminiVoiceApiKeySealed"/>).</summary>
-    [JsonIgnore]
-    public string GeminiVoiceApiKey
-    {
-        get => _geminiKey;
-        set
-        {
-            value ??= "";
-            if (value == _geminiKey) return;
-            _geminiKey = value;
-            _geminiKeySealed = Seal(value);
-            Log.Hide(value);
-        }
-    }
-
-    /// <summary>The Gemini key as written to the file: encrypted for this Windows user (DPAPI), base64.</summary>
-    public string GeminiVoiceApiKeySealed
-    {
-        get => _geminiKeySealed;
-        set
-        {
-            _geminiKeySealed = value ?? "";
-            _geminiKey = Unseal(_geminiKeySealed);
-            Log.Hide(_geminiKey);
-        }
-    }
-
-    private static string Seal(string text) => text.Length == 0 ? ""
-        : Convert.ToBase64String(ProtectedData.Protect(Encoding.UTF8.GetBytes(text), null, DataProtectionScope.CurrentUser));
-
-    private static string Unseal(string sealedText)
-    {
-        if (sealedText.Length == 0) return "";
-        try { return Encoding.UTF8.GetString(ProtectedData.Unprotect(Convert.FromBase64String(sealedText), null, DataProtectionScope.CurrentUser)); }
-        catch (Exception ex)
-        {
-            // another Windows user's or another PC's file: the key has to be entered again
-            Log.Write("settings: the Gemini key can't be decrypted (" + ex.GetType().Name + ")");
-            return "";
-        }
-    }
     /// <summary>Desktop widgets that are on, and where each one sits (left, top in DIPs).</summary>
     public List<string> DesktopWidgets { get; set; } = [];
     public Dictionary<string, double[]> WidgetPlaces { get; set; } = [];
@@ -329,8 +267,6 @@ public sealed class Settings
     /// <summary>Where the widgets are, per set of monitors (key: positions and resolutions of the monitors).</summary>
     public Dictionary<string, Dictionary<string, double[]>> WidgetLayouts { get; set; } = [];
     public List<string> WorldCities { get; set; } = ["Нью-Йорк", "Лондон", "Токио", "Париж", "Дубай", "Сидней"];
-    public string GeminiVoice { get; set; } = "Kore";
-    public int GeminiVoiceVolume { get; set; } = 100;
 
     /// <summary>The settings file; tests point it elsewhere.</summary>
     internal static string FilePath { get; set; } = Path.Combine(
@@ -344,15 +280,12 @@ public sealed class Settings
         Settings s;
         bool existed = File.Exists(FilePath);
         FirstRun = !existed;
-        string? plainKey = null;
         try
         {
             if (existed)
             {
                 var text = File.ReadAllText(FilePath);
                 s = JsonSerializer.Deserialize<Settings>(text) ?? new Settings();
-                // up to 2.0.0 the Gemini key was written as plain text
-                plainKey = (JsonNode.Parse(text) as JsonObject)?["GeminiVoiceApiKey"]?.GetValue<string>();
             }
             else s = new Settings();
         }
@@ -361,17 +294,10 @@ public sealed class Settings
             Log.Write("settings: unreadable, starting fresh (" + ex.GetType().Name + ")");
             s = new Settings();
         }
-        if (!string.IsNullOrEmpty(plainKey))
-        {
-            if (s.GeminiVoiceApiKey.Length == 0) s.GeminiVoiceApiKey = plainKey;
-            s.Save();   // written again without the plain key
-        }
-
         if (existed) s.Onboarded = true;   // people who already use it never get the welcome steps
         if (s.Version < CurrentVersion)
         {
-            // v3: glass was unreadable and the waves too much → solid & calm
-            s.GlassOpacity = 1;
+            // v3: the waves were too strong → start calm
             s.LiquidWaves = false;
             s.Version = CurrentVersion;
         }
@@ -402,7 +328,7 @@ public sealed class Settings
             try
             {
                 var old = JsonNode.Parse(File.ReadAllText(FilePath)) as JsonObject;
-                foreach (var key in new[] { "City", "IslandPhoto", "WeatherAtmosphere", "CommandHotkey" })
+                foreach (var key in new[] { "City", "IslandPhoto", "WeatherAtmosphere", "CommandHotkey", "GlassOpacity", "ClaudeGlow", "HandDrawn", "TranslateTo", "TaskbarWasAutoHide", "IconsWereVisible", "ClaudeLastEvent", "CodexLastEvent", "GeminiVoiceApiKey", "GeminiVoiceApiKeySealed", "GeminiVoice", "GeminiVoiceVolume" })
                     if (old?.Remove(key) == true) cleaned = true;
             }
             catch { /* a malformed legacy file was already handled above */ }
@@ -439,7 +365,6 @@ public sealed class Settings
         Roundness = 100;
         IdleOpacity = 100;
         Font = "";
-        GeminiVoiceApiKey = "";
         Onboarded = true;
         SeenVersion = Updater.Current.ToString(3);
         var safe = JsonSerializer.SerializeToNode(this) as JsonObject;
