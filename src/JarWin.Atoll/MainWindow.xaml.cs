@@ -2977,7 +2977,6 @@ public partial class MainWindow : Window
         _fps.Dispose();
         ShutdownControlCenter(); // taskbar and desktop icons come back
         if (_tray != null) { _tray.Visible = false; _tray.Dispose(); }
-        Application.Current.Shutdown();
     }
 
     // ================================================================ position
