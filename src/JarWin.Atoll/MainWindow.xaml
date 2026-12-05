@@ -184,37 +184,6 @@
           </StackPanel>
         </Grid>
 
-        <!-- ================= CLAUDE CODE ================= -->
-        <Grid x:Name="ClaudeView" Width="512" Margin="16,14,16,16" VerticalAlignment="Top"
-              Visibility="Collapsed" Opacity="0">
-          <StackPanel>
-            <DockPanel>
-              <TextBlock x:Name="ClaudeAgentIcon" Text="✳" FontSize="18" Foreground="{DynamicResource ClaudeOrange}" VerticalAlignment="Center"/>
-              <TextBlock x:Name="ClaudeAgentName" Text="Claude Code" FontSize="14" FontWeight="SemiBold" Margin="8,0,0,0" VerticalAlignment="Center"/>
-              <TextBlock x:Name="ClaudeProject" Style="{StaticResource Muted}" Margin="8,1,0,0" VerticalAlignment="Center"/>
-              <TextBlock x:Name="ClaudeQueue" Style="{StaticResource Muted}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
-            </DockPanel>
-            <TextBlock x:Name="ClaudeTitle" FontSize="13" Margin="0,10,0,6" TextWrapping="Wrap"/>
-            <Border Style="{StaticResource Tile}" Padding="12,10">
-              <ScrollViewer MaxHeight="170" VerticalScrollBarVisibility="Auto">
-                <TextBlock x:Name="ClaudeDetails" FontFamily="Cascadia Mono, Consolas" FontSize="12"
-                           TextWrapping="Wrap" Foreground="{DynamicResource Fg}"/>
-              </ScrollViewer>
-            </Border>
-            <StackPanel x:Name="ClaudeAskButtons" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
-              <Button Style="{StaticResource GhostPill}" Content="В терминале" Margin="0,0,8,0" Click="ClaudeTerminal_Click"/>
-              <Button Style="{StaticResource DangerPill}" Content="Запретить" Margin="0,0,8,0" Click="ClaudeDeny_Click"/>
-              <Button x:Name="ClaudeAllowButton" Style="{StaticResource AccentPill}" Content="Разрешить" Click="ClaudeAllow_Click"/>
-            </StackPanel>
-            <StackPanel x:Name="ClaudeInfoButtons" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
-              <v:CopyButton x:Name="ClaudeCopyButton" Style="{StaticResource Pill}" Margin="0,0,8,0" Click="ClaudeCopy_Click"/>
-              <Button Style="{StaticResource GhostPill}" Content="Закрыть" Click="ClaudeClose_Click"/>
-            </StackPanel>
-          </StackPanel>
-        </Grid>
-
-        
-
         <!-- ================= FILE DROP ================= -->
         <Grid x:Name="DropView" Width="500" Margin="16,14,16,16" VerticalAlignment="Top" Visibility="Collapsed" Opacity="0">
           <StackPanel>
@@ -312,10 +281,6 @@
                 </Border>
 
               </Grid>
-              <!-- Claude Code's plan (its task list), live from its hooks -->
-              <Border x:Name="ClaudePlanTile" Style="{StaticResource Tile}" Margin="4,8,4,0" Padding="14,10,14,8" Visibility="Collapsed">
-                <v:TaskListView x:Name="ClaudePlanList"/>
-              </Border>
               <!-- the notifications the island has shown (messages, Claude, timers, downloads): a stack, swipe one away -->
               <v:NotificationStack x:Name="HomeMissed" Margin="4,12,4,0"/>
               <!-- apps you dropped here: click to open -->
@@ -560,17 +525,6 @@
                     </DataTemplate>
                   </ComboBox.ItemTemplate>
                 </ComboBox>
-                <!-- the voice controls sit left, next to the chat choice: on the right the Claude Code buddy
-                     (on the chat window's edge) covered the voice button -->
-                <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" Margin="8,0,0,0">
-                  <Button x:Name="VoiceNameButton" Style="{StaticResource GhostPill}" Padding="10,5" Margin="0,0,6,0"
-                          ToolTip="Голос Gemini" Click="VoiceName_Click"/>
-                  <Button x:Name="VoiceAssistantButton" Style="{StaticResource GhostPill}" Content="Голос"
-                          Padding="10,5" Margin="0,0,6,0" ToolTip="Голосовой диалог Gemini Live"
-                          Click="VoiceAssistant_Click"/>
-                  <TextBlock x:Name="VoiceStatusText" Style="{StaticResource Muted}" MaxWidth="70" Margin="0,0,6,0"
-                             VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Visibility="Collapsed"/>
-                </StackPanel>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                   <Button x:Name="ChatSizeButton" Style="{StaticResource IconButton}" Width="30" Height="30" FontSize="12" Content="&#xE740;" ToolTip="Больше места (для входа и капчи)" Click="ChatSize_Click"/>
                   <Button Style="{StaticResource IconButton}" Width="30" Height="30" FontSize="12" Content="&#xE72C;" ToolTip="Обновить" Click="ChatReload_Click"/>
@@ -584,7 +538,7 @@
                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 </Grid>
               </Border>
-              <!-- Claude Code sits on the chat window's edge and types along with you -->
+              <!-- The selected character sits on the chat window's edge. -->
               <v:CharacterView x:Name="ChatBuddy" Grid.Row="1" Kind="clawd" HorizontalAlignment="Right" VerticalAlignment="Top"
                                Margin="0,-31,104,0" Visibility="Collapsed" Panel.ZIndex="5">
                 <v:CharacterView.LayoutTransform>
@@ -1095,66 +1049,12 @@
                       </StackPanel>
                     </Button>
                     <Button x:Name="UninstallButton" Style="{StaticResource DangerPill}" HorizontalAlignment="Left" Margin="0,10,0,0" Padding="14,7"
-                            Click="Uninstall_Click" ToolTip="Удалить приложение, автозапуск и хуки Claude Code">
+                            Click="Uninstall_Click" ToolTip="Удалить приложение и автозапуск">
                       <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xE74D;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0"/>
                         <TextBlock Text="Удалить JarWin" VerticalAlignment="Center"/>
                       </StackPanel>
                     </Button>
-                  </StackPanel>
-                </Border>
-                  </StackPanel>
-                  <StackPanel Visibility="Collapsed">
-                <Border Style="{StaticResource Tile}" Margin="0,0,0,10">
-                  <StackPanel>
-                    <StackPanel Orientation="Horizontal" Margin="0,0,0,0">
-                      <TextBlock Text="Переводить на язык" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                      <TextBox x:Name="TranslateBox" Style="{StaticResource SoftBox}" Width="60" Height="30" LostFocus="TranslateBox_LostFocus"/>
-                      <TextBlock Style="{StaticResource Muted}" Text="ru, en, uk, de…" VerticalAlignment="Center" Margin="10,0,0,0"/>
-                    </StackPanel>
-                  </StackPanel>
-                </Border>
-                  </StackPanel>
-                  <StackPanel Visibility="Collapsed">
-                <Border Style="{StaticResource Tile}" Margin="0,0,0,10">
-                  <StackPanel>
-                    <TextBlock Style="{StaticResource Caption}" Text="ГОЛОСОВОЙ АССИСТЕНТ · GEMINI LIVE"/>
-                    <TextBlock Text="API-ключ Gemini" Margin="0,8,0,4"/>
-                    <PasswordBox x:Name="GeminiVoiceApiKeyBox" Style="{StaticResource SoftPasswordBox}" Height="30"
-                                 PasswordChanged="GeminiVoiceApiKeyBox_Changed"/>
-                    <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" FontSize="11" Margin="0,5,0,0"
-                               Text="Если поле пустое, используется GEMINI_API_KEY."/>
-                    <StackPanel Margin="0,10,0,0">
-                      <v:Scrubber x:Name="VoiceVolumeSlider" Minimum="0" Maximum="100" Step="1" ValueChanged="VoiceVolumeSlider_ValueChanged"/>
-                    </StackPanel>
-                  </StackPanel>
-                </Border>
-                <Border Style="{StaticResource Tile}" Margin="0,0,0,10">
-                  <StackPanel>
-                    <DockPanel>
-                      <TextBlock Text="✳" FontSize="16" Foreground="{DynamicResource ClaudeOrange}" VerticalAlignment="Center"/>
-                      <TextBlock Style="{StaticResource Caption}" Text="CLAUDE CODE" VerticalAlignment="Center" Margin="8,0,0,0"/>
-                      <Button x:Name="ClaudeHooksButton" Style="{StaticResource Pill}" DockPanel.Dock="Right"
-                              Content="Подключить" Click="ClaudeHooks_Click"/>
-                      <Button x:Name="ClaudeCheckButton" Style="{StaticResource GhostPill}" DockPanel.Dock="Right" Margin="0,0,6,0" Padding="12,6"
-                              Content="Проверить" Click="ClaudeCheck_Click" ToolTip="Запустить установленный хук с тестовым событием и дождаться его на острове"/>
-                      <Border/>
-                    </DockPanel>
-                    <TextBlock x:Name="ClaudeHooksStatus" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,8,0,0"/>
-                  </StackPanel>
-                </Border>
-                <Border Style="{StaticResource Tile}" Margin="0,0,0,10">
-                  <StackPanel>
-                    <DockPanel>
-                      <TextBlock Text="◎" FontSize="16" Foreground="#10A37F" VerticalAlignment="Center"/>
-                      <TextBlock Style="{StaticResource Caption}" Text="CODEX (OPENAI)" VerticalAlignment="Center" Margin="8,0,0,0"/>
-                      <Button x:Name="CodexHooksButton" Style="{StaticResource Pill}" DockPanel.Dock="Right"
-                              Content="Подключить" Click="CodexHooks_Click"/>
-                      <Button x:Name="CodexCheckButton" Style="{StaticResource GhostPill}" DockPanel.Dock="Right" Margin="0,0,6,0" Padding="12,6"
-                              Content="Проверить" Click="CodexCheck_Click" ToolTip="Запустить установленный хук с тестовым событием и дождаться его на острове"/>
-                      <Border/>
-                    </DockPanel>
-                    <TextBlock x:Name="CodexHooksStatus" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,8,0,0"/>
                   </StackPanel>
                 </Border>
                   </StackPanel>
