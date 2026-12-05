@@ -562,8 +562,6 @@ public partial class MainWindow
     private void SetupAura()
     {
         var aura = Auras.FirstOrDefault(a => a.Id == _settings.Aura);
-        // the Claude Code character brings its own warm orange light
-        if (_settings.Character is "claude" or "clawd" && _settings.ClaudeGlow) aura = ("claude", "Claude", ["#D97757", "#F0A27A", "#C2552F"]);
         if (aura.Colors == null || aura.Colors.Length == 0)
         {
             _auraBrush = null;
@@ -604,19 +602,6 @@ public partial class MainWindow
             AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut },
         }));
         UpdateAuraVisibility();
-    }
-
-    private bool _auraThinking;
-
-    /// <summary>While Claude Code waits for you, its orange light breathes faster.</summary>
-    private void UpdateAuraMood(bool thinking)
-    {
-        if (_settings.Character is not ("claude" or "clawd") || !_settings.ClaudeGlow || thinking == _auraThinking) return;
-        _auraThinking = thinking;
-        AuraFill.BeginAnimation(OpacityProperty, Slow(new DoubleAnimation(thinking ? 0.5 : 0.45, thinking ? 1 : 0.9, TimeSpan.FromSeconds(thinking ? 0.8 : 3))
-        {
-            AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut },
-        }));
     }
 
     /// <summary>
