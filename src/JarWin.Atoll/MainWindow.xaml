@@ -802,7 +802,7 @@
               </Grid.ColumnDefinitions>
               <DockPanel>
                 <DockPanel DockPanel.Dock="Bottom" LastChildFill="False">
-                  <Button DockPanel.Dock="Left" Style="{StaticResource GhostPill}" Foreground="#FF6961" Content="Свернуть в трей" Click="HideToTray_Click"/>
+                  <Button DockPanel.Dock="Left" Style="{StaticResource GhostPill}" Foreground="#FF6961" Content="Закрыть JarWin" Click="Exit_Click"/>
                   <Button x:Name="DonateButton" DockPanel.Dock="Right" Style="{StaticResource GhostPill}" Padding="10,6" Visibility="Collapsed"
                           ToolTip="Поддержать разработку JarWin" Click="Donate_Click">
                     <StackPanel Orientation="Horizontal">
@@ -947,12 +947,7 @@
                 <Border Style="{StaticResource Tile}">
                   <WrapPanel x:Name="CharacterGallery"/>
                 </Border>
-                <Border Style="{StaticResource Tile}" Margin="0,10,0,0">
-                  <StackPanel>
-                    <CheckBox x:Name="HandDrawnSwitch" Style="{StaticResource Switch}" Click="HandDrawn_Click" Content="Нарисовано от руки (покадрово)"/>
-                    <CheckBox x:Name="ClaudeGlowSwitch" Style="{StaticResource Switch}" Click="ClaudeGlow_Click" Content="Оранжевая подсветка Claude"/>
-                  </StackPanel>
-                </Border>
+                
                   </StackPanel>
                   <StackPanel Tag="Поведение|&#xE713;" Visibility="Collapsed">
                 <Border Style="{StaticResource Tile}" Margin="0,0,0,10">
@@ -1109,7 +1104,7 @@
                   </StackPanel>
                 </Border>
                   </StackPanel>
-                  <StackPanel Tag="Действия|&#xE756;" Visibility="Collapsed">
+                  <StackPanel Visibility="Collapsed">
                 <Border Style="{StaticResource Tile}" Margin="0,0,0,10">
                   <StackPanel>
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,0">
@@ -1120,7 +1115,7 @@
                   </StackPanel>
                 </Border>
                   </StackPanel>
-                  <StackPanel Tag="ИИ-агенты|&#xE8BD;" Visibility="Collapsed">
+                  <StackPanel Visibility="Collapsed">
                 <Border Style="{StaticResource Tile}" Margin="0,0,0,10">
                   <StackPanel>
                     <TextBlock Style="{StaticResource Caption}" Text="ГОЛОСОВОЙ АССИСТЕНТ · GEMINI LIVE"/>
