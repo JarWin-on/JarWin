@@ -483,7 +483,7 @@
                 </ScrollViewer.Resources>
                 <StackPanel x:Name="MusicResults"/>
               </ScrollViewer>
-              <Border x:Name="MusicWebFrame" CornerRadius="18" Height="430" Margin="0,8,0,0" Background="{DynamicResource TileBg}"
+              <Border x:Name="MusicWebFrame" CornerRadius="18" Height="300" Margin="0,8,0,0" Background="{DynamicResource TileBg}"
                       BorderBrush="{DynamicResource TileStroke}" BorderThickness="1" Visibility="Collapsed">
                 <Grid x:Name="MusicWebHost">
                   <TextBlock x:Name="MusicWebNote" Text="Открываю…" Style="{StaticResource Muted}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
