@@ -294,7 +294,7 @@
 
               </Grid>
             <!-- Compact music widget embedded in Home. -->
-            <StackPanel x:Name="MusicPage" Width="572" Visibility="Collapsed" Margin="4,8,4,0">
+            <StackPanel x:Name="MusicPage" Width="572" Visibility="Visible" Margin="4,8,4,0">
               <DockPanel Margin="0,0,0,10" LastChildFill="True">
                 <Border x:Name="MusicPlaylistsPanel" DockPanel.Dock="Right" Style="{StaticResource Tile}"
                         Width="116" Margin="8,0,0,0" Padding="6" VerticalAlignment="Stretch">
