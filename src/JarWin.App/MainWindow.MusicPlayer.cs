@@ -70,7 +70,7 @@ public partial class MainWindow
     private void ShowMusicPart()
     {
         bool site = MusicSiteShown;
-        MusicPlaylistsPanel.Visibility = !site && _musicSource.Id == "files" ? Visibility.Visible : Visibility.Collapsed;
+        MusicPlaylistsPanel.Visibility = !site ? Visibility.Visible : Visibility.Collapsed;
         MusicFull.Visibility = site ? Visibility.Collapsed : Visibility.Visible;
         MusicBar.Visibility = MusicWebFrame.Visibility = site ? Visibility.Visible : Visibility.Collapsed;
         MusicPage.Width = site ? 760 : 720;
