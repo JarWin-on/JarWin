@@ -73,7 +73,7 @@ public partial class MainWindow
         MusicPlaylistsPanel.Visibility = !site ? Visibility.Visible : Visibility.Collapsed;
         MusicFull.Visibility = site ? Visibility.Collapsed : Visibility.Visible;
         MusicBar.Visibility = MusicWebFrame.Visibility = site ? Visibility.Visible : Visibility.Collapsed;
-        MusicPage.Width = site ? 760 : 720;
+        MusicPage.Width = 572;
         RefreshMusicButtons();
         RemeasureMusic();
     }
