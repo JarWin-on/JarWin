@@ -71,22 +71,6 @@ public partial class MainWindow
         scroll.Content = layout;
         body.Children.Add(scroll);
 
-        // Page heading: a clear visual start, separate from the tools and workspace.
-        var heading = new StackPanel { Margin = new Thickness(2, 0, 2, 14) };
-        var title = new TextBlock
-        {
-            Text = L.T("Организатор"),
-            FontSize = 21,
-            FontWeight = FontWeights.SemiBold,
-            FontFamily = Display,
-            Margin = new Thickness(0, 0, 0, 3)
-        };
-        title.SetResourceReference(TextBlock.ForegroundProperty, "WFg");
-        var subtitle = W(L.T("Инструменты на каждый день"), 11.5, null, Dim);
-        heading.Children.Add(title);
-        heading.Children.Add(subtitle);
-        layout.Children.Add(heading);
-
         // Actions are presented as three distinct compact tiles rather than a row of identical buttons.
         var toolsPanel = new Border
         {
