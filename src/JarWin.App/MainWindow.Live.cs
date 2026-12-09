@@ -18,6 +18,9 @@ public partial class MainWindow
     private readonly NotificationMirror _notifications = new();
 
     private PrivacyMonitor.Usage _privacy = new([], []);
+    private MediaDeviceMonitor.Snapshot _mediaDevices = new([], []);
+    private DateTime _mediaDevicesAt;
+    private bool _mediaDevicesBusy;
     private bool _discordInCall, _discordSpeaking;
     private int _unread;
     private int _slowCount;
@@ -381,10 +384,37 @@ public partial class MainWindow
         }
 
         RefreshMixer();
-        var parts = new List<string>();
-        if (_privacy.Mic.Count > 0) parts.Add("🎙 " + string.Join(", ", _privacy.Mic));
-        if (_privacy.Camera.Count > 0) parts.Add("📷 " + string.Join(", ", _privacy.Camera));
-        PrivacyText.Text = parts.Count > 0 ? string.Join("\n", parts) : L.T("Никто не использует");
+
+        // Enumerate physical capture devices separately from the privacy activity monitor.
+        if (!_mediaDevicesBusy && DateTime.Now - _mediaDevicesAt > TimeSpan.FromSeconds(5))
+        {
+            _mediaDevicesBusy = true;
+            try
+            {
+                _mediaDevices = await Task.Run(MediaDeviceMonitor.Read);
+                _mediaDevicesAt = DateTime.Now;
+            }
+            catch (Exception ex)
+            {
+                Log.Error("media devices", ex);
+            }
+            finally
+            {
+                _mediaDevicesBusy = false;
+            }
+        }
+
+        var deviceParts = new List<string>
+        {
+            "🎙 " + (_mediaDevices.Microphones.Count > 0 ? string.Join(", ", _mediaDevices.Microphones) : L.T("Микрофон не найден")),
+            "📷 " + (_mediaDevices.Cameras.Count > 0 ? string.Join(", ", _mediaDevices.Cameras) : L.T("Камера не найдена"))
+        };
+        var activeParts = new List<string>();
+        if (_privacy.Mic.Count > 0) activeParts.Add("🎙 " + string.Join(", ", _privacy.Mic));
+        if (_privacy.Camera.Count > 0) activeParts.Add("📷 " + string.Join(", ", _privacy.Camera));
+        PrivacyText.Text = string.Join("\n", deviceParts) + "\n\n" +
+            L.T("Используют сейчас:") + "\n" +
+            (activeParts.Count > 0 ? string.Join("\n", activeParts) : L.T("Никто не использует"));
 
         if (DateTime.Now - _batteryAt > TimeSpan.FromSeconds(30))
         {
