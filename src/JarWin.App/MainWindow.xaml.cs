@@ -3349,7 +3349,7 @@ public partial class MainWindow : Window
         }
         else if (TabCustomize.IsChecked == true) RenderWidgetsPage();
         else if (TabSettings.IsChecked == true) RefreshSettingsPage();
-        else if (TabSystem.IsChecked == true) _ = RefreshSystemAsync(full: true);
+        else if (TabSystem.IsChecked == true) _ = RefreshSystemAsync();
         Remeasure();
     }
 
