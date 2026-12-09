@@ -289,9 +289,19 @@ public partial class MainWindow
         if ((_gameMode || systemVisible) && !_statsBusy)
         {
             _statsBusy = true;
-            await Task.Run(_stats.Sample);
-            _statsBusy = false;
-            if (systemVisible) await RefreshSystemAsync(full: false);
+            try
+            {
+                await Task.Run(_stats.Sample);
+            }
+            catch (Exception ex)
+            {
+                Log.Error("system stats", ex);
+            }
+            finally
+            {
+                _statsBusy = false;
+            }
+            if (systemVisible) await RefreshSystemAsync();
         }
     }
 
@@ -345,13 +355,17 @@ public partial class MainWindow
 
     private DateTime _batteryAt;
 
-    private async Task RefreshSystemAsync(bool full)
+    private async Task RefreshSystemAsync()
     {
         if (_stats.Last == null && !_statsBusy)
         {
             // first sample can take seconds (perf counters warm up) - don't hold the tab for it
             _statsBusy = true;
-            _ = Task.Run(_stats.Sample).ContinueWith(_ => _statsBusy = false);
+            _ = Task.Run(_stats.Sample).ContinueWith(t =>
+            {
+                _statsBusy = false;
+                if (t.IsFaulted) Log.Error("system stats", t.Exception?.GetBaseException() ?? new InvalidOperationException("System statistics sampling failed."));
+            });
         }
         // README screenshots: calm made-up numbers instead of the real machine
         var stats = _demoMedia != null ? new SystemStats.Snapshot(23, 41, 54, 8.6, 16, "GeForce RTX 4060") : _stats.Last;
@@ -372,7 +386,7 @@ public partial class MainWindow
         if (_privacy.Camera.Count > 0) parts.Add("📷 " + string.Join(", ", _privacy.Camera));
         PrivacyText.Text = parts.Count > 0 ? string.Join("\n", parts) : L.T("Никто не использует");
 
-        if (full && DateTime.Now - _batteryAt > TimeSpan.FromSeconds(30))
+        if (DateTime.Now - _batteryAt > TimeSpan.FromSeconds(30))
         {
             _batteryAt = DateTime.Now;
             BatteryText.Text = L.T("Проверяю…");
