@@ -305,7 +305,7 @@
                               Content="&#xE710;" FontSize="12" ToolTip="Добавить папку как плейлист"
                               Click="MusicPlaylistAdd_Click"/>
                     </DockPanel>
-                    <ScrollViewer Height="118" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                    <ScrollViewer Height="170" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
                                   PanningMode="VerticalOnly" CanContentScroll="False">
                       <ScrollViewer.Resources>
                         <Style TargetType="{x:Type ScrollBar}">
