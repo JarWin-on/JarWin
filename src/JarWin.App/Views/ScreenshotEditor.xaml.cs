@@ -12,7 +12,8 @@ namespace DynamicIsland.Views;
 public partial class ScreenshotEditor : Window
 {
     private readonly BitmapSource _image;
-    private readonly Stack<Stroke> _undo = new();
+    private readonly Stack<Action> _undo = new();
+    private bool _textMode;
     private Color _color = Color.FromRgb(0xFF, 0x45, 0x3A);
     private bool _marker;
     private string? _ocrText;
@@ -39,7 +40,11 @@ public partial class ScreenshotEditor : Window
         Zoom.MaxWidth = w * Math.Max(k, 1);
         Zoom.MaxHeight = h * Math.Max(k, 1);
 
-        Ink.StrokeCollected += (_, e) => _undo.Push(e.Stroke);
+        Ink.StrokeCollected += (_, e) =>
+        {
+            var stroke = e.Stroke;
+            _undo.Push(() => Ink.Strokes.Remove(stroke));
+        };
         ApplyPen();
 
         KeyDown += OnKeyDown;
@@ -64,44 +69,89 @@ public partial class ScreenshotEditor : Window
         PenButton.Opacity = _marker ? 0.5 : 1;
         MarkerButton.Opacity = _marker ? 1 : 0.5;
         EraserButton.Opacity = 0.5;
+        TextLayer.IsHitTestVisible = false;
+        TextButton.Opacity = 0.5;
+        Ink.Cursor = Cursors.Pen;
     }
 
     private void Color_Click(object sender, RoutedEventArgs e)
     {
         _color = (Color)ColorConverter.ConvertFromString((string)((Button)sender).Tag);
-        ApplyPen();
+        if (!_textMode) ApplyPen();
     }
 
-    private void Pen_Click(object sender, RoutedEventArgs e) { _marker = false; ApplyPen(); }
-    private void Marker_Click(object sender, RoutedEventArgs e) { _marker = true; ApplyPen(); }
+    private void Pen_Click(object sender, RoutedEventArgs e) { _textMode = false; _marker = false; ApplyPen(); }
+    private void Marker_Click(object sender, RoutedEventArgs e) { _textMode = false; _marker = true; ApplyPen(); }
+
+    private void Text_Click(object sender, RoutedEventArgs e)
+    {
+        _textMode = !_textMode;
+        if (_textMode)
+        {
+            Ink.EditingMode = InkCanvasEditingMode.None;
+            TextLayer.IsHitTestVisible = true;
+            TextButton.Opacity = 1;
+            PenButton.Opacity = MarkerButton.Opacity = EraserButton.Opacity = 0.5;
+            Ink.Cursor = Cursors.IBeam;
+        }
+        else ApplyPen();
+    }
+
+    private void TextLayer_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (!_textMode) return;
+        var point = e.GetPosition(TextLayer);
+        double scale = PixelsPerScreenUnit;
+        var box = new TextBox
+        {
+            Width = Math.Min(420 * scale, Math.Max(120 * scale, Surface.Width - point.X)),
+            Height = 90 * scale,
+            FontSize = 30 * scale,
+            FontFamily = new FontFamily("Segoe UI"),
+            Foreground = new SolidColorBrush(_color),
+            CaretBrush = new SolidColorBrush(_color),
+            Background = Brushes.Transparent,
+            BorderBrush = new SolidColorBrush(Color.FromArgb(0xA0, _color.R, _color.G, _color.B)),
+            BorderThickness = new Thickness(Math.Max(1, scale)),
+            Padding = new Thickness(4 * scale),
+            TextWrapping = TextWrapping.Wrap,
+            AcceptsReturn = true,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Disabled,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+            VerticalContentAlignment = VerticalAlignment.Top
+        };
+        Canvas.SetLeft(box, Math.Clamp(point.X, 0, Math.Max(0, Surface.Width - box.Width)));
+        Canvas.SetTop(box, Math.Clamp(point.Y, 0, Math.Max(0, Surface.Height - box.Height)));
+        TextLayer.Children.Add(box);
+        _undo.Push(() => TextLayer.Children.Remove(box));
+        box.Focus();
+        Keyboard.Focus(box);
+        e.Handled = true;
+    }
 
     private void Eraser_Click(object sender, RoutedEventArgs e)
     {
+        _textMode = false;
+        TextLayer.IsHitTestVisible = false;
+        TextButton.Opacity = 0.5;
         Ink.EditingMode = InkCanvasEditingMode.EraseByStroke;
+        Ink.Cursor = Cursors.Cross;
         EraserButton.Opacity = 1;
         PenButton.Opacity = MarkerButton.Opacity = 0.5;
     }
 
     private void Undo_Click(object sender, RoutedEventArgs e)
     {
-        while (_undo.Count > 0)
-        {
-            var s = _undo.Pop();
-            if (Ink.Strokes.Contains(s)) { Ink.Strokes.Remove(s); break; }
-        }
+        if (_undo.Count == 0) return;
+        _undo.Pop().Invoke();
     }
 
     /// <summary>Picture + drawings at full resolution.</summary>
     private BitmapSource Render()
     {
-        var dv = new DrawingVisual();
-        using (var dc = dv.RenderOpen())
-        {
-            dc.DrawImage(_image, new Rect(0, 0, _image.PixelWidth, _image.PixelHeight));
-            Ink.Strokes.Draw(dc);
-        }
+        Surface.UpdateLayout();
         var rtb = new RenderTargetBitmap(_image.PixelWidth, _image.PixelHeight, 96, 96, PixelFormats.Pbgra32);
-        rtb.Render(dv);
+        rtb.Render(Surface);
         rtb.Freeze();
         return rtb;
     }
@@ -185,8 +235,8 @@ public partial class ScreenshotEditor : Window
     private void OnKeyDown(object sender, KeyEventArgs e)
     {
         if (e.Key == Key.Escape) Close();
-        else if (e.Key == Key.Z && Keyboard.Modifiers == ModifierKeys.Control) Undo_Click(this, e);
-        else if (e.Key == Key.C && Keyboard.Modifiers == ModifierKeys.Control && !ResultText.IsKeyboardFocusWithin) Copy_Click(this, e);
+        else if (e.Key == Key.Z && Keyboard.Modifiers == ModifierKeys.Control && Keyboard.FocusedElement is not TextBox) Undo_Click(this, e);
+        else if (e.Key == Key.C && Keyboard.Modifiers == ModifierKeys.Control && !ResultText.IsKeyboardFocusWithin && !TextLayer.IsKeyboardFocusWithin) Copy_Click(this, e);
         else if (e.Key == Key.S && Keyboard.Modifiers == ModifierKeys.Control) Save_Click(this, e);
     }
 }
