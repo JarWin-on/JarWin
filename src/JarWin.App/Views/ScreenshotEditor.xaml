@@ -32,6 +32,9 @@
           <Button Style="{StaticResource Swatch}" Background="#30D158" Tag="#30D158" Click="Color_Click" ToolTip="Зелёный"/>
           <Button Style="{StaticResource Swatch}" Background="#0A84FF" Tag="#0A84FF" Click="Color_Click" ToolTip="Синий"/>
           <Button Style="{StaticResource Swatch}" Background="#FFFFFF" Tag="#FFFFFF" Click="Color_Click" ToolTip="Белый"/>
+          <Button Style="{StaticResource Swatch}" Background="#000000" Tag="#000000" Click="Color_Click" ToolTip="Чёрный"/>
+          <Button Style="{StaticResource Swatch}" Background="#FF9F0A" Tag="#FF9F0A" Click="Color_Click" ToolTip="Оранжевый"/>
+          <Button Style="{StaticResource Swatch}" Background="#BF5AF2" Tag="#BF5AF2" Click="Color_Click" ToolTip="Фиолетовый"/>
           <Border Width="1" Height="20" Background="{DynamicResource TileStroke}" Margin="4,0,8,0"/>
           <Button x:Name="PenButton" Style="{StaticResource IconButton}" Content="&#xE76D;" Click="Pen_Click" ToolTip="Ручка"/>
           <Button x:Name="MarkerButton" Style="{StaticResource IconButton}" Content="&#xE7E6;" Click="Marker_Click" ToolTip="Маркер"/>
