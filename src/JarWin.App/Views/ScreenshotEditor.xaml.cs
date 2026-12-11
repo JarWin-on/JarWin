@@ -324,7 +324,10 @@ public partial class ScreenshotEditor : Window
         box.FontStyle = TextItalicButton.IsChecked == true ? FontStyles.Italic : FontStyles.Normal;
         box.TextDecorations = TextUnderlineButton.IsChecked == true ? TextDecorations.Underline : null;
         box.TextAlignment = _textAlignment;
+        box.InvalidateMeasure();
+        box.InvalidateVisual();
         PositionSelectionAdorner();
+        PositionTextFormattingToolbar();
     }
 
     private void DeleteText_Click(object sender, RoutedEventArgs e)
