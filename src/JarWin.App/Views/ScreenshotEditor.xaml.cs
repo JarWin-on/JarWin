@@ -14,6 +14,7 @@ public partial class ScreenshotEditor : Window
     private readonly BitmapSource _image;
     private readonly Stack<Action> _undo = new();
     private bool _textMode;
+    private bool _loadingTextProperties;
     private TextBox? _selectedTextBox;
     private TextBox? _dragTextBox;
     private Point _dragStartPoint;
@@ -150,6 +151,7 @@ public partial class ScreenshotEditor : Window
         if (_selectedTextBox != null)
             _selectedTextBox.BorderBrush = Brushes.Transparent;
         _selectedTextBox = box;
+        _loadingTextProperties = true;
         box.BorderBrush = new SolidColorBrush(Color.FromArgb(0xCC, 0x0A, 0x84, 0xFF));
         box.BorderThickness = new Thickness(Math.Max(1, PixelsPerScreenUnit));
         double scale = PixelsPerScreenUnit;
@@ -159,15 +161,16 @@ public partial class ScreenshotEditor : Window
         TextHeightBox.Text = Math.Round(box.Height / scale).ToString(System.Globalization.CultureInfo.InvariantCulture);
         TextColorBox.Text = box.Foreground is SolidColorBrush fg ? fg.Color.ToString() : "#FFFFFFFF";
         TextBackgroundBox.Text = box.Background is SolidColorBrush bg ? bg.Color.ToString() : "#00000000";
+        _textAlignment = box.TextAlignment;
         TextBoldButton.IsChecked = box.FontWeight == FontWeights.Bold;
         TextItalicButton.IsChecked = box.FontStyle == FontStyles.Italic;
         TextUnderlineButton.IsChecked = box.TextDecorations?.Contains(TextDecorations.Underline[0]) == true;
-        _textAlignment = box.TextAlignment;
+        _loadingTextProperties = false;
     }
 
     private void TextStyle_Changed(object sender, RoutedEventArgs e)
     {
-        if (_selectedTextBox == null) return;
+        if (_loadingTextProperties || _selectedTextBox == null) return;
         var box = _selectedTextBox;
         double scale = PixelsPerScreenUnit;
         if (!string.IsNullOrWhiteSpace(TextFontBox.Text))
