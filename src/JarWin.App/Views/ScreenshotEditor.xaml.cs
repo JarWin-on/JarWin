@@ -15,6 +15,7 @@ public partial class ScreenshotEditor : Window
     private readonly Stack<Action> _undo = new();
     private bool _textMode;
     private bool _loadingTextProperties;
+    private readonly List<System.Windows.Controls.Primitives.Thumb> _resizeHandles = new();
     private TextBox? _selectedTextBox;
     private TextBox? _dragTextBox;
     private Point _dragStartPoint;
@@ -83,7 +84,12 @@ public partial class ScreenshotEditor : Window
     private void Color_Click(object sender, RoutedEventArgs e)
     {
         _color = (Color)ColorConverter.ConvertFromString((string)((Button)sender).Tag);
-        if (!_textMode) ApplyPen();
+        if (_textMode && _selectedTextBox != null)
+        {
+            _selectedTextBox.Foreground = new SolidColorBrush(_color);
+            _selectedTextBox.CaretBrush = new SolidColorBrush(_color);
+        }
+        else if (!_textMode) ApplyPen();
     }
 
     private void Pen_Click(object sender, RoutedEventArgs e) { _textMode = false; _marker = false; ApplyPen(); }
@@ -146,6 +152,94 @@ public partial class ScreenshotEditor : Window
         e.Handled = true;
     }
 
+    private void UpdateSelectionAdorner()
+    {
+        SelectionLayer.Children.Clear();
+        _resizeHandles.Clear();
+        if (_selectedTextBox == null) return;
+
+        var outline = new Border
+        {
+            BorderBrush = new SolidColorBrush(Color.FromRgb(0x0A, 0x84, 0xFF)),
+            BorderThickness = new Thickness(Math.Max(1, PixelsPerScreenUnit)),
+            Background = Brushes.Transparent,
+            IsHitTestVisible = false
+        };
+        SelectionLayer.Children.Add(outline);
+
+        string[] directions = { "NW", "N", "NE", "E", "SE", "S", "SW", "W" };
+        foreach (string direction in directions)
+        {
+            var handle = new System.Windows.Controls.Primitives.Thumb
+            {
+                Width = 10 * PixelsPerScreenUnit,
+                Height = 10 * PixelsPerScreenUnit,
+                Background = Brushes.White,
+                BorderBrush = new SolidColorBrush(Color.FromRgb(0x0A, 0x84, 0xFF)),
+                BorderThickness = new Thickness(Math.Max(1, PixelsPerScreenUnit)),
+                Tag = direction,
+                Cursor = direction switch
+                {
+                    "N" or "S" => Cursors.SizeNS,
+                    "E" or "W" => Cursors.SizeWE,
+                    "NW" or "SE" => Cursors.SizeNWSE,
+                    _ => Cursors.SizeNESW
+                }
+            };
+            handle.DragDelta += ResizeHandle_DragDelta;
+            _resizeHandles.Add(handle);
+            SelectionLayer.Children.Add(handle);
+        }
+        PositionSelectionAdorner();
+    }
+
+    private void PositionSelectionAdorner()
+    {
+        if (_selectedTextBox == null || SelectionLayer.Children.Count != 9) return;
+        double left = Canvas.GetLeft(_selectedTextBox);
+        double top = Canvas.GetTop(_selectedTextBox);
+        double width = _selectedTextBox.Width;
+        double height = _selectedTextBox.Height;
+        var outline = (Border)SelectionLayer.Children[0];
+        Canvas.SetLeft(outline, left);
+        Canvas.SetTop(outline, top);
+        outline.Width = width;
+        outline.Height = height;
+
+        for (int i = 0; i < _resizeHandles.Count; i++)
+        {
+            var handle = _resizeHandles[i];
+            string direction = (string)handle.Tag;
+            double x = direction.Contains('W') ? left - handle.Width / 2
+                : direction.Contains('E') ? left + width - handle.Width / 2 : left + width / 2 - handle.Width / 2;
+            double y = direction.Contains('N') ? top - handle.Height / 2
+                : direction.Contains('S') ? top + height - handle.Height / 2 : top + height / 2 - handle.Height / 2;
+            Canvas.SetLeft(handle, x);
+            Canvas.SetTop(handle, y);
+        }
+    }
+
+    private void ResizeHandle_DragDelta(object sender, System.Windows.Controls.Primitives.DragDeltaEventArgs e)
+    {
+        if (_selectedTextBox == null || sender is not System.Windows.Controls.Primitives.Thumb handle) return;
+        var box = _selectedTextBox;
+        string direction = (string)handle.Tag;
+        double left = Canvas.GetLeft(box), top = Canvas.GetTop(box);
+        double right = left + box.Width, bottom = top + box.Height;
+        double minWidth = 40 * PixelsPerScreenUnit, minHeight = 24 * PixelsPerScreenUnit;
+
+        if (direction.Contains('W')) left = Math.Clamp(left + e.HorizontalChange, 0, right - minWidth);
+        if (direction.Contains('E')) right = Math.Clamp(right + e.HorizontalChange, left + minWidth, Surface.Width);
+        if (direction.Contains('N')) top = Math.Clamp(top + e.VerticalChange, 0, bottom - minHeight);
+        if (direction.Contains('S')) bottom = Math.Clamp(bottom + e.VerticalChange, top + minHeight, Surface.Height);
+
+        Canvas.SetLeft(box, left);
+        Canvas.SetTop(box, top);
+        box.Width = right - left;
+        box.Height = bottom - top;
+        PositionSelectionAdorner();
+    }
+
     private void SelectTextBox(TextBox box)
     {
         _selectedTextBox = box;
@@ -153,17 +247,13 @@ public partial class ScreenshotEditor : Window
         box.BorderBrush = Brushes.Transparent;
         box.BorderThickness = new Thickness(0);
         double scale = PixelsPerScreenUnit;
-        TextFontBox.Text = box.FontFamily.Source;
-        TextFontSizeBox.Text = Math.Round(box.FontSize / scale, 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
-        TextWidthBox.Text = Math.Round(box.Width / scale).ToString(System.Globalization.CultureInfo.InvariantCulture);
-        TextHeightBox.Text = Math.Round(box.Height / scale).ToString(System.Globalization.CultureInfo.InvariantCulture);
-        TextColorBox.Text = box.Foreground is SolidColorBrush fg ? fg.Color.ToString() : "#FFFFFFFF";
-        TextBackgroundBox.Text = box.Background is SolidColorBrush bg ? bg.Color.ToString() : "#00000000";
+        TextSizeBox.Text = Math.Round(box.FontSize / scale, 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
         _textAlignment = box.TextAlignment;
         TextBoldButton.IsChecked = box.FontWeight == FontWeights.Bold;
         TextItalicButton.IsChecked = box.FontStyle == FontStyles.Italic;
         TextUnderlineButton.IsChecked = box.TextDecorations?.Contains(TextDecorations.Underline[0]) == true;
         _loadingTextProperties = false;
+        UpdateSelectionAdorner();
     }
 
     private void TextStyle_Changed(object sender, RoutedEventArgs e)
@@ -171,34 +261,14 @@ public partial class ScreenshotEditor : Window
         if (_loadingTextProperties || _selectedTextBox == null) return;
         var box = _selectedTextBox;
         double scale = PixelsPerScreenUnit;
-        if (!string.IsNullOrWhiteSpace(TextFontBox.Text))
-            box.FontFamily = new FontFamily(TextFontBox.Text.Trim());
-        if (double.TryParse(TextFontSizeBox.Text, System.Globalization.NumberStyles.Float,
+        if (double.TryParse(TextSizeBox.Text, System.Globalization.NumberStyles.Float,
                 System.Globalization.CultureInfo.InvariantCulture, out double fontSize))
             box.FontSize = Math.Clamp(fontSize, 6, 300) * scale;
-        if (double.TryParse(TextWidthBox.Text, System.Globalization.NumberStyles.Float,
-                System.Globalization.CultureInfo.InvariantCulture, out double width))
-            box.Width = Math.Clamp(width, 40, Surface.Width / scale) * scale;
-        if (double.TryParse(TextHeightBox.Text, System.Globalization.NumberStyles.Float,
-                System.Globalization.CultureInfo.InvariantCulture, out double height))
-            box.Height = Math.Clamp(height, 24, Surface.Height / scale) * scale;
-        if (TryReadColor(TextColorBox.Text, out var foreground))
-        {
-            box.Foreground = new SolidColorBrush(foreground);
-            box.CaretBrush = new SolidColorBrush(foreground);
-        }
-        if (TryReadColor(TextBackgroundBox.Text, out var background))
-            box.Background = new SolidColorBrush(background);
         box.FontWeight = TextBoldButton.IsChecked == true ? FontWeights.Bold : FontWeights.Normal;
         box.FontStyle = TextItalicButton.IsChecked == true ? FontStyles.Italic : FontStyles.Normal;
         box.TextDecorations = TextUnderlineButton.IsChecked == true ? TextDecorations.Underline : null;
         box.TextAlignment = _textAlignment;
-    }
-
-    private static bool TryReadColor(string value, out Color color)
-    {
-        try { color = (Color)ColorConverter.ConvertFromString(value.Trim())!; return true; }
-        catch { color = Colors.Transparent; return false; }
+        PositionSelectionAdorner();
     }
 
     private void AlignLeft_Click(object sender, RoutedEventArgs e) { _textAlignment = TextAlignment.Left; TextStyle_Changed(sender, e); }
@@ -213,6 +283,7 @@ public partial class ScreenshotEditor : Window
         _undo.Push(() => { TextLayer.Children.Add(box); Canvas.SetLeft(box, left); Canvas.SetTop(box, top); SelectTextBox(box); });
         TextLayer.Children.Remove(box);
         _selectedTextBox = null;
+        UpdateSelectionAdorner();
     }
 
     private void TextBox_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -241,6 +312,7 @@ public partial class ScreenshotEditor : Window
         if (_dragTextBox == null) return;
         _dragTextBox.ReleaseMouseCapture();
         _dragTextBox = null;
+        PositionSelectionAdorner();
         e.Handled = true;
     }
 
@@ -265,10 +337,21 @@ public partial class ScreenshotEditor : Window
     private BitmapSource Render()
     {
         Surface.UpdateLayout();
-        var rtb = new RenderTargetBitmap(_image.PixelWidth, _image.PixelHeight, 96, 96, PixelFormats.Pbgra32);
-        rtb.Render(Surface);
-        rtb.Freeze();
-        return rtb;
+        var oldVisibility = SelectionLayer.Visibility;
+        SelectionLayer.Visibility = Visibility.Collapsed;
+        try
+        {
+            Surface.UpdateLayout();
+            var rtb = new RenderTargetBitmap(_image.PixelWidth, _image.PixelHeight, 96, 96, PixelFormats.Pbgra32);
+            rtb.Render(Surface);
+            rtb.Freeze();
+            return rtb;
+        }
+        finally
+        {
+            SelectionLayer.Visibility = oldVisibility;
+            Surface.UpdateLayout();
+        }
     }
 
     private void Copy_Click(object sender, RoutedEventArgs e)
