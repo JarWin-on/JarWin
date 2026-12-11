@@ -65,32 +65,13 @@
         </StackPanel>
       </Grid>
 
-      <!-- Full text formatting toolbar -->
+      <!-- Compact text formatting toolbar -->
       <Border Grid.Row="1" Margin="2,0,2,10" Padding="8,6" CornerRadius="12"
               Background="{DynamicResource IslandBg}" BorderBrush="{DynamicResource TileStroke}" BorderThickness="1">
-        <WrapPanel VerticalAlignment="Center">
-          <TextBlock Text="Шрифт" VerticalAlignment="Center" Margin="2,0,5,0" Foreground="{DynamicResource Fg}"/>
-          <ComboBox x:Name="TextFontBox" Width="132" IsEditable="True" Text="Segoe UI"
-                    SelectionChanged="TextStyle_Changed" LostKeyboardFocus="TextStyle_Changed" Margin="0,0,10,0">
-            <ComboBoxItem Content="Segoe UI"/><ComboBoxItem Content="Arial"/>
-            <ComboBoxItem Content="Calibri"/><ComboBoxItem Content="Verdana"/>
-            <ComboBoxItem Content="Georgia"/><ComboBoxItem Content="Consolas"/>
-            <ComboBoxItem Content="Times New Roman"/>
-          </ComboBox>
-          <TextBlock Text="Размер" VerticalAlignment="Center" Margin="0,0,5,0" Foreground="{DynamicResource Fg}"/>
-          <TextBox x:Name="TextFontSizeBox" Width="42" Text="30" VerticalContentAlignment="Center"
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <TextBlock Text="Размер" VerticalAlignment="Center" Margin="2,0,6,0" Foreground="{DynamicResource Fg}"/>
+          <TextBox x:Name="TextSizeBox" Width="48" Text="30" VerticalContentAlignment="Center"
                    LostFocus="TextStyle_Changed" Margin="0,0,10,0"/>
-          <TextBlock Text="Блок Ш×В" VerticalAlignment="Center" Margin="0,0,5,0" Foreground="{DynamicResource Fg}"/>
-          <TextBox x:Name="TextWidthBox" Width="48" Text="420" VerticalContentAlignment="Center"
-                   LostFocus="TextStyle_Changed" Margin="0,0,4,0"/>
-          <TextBox x:Name="TextHeightBox" Width="48" Text="90" VerticalContentAlignment="Center"
-                   LostFocus="TextStyle_Changed" Margin="0,0,10,0"/>
-          <TextBlock Text="Текст" VerticalAlignment="Center" Margin="0,0,5,0" Foreground="{DynamicResource Fg}"/>
-          <TextBox x:Name="TextColorBox" Width="76" Text="#FFFFFFFF" VerticalContentAlignment="Center"
-                   LostFocus="TextStyle_Changed" Margin="0,0,8,0"/>
-          <TextBlock Text="Фон" VerticalAlignment="Center" Margin="0,0,5,0" Foreground="{DynamicResource Fg}"/>
-          <TextBox x:Name="TextBackgroundBox" Width="76" Text="#00000000" VerticalContentAlignment="Center"
-                   LostFocus="TextStyle_Changed" Margin="0,0,8,0"/>
           <ToggleButton x:Name="TextBoldButton" Content="Ж" FontWeight="Bold" Width="30" Height="28"
                         Checked="TextStyle_Changed" Unchecked="TextStyle_Changed" ToolTip="Жирный"/>
           <ToggleButton x:Name="TextItalicButton" Content="К" FontStyle="Italic" Width="30" Height="28"
@@ -101,9 +82,7 @@
           <Button Style="{StaticResource IconButton}" Content="&#xE1F3;" Click="AlignCenter_Click" ToolTip="По центру"/>
           <Button Style="{StaticResource IconButton}" Content="&#xE1F4;" Click="AlignRight_Click" ToolTip="По правому краю"/>
           <Button Style="{StaticResource IconButton}" Content="&#xE74D;" Click="DeleteText_Click" ToolTip="Удалить выбранную надпись"/>
-          <TextBlock Text="Ctrl + перетаскивание — переместить" VerticalAlignment="Center"
-                     Margin="8,0,0,0" FontSize="10" Foreground="{DynamicResource Fg}"/>
-        </WrapPanel>
+        </StackPanel>
       </Border>
 
       <!-- picture + ink -->
@@ -114,6 +93,7 @@
             <InkCanvas x:Name="Ink" Background="Transparent" Cursor="Pen"/>
             <Canvas x:Name="TextLayer" Background="Transparent" IsHitTestVisible="False"
                     MouseLeftButtonDown="TextLayer_MouseLeftButtonDown"/>
+            <Canvas x:Name="SelectionLayer" Background="Transparent" IsHitTestVisible="True"/>
           </Grid>
         </Viewbox>
       </Border>
