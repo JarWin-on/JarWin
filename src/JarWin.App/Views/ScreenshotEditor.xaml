@@ -75,8 +75,8 @@
             <InkCanvas x:Name="Ink" Background="Transparent" Cursor="Pen"/>
             <Canvas x:Name="TextLayer" Background="Transparent" IsHitTestVisible="False"
                     MouseLeftButtonDown="TextLayer_MouseLeftButtonDown"/>
-            <Canvas x:Name="SelectionLayer" Background="Transparent" IsHitTestVisible="True"/>
-            <Canvas x:Name="EditorOverlayLayer" Background="Transparent" IsHitTestVisible="True">
+            <Canvas x:Name="SelectionLayer" Background="{x:Null}" IsHitTestVisible="True"/>
+            <Canvas x:Name="EditorOverlayLayer" Background="{x:Null}" IsHitTestVisible="True">
               <Border x:Name="TextFormattingToolbar" Visibility="Collapsed" Padding="8,6"
                       CornerRadius="12" Background="{DynamicResource IslandBg}"
                       BorderBrush="{DynamicResource TileStroke}" BorderThickness="1">
