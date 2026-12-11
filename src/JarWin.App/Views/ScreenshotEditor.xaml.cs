@@ -235,6 +235,42 @@ public partial class ScreenshotEditor : Window
             Canvas.SetLeft(handle, x);
             Canvas.SetTop(handle, y);
         }
+        PositionTextFormattingToolbar();
+    }
+
+    private void PositionTextFormattingToolbar()
+    {
+        if (_selectedTextBox == null || TextFormattingToolbar.Visibility != Visibility.Visible) return;
+
+        TextFormattingToolbar.Measure(new Size(Surface.Width, Surface.Height));
+        double toolbarWidth = TextFormattingToolbar.DesiredSize.Width;
+        double toolbarHeight = TextFormattingToolbar.DesiredSize.Height;
+        double left = Canvas.GetLeft(_selectedTextBox);
+        double top = Canvas.GetTop(_selectedTextBox);
+        double right = left + _selectedTextBox.Width;
+        double bottom = top + _selectedTextBox.Height;
+        double gap = 10 * PixelsPerScreenUnit;
+
+        var candidates = new (double X, double Y)[]
+        {
+            (left + (right - left - toolbarWidth) / 2, top - toolbarHeight - gap),
+            (left + (right - left - toolbarWidth) / 2, bottom + gap),
+            (right + gap, top + (bottom - top - toolbarHeight) / 2),
+            (left - toolbarWidth - gap, top + (bottom - top - toolbarHeight) / 2)
+        };
+
+        int fit = Array.FindIndex(candidates, p =>
+            p.X >= 0 && p.Y >= 0 &&
+            p.X + toolbarWidth <= Surface.Width &&
+            p.Y + toolbarHeight <= Surface.Height);
+
+        double x = fit >= 0 ? candidates[fit].X
+            : Math.Clamp(left, 0, Math.Max(0, Surface.Width - toolbarWidth));
+        double y = fit >= 0 ? candidates[fit].Y
+            : Math.Clamp(top - toolbarHeight - gap, 0, Math.Max(0, Surface.Height - toolbarHeight));
+
+        Canvas.SetLeft(TextFormattingToolbar, x);
+        Canvas.SetTop(TextFormattingToolbar, y);
     }
 
     private void ResizeHandle_DragDelta(object sender, System.Windows.Controls.Primitives.DragDeltaEventArgs e)
