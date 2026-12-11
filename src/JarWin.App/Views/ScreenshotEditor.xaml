@@ -19,9 +19,13 @@
         <RowDefinition Height="Auto"/>
       </Grid.RowDefinitions>
 
-      <!-- toolbar (also the drag handle) -->
+      <!-- toolbar: tools and screenshot actions use separate rows to prevent overlap -->
       <Grid Background="Transparent" MouseLeftButtonDown="Toolbar_MouseLeftButtonDown" Margin="2,0,2,10">
-        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <StackPanel Grid.Row="0" Orientation="Horizontal" VerticalAlignment="Center">
           <Button Style="{StaticResource Swatch}" Background="#FF453A" Tag="#FF453A" Click="Color_Click" ToolTip="Красный"/>
           <Button Style="{StaticResource Swatch}" Background="#FFD60A" Tag="#FFD60A" Click="Color_Click" ToolTip="Жёлтый"/>
           <Button Style="{StaticResource Swatch}" Background="#30D158" Tag="#30D158" Click="Color_Click" ToolTip="Зелёный"/>
@@ -31,14 +35,15 @@
           <Button x:Name="PenButton" Style="{StaticResource IconButton}" Content="&#xE76D;" Click="Pen_Click" ToolTip="Ручка"/>
           <Button x:Name="MarkerButton" Style="{StaticResource IconButton}" Content="&#xE7E6;" Click="Marker_Click" ToolTip="Маркер"/>
           <Button x:Name="EraserButton" Style="{StaticResource IconButton}" Content="&#xE75C;" Click="Eraser_Click" ToolTip="Ластик"/>
-          <Button Style="{StaticResource IconButton}" Content="&#xE7A7;" Click="Undo_Click" ToolTip="Отменить (Ctrl+Z)"/>
+          <Button Style="{StaticResource IconButton}" Content="&#xE7A7;" Click="Undo_Click" ToolTip="Отменить последнее действие (Ctrl+Z)"/>
+          <Button x:Name="TextButton" Style="{StaticResource Pill}" Content="Текст" Click="Text_Click" Margin="6,0,0,0" ToolTip="Добавить текст на скриншот"/>
         </StackPanel>
 
-        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,8,0,0">
           <Button Style="{StaticResource Pill}" Click="Ocr_Click" Margin="0,0,6,0">
             <StackPanel Orientation="Horizontal">
               <TextBlock Text="&#xE8D2;" FontFamily="{StaticResource IconFont}" VerticalAlignment="Center" Margin="0,0,6,0"/>
-              <TextBlock Text="Текст"/>
+              <TextBlock Text="Распознать"/>
             </StackPanel>
           </Button>
           <Button Style="{StaticResource Pill}" Click="Translate_Click" Margin="0,0,6,0">
@@ -65,6 +70,8 @@
           <Grid x:Name="Surface">
             <Image x:Name="Picture" Stretch="Fill"/>
             <InkCanvas x:Name="Ink" Background="Transparent" Cursor="Pen"/>
+            <Canvas x:Name="TextLayer" Background="Transparent" IsHitTestVisible="False"
+                    MouseLeftButtonDown="TextLayer_MouseLeftButtonDown"/>
           </Grid>
         </Viewbox>
       </Border>
