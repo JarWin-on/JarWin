@@ -271,10 +271,6 @@ public partial class ScreenshotEditor : Window
         PositionSelectionAdorner();
     }
 
-    private void AlignLeft_Click(object sender, RoutedEventArgs e) { _textAlignment = TextAlignment.Left; TextStyle_Changed(sender, e); }
-    private void AlignCenter_Click(object sender, RoutedEventArgs e) { _textAlignment = TextAlignment.Center; TextStyle_Changed(sender, e); }
-    private void AlignRight_Click(object sender, RoutedEventArgs e) { _textAlignment = TextAlignment.Right; TextStyle_Changed(sender, e); }
-
     private void DeleteText_Click(object sender, RoutedEventArgs e)
     {
         if (_selectedTextBox == null) return;
