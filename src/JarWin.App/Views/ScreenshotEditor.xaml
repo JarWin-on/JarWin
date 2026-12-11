@@ -84,9 +84,18 @@
                   <DropShadowEffect BlurRadius="16" ShadowDepth="3" Opacity="0.35"/>
                 </Border.Effect>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                  <TextBox x:Name="TextSizeBox" Width="54" Text="30" VerticalContentAlignment="Center"
-                           TextChanged="TextStyle_Changed" LostFocus="TextStyle_Changed"
-                           Margin="0,0,6,0" ToolTip="Размер текста"/>
+                  <Border Width="42" Height="30" Margin="0,0,6,0" Padding="2"
+                          CornerRadius="8" Background="{DynamicResource IslandBg}"
+                          BorderBrush="{DynamicResource TileStroke}" BorderThickness="1"
+                          VerticalAlignment="Center" ToolTip="Размер текста">
+                    <TextBox x:Name="TextSizeBox" Text="30" MaxLength="2"
+                             VerticalContentAlignment="Center" HorizontalContentAlignment="Center"
+                             TextChanged="TextStyle_Changed" LostFocus="TextStyle_Changed"
+                             PreviewTextInput="TextSize_PreviewTextInput"
+                             Background="Transparent" BorderThickness="0"
+                             Foreground="{DynamicResource Fg}" CaretBrush="{DynamicResource Fg}"
+                             FontSize="13" FontWeight="SemiBold" Padding="0"/>
+                  </Border>
                   <ToggleButton x:Name="TextBoldButton" Content="Ж" FontWeight="Bold" Width="28" Height="28"
                                 Checked="TextStyle_Changed" Unchecked="TextStyle_Changed" ToolTip="Жирный"/>
                   <ToggleButton x:Name="TextItalicButton" Content="К" FontStyle="Italic" Width="28" Height="28"
