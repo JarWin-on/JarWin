@@ -15,7 +15,6 @@
     <Grid>
       <Grid.RowDefinitions>
         <RowDefinition Height="Auto"/>
-        <RowDefinition Height="Auto"/>
         <RowDefinition Height="*"/>
         <RowDefinition Height="Auto"/>
       </Grid.RowDefinitions>
@@ -68,25 +67,8 @@
         </StackPanel>
       </Grid>
 
-      <!-- Compact text formatting toolbar -->
-      <Border Grid.Row="1" Margin="2,0,2,10" Padding="8,6" CornerRadius="12"
-              Background="{DynamicResource IslandBg}" BorderBrush="{DynamicResource TileStroke}" BorderThickness="1">
-        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-          <TextBlock Text="Размер" VerticalAlignment="Center" Margin="2,0,6,0" Foreground="{DynamicResource Fg}"/>
-          <TextBox x:Name="TextSizeBox" Width="48" Text="30" VerticalContentAlignment="Center"
-                   LostFocus="TextStyle_Changed" Margin="0,0,10,0"/>
-          <ToggleButton x:Name="TextBoldButton" Content="Ж" FontWeight="Bold" Width="30" Height="28"
-                        Checked="TextStyle_Changed" Unchecked="TextStyle_Changed" ToolTip="Жирный"/>
-          <ToggleButton x:Name="TextItalicButton" Content="К" FontStyle="Italic" Width="30" Height="28"
-                        Checked="TextStyle_Changed" Unchecked="TextStyle_Changed" ToolTip="Курсив"/>
-          <ToggleButton x:Name="TextUnderlineButton" Content="Ч" Width="30" Height="28"
-                        Checked="TextStyle_Changed" Unchecked="TextStyle_Changed" ToolTip="Подчёркивание"/>
-          <Button Style="{StaticResource IconButton}" Content="&#xE74D;" Click="DeleteText_Click" ToolTip="Удалить выбранную надпись"/>
-        </StackPanel>
-      </Border>
-
       <!-- picture + ink -->
-      <Border Grid.Row="2" CornerRadius="16" ClipToBounds="True" x:Name="CanvasHost">
+      <Border Grid.Row="1" CornerRadius="16" ClipToBounds="True" x:Name="CanvasHost">
         <Viewbox x:Name="Zoom" Stretch="Uniform">
           <Grid x:Name="Surface">
             <Image x:Name="Picture" Stretch="Fill"/>
@@ -94,12 +76,39 @@
             <Canvas x:Name="TextLayer" Background="Transparent" IsHitTestVisible="False"
                     MouseLeftButtonDown="TextLayer_MouseLeftButtonDown"/>
             <Canvas x:Name="SelectionLayer" Background="Transparent" IsHitTestVisible="True"/>
+            <Canvas x:Name="EditorOverlayLayer" Background="Transparent" IsHitTestVisible="True">
+              <Border x:Name="TextFormattingToolbar" Visibility="Collapsed" Padding="8,6"
+                      CornerRadius="12" Background="{DynamicResource IslandBg}"
+                      BorderBrush="{DynamicResource TileStroke}" BorderThickness="1">
+                <Border.Effect>
+                  <DropShadowEffect BlurRadius="16" ShadowDepth="3" Opacity="0.35"/>
+                </Border.Effect>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                  <TextBox x:Name="TextSizeBox" Width="44" Text="30" VerticalContentAlignment="Center"
+                           LostFocus="TextStyle_Changed" Margin="0,0,6,0" ToolTip="Размер текста"/>
+                  <ToggleButton x:Name="TextBoldButton" Content="Ж" FontWeight="Bold" Width="28" Height="28"
+                                Checked="TextStyle_Changed" Unchecked="TextStyle_Changed" ToolTip="Жирный"/>
+                  <ToggleButton x:Name="TextItalicButton" Content="К" FontStyle="Italic" Width="28" Height="28"
+                                Checked="TextStyle_Changed" Unchecked="TextStyle_Changed" ToolTip="Курсив"/>
+                  <ToggleButton x:Name="TextUnderlineButton" Content="Ч" Width="28" Height="28"
+                                Checked="TextStyle_Changed" Unchecked="TextStyle_Changed" ToolTip="Подчёркивание"/>
+                  <Border Width="1" Height="20" Background="{DynamicResource TileStroke}" Margin="5,0"/>
+                  <Button Style="{StaticResource Swatch}" Width="20" Height="20" Background="#FF453A" Tag="#FF453A" Click="Color_Click" ToolTip="Красный"/>
+                  <Button Style="{StaticResource Swatch}" Width="20" Height="20" Background="#FFD60A" Tag="#FFD60A" Click="Color_Click" ToolTip="Жёлтый"/>
+                  <Button Style="{StaticResource Swatch}" Width="20" Height="20" Background="#30D158" Tag="#30D158" Click="Color_Click" ToolTip="Зелёный"/>
+                  <Button Style="{StaticResource Swatch}" Width="20" Height="20" Background="#0A84FF" Tag="#0A84FF" Click="Color_Click" ToolTip="Синий"/>
+                  <Button Style="{StaticResource Swatch}" Width="20" Height="20" Background="#FFFFFF" Tag="#FFFFFF" Click="Color_Click" ToolTip="Белый"/>
+                  <Button Style="{StaticResource Swatch}" Width="20" Height="20" Background="#000000" Tag="#000000" Click="Color_Click" ToolTip="Чёрный"/>
+                  <Button Style="{StaticResource IconButton}" Content="&#xE74D;" Click="DeleteText_Click" ToolTip="Удалить надпись"/>
+                </StackPanel>
+              </Border>
+            </Canvas>
           </Grid>
         </Viewbox>
       </Border>
 
       <!-- OCR / translation / QR result -->
-      <Border x:Name="ResultPanel" Grid.Row="3" Style="{StaticResource Tile}" Margin="0,10,0,0" Visibility="Collapsed">
+      <Border x:Name="ResultPanel" Grid.Row="2" Style="{StaticResource Tile}" Margin="0,10,0,0" Visibility="Collapsed">
         <Grid>
           <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
