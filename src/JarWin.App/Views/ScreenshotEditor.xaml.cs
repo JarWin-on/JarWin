@@ -84,7 +84,7 @@ public partial class ScreenshotEditor : Window
     private void Color_Click(object sender, RoutedEventArgs e)
     {
         _color = (Color)ColorConverter.ConvertFromString((string)((Button)sender).Tag);
-        if (_textMode && _selectedTextBox != null)
+        if (_selectedTextBox != null)
         {
             _selectedTextBox.Foreground = new SolidColorBrush(_color);
             _selectedTextBox.CaretBrush = new SolidColorBrush(_color);
@@ -92,8 +92,8 @@ public partial class ScreenshotEditor : Window
         else if (!_textMode) ApplyPen();
     }
 
-    private void Pen_Click(object sender, RoutedEventArgs e) { _textMode = false; _marker = false; ApplyPen(); }
-    private void Marker_Click(object sender, RoutedEventArgs e) { _textMode = false; _marker = true; ApplyPen(); }
+    private void Pen_Click(object sender, RoutedEventArgs e) { _selectedTextBox = null; UpdateSelectionAdorner(); _textMode = false; _marker = false; ApplyPen(); }
+    private void Marker_Click(object sender, RoutedEventArgs e) { _selectedTextBox = null; UpdateSelectionAdorner(); _textMode = false; _marker = true; ApplyPen(); }
 
     private void Text_Click(object sender, RoutedEventArgs e)
     {
@@ -145,7 +145,7 @@ public partial class ScreenshotEditor : Window
         box.PreviewMouseMove += TextBox_PreviewMouseMove;
         box.PreviewMouseLeftButtonUp += TextBox_PreviewMouseLeftButtonUp;
         TextLayer.Children.Add(box);
-        _undo.Push(() => { TextLayer.Children.Remove(box); if (_selectedTextBox == box) _selectedTextBox = null; });
+        _undo.Push(() => { TextLayer.Children.Remove(box); if (_selectedTextBox == box) { _selectedTextBox = null; UpdateSelectionAdorner(); } });
         SelectTextBox(box);
         box.Focus();
         Keyboard.Focus(box);
