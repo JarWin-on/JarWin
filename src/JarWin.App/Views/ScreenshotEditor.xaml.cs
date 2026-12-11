@@ -77,6 +77,7 @@ public partial class ScreenshotEditor : Window
         MarkerButton.Opacity = _marker ? 1 : 0.5;
         EraserButton.Opacity = 0.5;
         TextLayer.IsHitTestVisible = false;
+        TextFormattingToolbar.Visibility = Visibility.Collapsed;
         TextButton.Opacity = 0.5;
         Ink.Cursor = Cursors.Pen;
     }
@@ -113,7 +114,9 @@ public partial class ScreenshotEditor : Window
     {
         if (!_textMode) return;
         var point = e.GetPosition(TextLayer);
-        if (e.OriginalSource is TextBox existing)
+        // TextBox renders its text through internal visual children, so OriginalSource
+        // is usually not the TextBox itself. Resolve the owning TextBox instead.
+        if (FindAncestorTextBox(e.OriginalSource as DependencyObject) is TextBox existing)
         {
             SelectTextBox(existing);
             return;
@@ -152,12 +155,27 @@ public partial class ScreenshotEditor : Window
         e.Handled = true;
     }
 
+    private static TextBox? FindAncestorTextBox(DependencyObject? source)
+    {
+        while (source != null)
+        {
+            if (source is TextBox textBox) return textBox;
+            source = VisualTreeHelper.GetParent(source);
+        }
+        return null;
+    }
+
     private void UpdateSelectionAdorner()
     {
         SelectionLayer.Children.Clear();
         _resizeHandles.Clear();
-        if (_selectedTextBox == null) return;
+        if (_selectedTextBox == null)
+        {
+            TextFormattingToolbar.Visibility = Visibility.Collapsed;
+            return;
+        }
 
+        TextFormattingToolbar.Visibility = Visibility.Visible;
         var outline = new Border
         {
             BorderBrush = new SolidColorBrush(Color.FromRgb(0x0A, 0x84, 0xFF)),
@@ -246,6 +264,7 @@ public partial class ScreenshotEditor : Window
         _loadingTextProperties = true;
         box.BorderBrush = Brushes.Transparent;
         box.BorderThickness = new Thickness(0);
+        TextFormattingToolbar.Visibility = Visibility.Visible;
         double scale = PixelsPerScreenUnit;
         TextSizeBox.Text = Math.Round(box.FontSize / scale, 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
         _textAlignment = box.TextAlignment;
@@ -254,6 +273,7 @@ public partial class ScreenshotEditor : Window
         TextUnderlineButton.IsChecked = box.TextDecorations?.Contains(TextDecorations.Underline[0]) == true;
         _loadingTextProperties = false;
         UpdateSelectionAdorner();
+        PositionTextFormattingToolbar();
     }
 
     private void TextStyle_Changed(object sender, RoutedEventArgs e)
@@ -316,6 +336,7 @@ public partial class ScreenshotEditor : Window
     {
         _textMode = false;
         TextLayer.IsHitTestVisible = false;
+        TextFormattingToolbar.Visibility = Visibility.Collapsed;
         TextButton.Opacity = 0.5;
         Ink.EditingMode = InkCanvasEditingMode.EraseByStroke;
         Ink.Cursor = Cursors.Cross;
@@ -334,7 +355,9 @@ public partial class ScreenshotEditor : Window
     {
         Surface.UpdateLayout();
         var oldVisibility = SelectionLayer.Visibility;
+        var oldOverlayVisibility = EditorOverlayLayer.Visibility;
         SelectionLayer.Visibility = Visibility.Collapsed;
+        EditorOverlayLayer.Visibility = Visibility.Collapsed;
         try
         {
             Surface.UpdateLayout();
@@ -346,6 +369,7 @@ public partial class ScreenshotEditor : Window
         finally
         {
             SelectionLayer.Visibility = oldVisibility;
+            EditorOverlayLayer.Visibility = oldOverlayVisibility;
             Surface.UpdateLayout();
         }
     }
