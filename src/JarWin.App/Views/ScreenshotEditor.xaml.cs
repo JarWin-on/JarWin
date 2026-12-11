@@ -14,6 +14,11 @@ public partial class ScreenshotEditor : Window
     private readonly BitmapSource _image;
     private readonly Stack<Action> _undo = new();
     private bool _textMode;
+    private TextBox? _selectedTextBox;
+    private TextBox? _dragTextBox;
+    private Point _dragStartPoint;
+    private double _dragStartLeft, _dragStartTop;
+    private TextAlignment _textAlignment = TextAlignment.Left;
     private Color _color = Color.FromRgb(0xFF, 0x45, 0x3A);
     private bool _marker;
     private string? _ocrText;
@@ -101,31 +106,139 @@ public partial class ScreenshotEditor : Window
     {
         if (!_textMode) return;
         var point = e.GetPosition(TextLayer);
+        if (e.OriginalSource is TextBox existing)
+        {
+            SelectTextBox(existing);
+            return;
+        }
+
         double scale = PixelsPerScreenUnit;
         var box = new TextBox
         {
-            Width = Math.Min(420 * scale, Math.Max(120 * scale, Surface.Width - point.X)),
+            Width = 420 * scale,
             Height = 90 * scale,
             FontSize = 30 * scale,
             FontFamily = new FontFamily("Segoe UI"),
             Foreground = new SolidColorBrush(_color),
             CaretBrush = new SolidColorBrush(_color),
             Background = Brushes.Transparent,
-            BorderBrush = new SolidColorBrush(Color.FromArgb(0xA0, _color.R, _color.G, _color.B)),
-            BorderThickness = new Thickness(Math.Max(1, scale)),
-            Padding = new Thickness(4 * scale),
+            BorderBrush = Brushes.Transparent,
+            BorderThickness = new Thickness(0),
+            Padding = new Thickness(5 * scale),
             TextWrapping = TextWrapping.Wrap,
             AcceptsReturn = true,
-            VerticalScrollBarVisibility = ScrollBarVisibility.Disabled,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
             HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
-            VerticalContentAlignment = VerticalAlignment.Top
+            VerticalContentAlignment = VerticalAlignment.Top,
+            TextAlignment = TextAlignment.Left
         };
         Canvas.SetLeft(box, Math.Clamp(point.X, 0, Math.Max(0, Surface.Width - box.Width)));
         Canvas.SetTop(box, Math.Clamp(point.Y, 0, Math.Max(0, Surface.Height - box.Height)));
+        box.PreviewMouseLeftButtonDown += TextBox_PreviewMouseLeftButtonDown;
+        box.PreviewMouseMove += TextBox_PreviewMouseMove;
+        box.PreviewMouseLeftButtonUp += TextBox_PreviewMouseLeftButtonUp;
         TextLayer.Children.Add(box);
-        _undo.Push(() => TextLayer.Children.Remove(box));
+        _undo.Push(() => { TextLayer.Children.Remove(box); if (_selectedTextBox == box) _selectedTextBox = null; });
+        SelectTextBox(box);
         box.Focus();
         Keyboard.Focus(box);
+        e.Handled = true;
+    }
+
+    private void SelectTextBox(TextBox box)
+    {
+        if (_selectedTextBox != null)
+            _selectedTextBox.BorderBrush = Brushes.Transparent;
+        _selectedTextBox = box;
+        box.BorderBrush = new SolidColorBrush(Color.FromArgb(0xCC, 0x0A, 0x84, 0xFF));
+        box.BorderThickness = new Thickness(Math.Max(1, PixelsPerScreenUnit));
+        double scale = PixelsPerScreenUnit;
+        TextFontBox.Text = box.FontFamily.Source;
+        TextFontSizeBox.Text = Math.Round(box.FontSize / scale, 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
+        TextWidthBox.Text = Math.Round(box.Width / scale).ToString(System.Globalization.CultureInfo.InvariantCulture);
+        TextHeightBox.Text = Math.Round(box.Height / scale).ToString(System.Globalization.CultureInfo.InvariantCulture);
+        TextColorBox.Text = box.Foreground is SolidColorBrush fg ? fg.Color.ToString() : "#FFFFFFFF";
+        TextBackgroundBox.Text = box.Background is SolidColorBrush bg ? bg.Color.ToString() : "#00000000";
+        TextBoldButton.IsChecked = box.FontWeight == FontWeights.Bold;
+        TextItalicButton.IsChecked = box.FontStyle == FontStyles.Italic;
+        TextUnderlineButton.IsChecked = box.TextDecorations?.Contains(TextDecorations.Underline[0]) == true;
+        _textAlignment = box.TextAlignment;
+    }
+
+    private void TextStyle_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_selectedTextBox == null) return;
+        var box = _selectedTextBox;
+        double scale = PixelsPerScreenUnit;
+        if (!string.IsNullOrWhiteSpace(TextFontBox.Text))
+            box.FontFamily = new FontFamily(TextFontBox.Text.Trim());
+        if (double.TryParse(TextFontSizeBox.Text, System.Globalization.NumberStyles.Float,
+                System.Globalization.CultureInfo.InvariantCulture, out double fontSize))
+            box.FontSize = Math.Clamp(fontSize, 6, 300) * scale;
+        if (double.TryParse(TextWidthBox.Text, System.Globalization.NumberStyles.Float,
+                System.Globalization.CultureInfo.InvariantCulture, out double width))
+            box.Width = Math.Clamp(width, 40, Surface.Width / scale) * scale;
+        if (double.TryParse(TextHeightBox.Text, System.Globalization.NumberStyles.Float,
+                System.Globalization.CultureInfo.InvariantCulture, out double height))
+            box.Height = Math.Clamp(height, 24, Surface.Height / scale) * scale;
+        if (TryReadColor(TextColorBox.Text, out var foreground))
+        {
+            box.Foreground = new SolidColorBrush(foreground);
+            box.CaretBrush = new SolidColorBrush(foreground);
+        }
+        if (TryReadColor(TextBackgroundBox.Text, out var background))
+            box.Background = new SolidColorBrush(background);
+        box.FontWeight = TextBoldButton.IsChecked == true ? FontWeights.Bold : FontWeights.Normal;
+        box.FontStyle = TextItalicButton.IsChecked == true ? FontStyles.Italic : FontStyles.Normal;
+        box.TextDecorations = TextUnderlineButton.IsChecked == true ? TextDecorations.Underline : null;
+        box.TextAlignment = _textAlignment;
+    }
+
+    private static bool TryReadColor(string value, out Color color)
+    {
+        try { color = (Color)ColorConverter.ConvertFromString(value.Trim())!; return true; }
+        catch { color = Colors.Transparent; return false; }
+    }
+
+    private void AlignLeft_Click(object sender, RoutedEventArgs e) { _textAlignment = TextAlignment.Left; TextStyle_Changed(sender, e); }
+    private void AlignCenter_Click(object sender, RoutedEventArgs e) { _textAlignment = TextAlignment.Center; TextStyle_Changed(sender, e); }
+    private void AlignRight_Click(object sender, RoutedEventArgs e) { _textAlignment = TextAlignment.Right; TextStyle_Changed(sender, e); }
+
+    private void DeleteText_Click(object sender, RoutedEventArgs e)
+    {
+        if (_selectedTextBox == null) return;
+        var box = _selectedTextBox;
+        int index = TextLayer.Children.IndexOf(box);
+        double left = Canvas.GetLeft(box), top = Canvas.GetTop(box);
+        _undo.Push(() => { TextLayer.Children.Add(box); Canvas.SetLeft(box, left); Canvas.SetTop(box, top); SelectTextBox(box); });
+        TextLayer.Children.Remove(box);
+        _selectedTextBox = null;
+    }
+
+    private void TextBox_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (sender is not TextBox box || Keyboard.Modifiers != ModifierKeys.Control) return;
+        _dragTextBox = box;
+        _dragStartPoint = e.GetPosition(TextLayer);
+        _dragStartLeft = Canvas.GetLeft(box);
+        _dragStartTop = Canvas.GetTop(box);
+        box.CaptureMouse();
+        e.Handled = true;
+    }
+
+    private void TextBox_PreviewMouseMove(object sender, MouseEventArgs e)
+    {
+        if (_dragTextBox == null || e.LeftButton != MouseButtonState.Pressed) return;
+        var point = e.GetPosition(TextLayer);
+        Canvas.SetLeft(_dragTextBox, Math.Clamp(_dragStartLeft + point.X - _dragStartPoint.X, 0, Math.Max(0, Surface.Width - _dragTextBox.Width)));
+        Canvas.SetTop(_dragTextBox, Math.Clamp(_dragStartTop + point.Y - _dragStartPoint.Y, 0, Math.Max(0, Surface.Height - _dragTextBox.Height)));
+    }
+
+    private void TextBox_PreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        if (_dragTextBox == null) return;
+        _dragTextBox.ReleaseMouseCapture();
+        _dragTextBox = null;
         e.Handled = true;
     }
 
@@ -150,9 +263,11 @@ public partial class ScreenshotEditor : Window
     private BitmapSource Render()
     {
         Surface.UpdateLayout();
+        if (_selectedTextBox != null) _selectedTextBox.BorderBrush = Brushes.Transparent;
         var rtb = new RenderTargetBitmap(_image.PixelWidth, _image.PixelHeight, 96, 96, PixelFormats.Pbgra32);
         rtb.Render(Surface);
         rtb.Freeze();
+        if (_selectedTextBox != null) _selectedTextBox.BorderBrush = new SolidColorBrush(Color.FromArgb(0xCC, 0x0A, 0x84, 0xFF));
         return rtb;
     }
 
@@ -236,6 +351,7 @@ public partial class ScreenshotEditor : Window
     {
         if (e.Key == Key.Escape) Close();
         else if (e.Key == Key.Z && Keyboard.Modifiers == ModifierKeys.Control && Keyboard.FocusedElement is not TextBox) Undo_Click(this, e);
+        else if (e.Key == Key.Delete && _selectedTextBox != null && !TextLayer.IsKeyboardFocusWithin) DeleteText_Click(this, e);
         else if (e.Key == Key.C && Keyboard.Modifiers == ModifierKeys.Control && !ResultText.IsKeyboardFocusWithin && !TextLayer.IsKeyboardFocusWithin) Copy_Click(this, e);
         else if (e.Key == Key.S && Keyboard.Modifiers == ModifierKeys.Control) Save_Click(this, e);
     }
