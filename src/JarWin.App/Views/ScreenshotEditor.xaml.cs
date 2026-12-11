@@ -312,6 +312,11 @@ public partial class ScreenshotEditor : Window
         PositionTextFormattingToolbar();
     }
 
+    private void TextSize_PreviewTextInput(object sender, TextCompositionEventArgs e)
+    {
+        e.Handled = e.Text.Any(ch => ch < '0' || ch > '9');
+    }
+
     private void TextStyle_Changed(object sender, RoutedEventArgs e)
     {
         if (_loadingTextProperties || _selectedTextBox == null) return;
@@ -319,7 +324,7 @@ public partial class ScreenshotEditor : Window
         double scale = PixelsPerScreenUnit;
         if (double.TryParse(TextSizeBox.Text, System.Globalization.NumberStyles.Float,
                 System.Globalization.CultureInfo.InvariantCulture, out double fontSize))
-            box.FontSize = Math.Clamp(fontSize, 6, 300) * scale;
+            box.FontSize = Math.Clamp(fontSize, 6, 99) * scale;
         box.FontWeight = TextBoldButton.IsChecked == true ? FontWeights.Bold : FontWeights.Normal;
         box.FontStyle = TextItalicButton.IsChecked == true ? FontStyles.Italic : FontStyles.Normal;
         box.TextDecorations = TextUnderlineButton.IsChecked == true ? TextDecorations.Underline : null;
