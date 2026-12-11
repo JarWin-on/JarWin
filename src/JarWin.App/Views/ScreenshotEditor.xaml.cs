@@ -208,7 +208,6 @@ public partial class ScreenshotEditor : Window
     {
         if (_selectedTextBox == null) return;
         var box = _selectedTextBox;
-        int index = TextLayer.Children.IndexOf(box);
         double left = Canvas.GetLeft(box), top = Canvas.GetTop(box);
         _undo.Push(() => { TextLayer.Children.Add(box); Canvas.SetLeft(box, left); Canvas.SetTop(box, top); SelectTextBox(box); });
         TextLayer.Children.Remove(box);
@@ -217,7 +216,9 @@ public partial class ScreenshotEditor : Window
 
     private void TextBox_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
-        if (sender is not TextBox box || Keyboard.Modifiers != ModifierKeys.Control) return;
+        if (sender is not TextBox box) return;
+        SelectTextBox(box);
+        if (Keyboard.Modifiers != ModifierKeys.Control) return;
         _dragTextBox = box;
         _dragStartPoint = e.GetPosition(TextLayer);
         _dragStartLeft = Canvas.GetLeft(box);
