@@ -81,9 +81,6 @@
                         Checked="TextStyle_Changed" Unchecked="TextStyle_Changed" ToolTip="Курсив"/>
           <ToggleButton x:Name="TextUnderlineButton" Content="Ч" Width="30" Height="28"
                         Checked="TextStyle_Changed" Unchecked="TextStyle_Changed" ToolTip="Подчёркивание"/>
-          <Button Style="{StaticResource IconButton}" Content="&#xE1F2;" Click="AlignLeft_Click" ToolTip="По левому краю"/>
-          <Button Style="{StaticResource IconButton}" Content="&#xE1F3;" Click="AlignCenter_Click" ToolTip="По центру"/>
-          <Button Style="{StaticResource IconButton}" Content="&#xE1F4;" Click="AlignRight_Click" ToolTip="По правому краю"/>
           <Button Style="{StaticResource IconButton}" Content="&#xE74D;" Click="DeleteText_Click" ToolTip="Удалить выбранную надпись"/>
         </StackPanel>
       </Border>
