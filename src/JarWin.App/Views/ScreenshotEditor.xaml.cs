@@ -148,12 +148,10 @@ public partial class ScreenshotEditor : Window
 
     private void SelectTextBox(TextBox box)
     {
-        if (_selectedTextBox != null)
-            _selectedTextBox.BorderBrush = Brushes.Transparent;
         _selectedTextBox = box;
         _loadingTextProperties = true;
-        box.BorderBrush = new SolidColorBrush(Color.FromArgb(0xCC, 0x0A, 0x84, 0xFF));
-        box.BorderThickness = new Thickness(Math.Max(1, PixelsPerScreenUnit));
+        box.BorderBrush = Brushes.Transparent;
+        box.BorderThickness = new Thickness(0);
         double scale = PixelsPerScreenUnit;
         TextFontBox.Text = box.FontFamily.Source;
         TextFontSizeBox.Text = Math.Round(box.FontSize / scale, 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
@@ -267,11 +265,9 @@ public partial class ScreenshotEditor : Window
     private BitmapSource Render()
     {
         Surface.UpdateLayout();
-        if (_selectedTextBox != null) _selectedTextBox.BorderBrush = Brushes.Transparent;
         var rtb = new RenderTargetBitmap(_image.PixelWidth, _image.PixelHeight, 96, 96, PixelFormats.Pbgra32);
         rtb.Render(Surface);
         rtb.Freeze();
-        if (_selectedTextBox != null) _selectedTextBox.BorderBrush = new SolidColorBrush(Color.FromArgb(0xCC, 0x0A, 0x84, 0xFF));
         return rtb;
     }
 
